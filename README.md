@@ -1,39 +1,59 @@
-# Calculateur de Zakat al-Maal Manquee
+<p align="center">
+  <img src="assets/lunar-crescent.webp" alt="Croissant lunaire dans un ciel noir, illustration numérique tramée" width="100%">
+</p>
 
-Application web permettant d'estimer la Zakat al-Maal manquee pour une personne souhaitant regulariser sa situation.
+<h1 align="center">Calculateur de zakat al-maal manquée</h1>
+
+<p align="center">
+  Estimer, année par année, la zakat dont on ne s'est pas acquitté,<br>
+  même lorsque l'historique patrimonial est incomplet.
+</p>
+
+<p align="center">
+  <a href="https://github.com/waelbenazzeddine/missed-zakat-calculator/archive/refs/heads/main.zip"><strong>Télécharger l'application</strong></a>
+</p>
 
 ## Utilisation
 
-Telechargez `index.html` et ouvrez-le dans votre navigateur -- aucune installation necessaire.
+Télécharger le dépôt, décompresser l'archive et ouvrir `index.html` dans un navigateur. Aucune installation ni configuration de serveur n'est nécessaire.
 
-## Fonctionnalites
+Les calculs sont effectués dans le navigateur. Les bibliothèques d'interface et de graphiques sont chargées depuis des CDN.
 
-- Calcul de la Zakat manquee annee par annee (calendrier lunaire Hijri)
-- Saisie de l'historique patrimonial avec gestion des fourchettes (min/max)
-- Conversion automatique de l'or via les cours historiques (LBMA)
-- Estimation majorante (en cas de doute, l'estimation penche vers le haut)
-- Sauvegarde et reprise des saisies (export/import JSON)
-- Graphiques interactifs (patrimoine vs Nisab, Zakat cumulee)
-- Mode clair / Mode sombre
-- 100% cote utilisateur : aucune donnee ne quitte votre navigateur
+## Fonctionnalités
 
-## Base juridique
+- Calcul de la zakat manquée année par année, selon le calendrier lunaire hégirien.
+- Reconstitution de l'historique patrimonial à partir de valeurs exactes ou de fourchettes.
+- Conversion automatique de la valeur de l'or à partir des cours historiques.
+- Estimation majorante en cas d'incertitude.
+- Sauvegarde et reprise des saisies par import/export JSON.
+- Graphiques interactifs du patrimoine, du nisab et de la zakat cumulée.
+- Modes clair et sombre.
 
-- **Calendrier** : lunaire (Hijri), base sur un calendrier tabulaire islamique
-- **Hawl** : position hanafite (pas de reinitialisation si la richesse tombe sous le Nisab en cours d'annee)
-- **Taux** : 2.5% de la totalite de la richesse nette zakatable
-- **Nisab** : base sur l'or (87,48 g)
+## Organisation du code
 
-## Avertissement
+| Fichier | Rôle |
+| --- | --- |
+| [`index.html`](index.html) | Interface, logique de calcul et données historiques intégrées. |
+| [`prepare_data.py`](prepare_data.py) | Récupération et préparation des cours historiques de l'or et des taux de change USD/EUR. |
+| [`metal_prices_data.js`](metal_prices_data.js) | Données historiques générées par le script de préparation. |
 
-Ce calculateur fournit une **estimation majorante** de la zakat à verser.
+Le script Python complète les valeurs manquantes de la série temporelle par propagation de la dernière valeur disponible (forward fill).
 
-## Sources des donnees
+## Hypothèses du calculateur
 
-- Cours de l'or : [LBMA](https://www.lbma.org.uk/) via datahub.io
-- Taux de change USD-EUR : [Banque Centrale Europeenne](https://www.ecb.europa.eu/)
-- Calendrier Hijri : algorithme tabulaire islamique
+- **Calendrier :** lunaire (hégirien), à partir d'un calendrier tabulaire islamique.
+- **Hawl :** position hanafite (pas de réinitialisation si la richesse tombe sous le nisab en cours d'année).
+- **Taux :** 2,5 % de la richesse nette soumise à la zakat.
+- **Nisab :** basé sur 87,48 g d'or.
+
+> Le calculateur fournit une **estimation majorante** de la zakat à verser.
+
+## Sources des données
+
+- Cours historiques de l'or : [LBMA](https://www.lbma.org.uk/), via datahub.io.
+- Taux de change USD/EUR : [Banque centrale européenne](https://www.ecb.europa.eu/).
+- Calendrier hégirien : algorithme tabulaire islamique.
 
 ## Licence
 
-MIT -- voir [LICENSE](LICENSE)
+[MIT](LICENSE)
