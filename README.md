@@ -49,4 +49,3 @@ npm run dev
 - [Limitations](docs/LIMITATIONS.md) and [historical data sources](data/SOURCES.md)
 - [Architecture](docs/ARCHITECTURE.md) and [design](DESIGN.md)
 
-The code is released under the [MIT License](LICENSE). The bundled market datasets retain their separate terms.
