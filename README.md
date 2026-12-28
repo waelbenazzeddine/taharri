@@ -19,17 +19,15 @@
 
 ## Why Taharri?
 
-Zakat is an obligatory act of worship in Islam. Zakat al-Maal concerns qualifying wealth and is subject to specific conditions, including the nisab (minimum threshold) and, where applicable, the hawl (a lunar year of ownership). Its rules belong to Islamic jurisprudence.
+In Islam, Zakat is an obligatory act of worship requiring Muslims with sufficient means to give a fixed share of their wealth to those in need each year. Zakat al-Maal applies to qualifying assets such as cash, savings, or gold—typically at a rate of 2.5%—under the rules of Islamic jurisprudence, including reaching a minimum threshold (nisab) and holding that wealth for a full lunar year (hawl).
 
-When zakat has been missed over several years, the dates, balances and payments needed to reconstruct the obligations may no longer be known. Taharri was developed to investigate this problem without confusing known facts with assumptions.
+Calculating zakat for the current year is straightforward when your finances are in front of you. Catching up on several missed years is much harder: old bank statements disappear, exact dates are forgotten, and you may no longer know what you held, when you crossed the threshold, or what you already paid. Taharri was built for that reality—separating confirmed records from assumptions instead of forcing you to guess exact numbers.
 
 ## The method
 
 - Reconstruct historical balances from dated observations, ranges and reported financial events.
 - Compare scenarios and measure which missing information would change the estimate.
 - Compute conditional mathematical bounds when the available evidence permits it.
-
-The calculation policy, assumptions and limitations are documented separately. The application is written in TypeScript, uses exact arithmetic for monetary calculations, and runs offline. Financial inputs stay in the browser.
 
 ## Development
 
