@@ -139,7 +139,7 @@ describe("market snapshots", () => {
     view.setUint16(eocd + 10, 1, true);
     view.setUint32(eocd + 16, cd, true);
     await expect(readPink(zip.buffer.slice(0, eocd + 22))).rejects.toThrow(
-      /Unsupported workbook entry/,
+      /Unsupported entry inside the spreadsheet/,
     );
   });
 });

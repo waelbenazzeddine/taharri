@@ -61,9 +61,9 @@ test("code-split web build defers heavy market/locale chunks, honors strict CSP,
   expect(requested.some((url) => /assets\/ar-/.test(url))).toBe(true);
 
   // Starting a GBP session lazily loads ecb-gbp without loading cad or chf.
-  page.once("dialog", (dialog) => dialog.accept());
   await page.locator("#language-control").selectOption("en");
   await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
   await page.getByLabel("Calculation currency").selectOption("GBP");
   await page.getByLabel("When savings first reached Nisab").fill("2024-07-08");
   await page.getByLabel("Review up to").fill("2025-06-27");

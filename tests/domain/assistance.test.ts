@@ -412,7 +412,9 @@ describe("payment scenarios and sensitivity", () => {
     const result = compareAnnual(input, bundled);
     expect(result.custom?.possibleCredits).toEqual([]);
     expect(result.custom?.report.total).toBe(eur(360));
-    expect(result.custom?.report.issues.join(" ")).toContain("cross-unit");
+    expect(result.custom?.report.issues.join(" ")).toContain(
+      "different currency",
+    );
   });
 
   it("ranks independent financial effects and captures a threshold discontinuity", () => {

@@ -14,10 +14,10 @@ The browser workflow uses typed DOM construction (`src/dom.ts`) rather than HTML
 
 ## UI and worker architecture
 
-- `src/app.ts`: Top-level coordinator managing session state, explicit typed calculation state (`idle` | `running` | `ready` | `error`), language switching with form-draft preservation, and file import/export.
+- `src/app.ts`: Top-level coordinator managing session state, `sessionStorage` tab-draft persistence, inline clear confirmation, `Escape` dismissal, explicit typed calculation state (`idle` | `running` | `ready` | `error`), language switching with form-draft preservation, and file import/export.
 - `src/header-ui.ts`: Masthead, utility bar (language, theme, motion controls), and editorial hero/interior headers with settled-state entrance control.
-- `src/annual-ui.ts`, `src/annual-report-ui.ts`, & `src/assistant-ui.ts`: Four-step annual workflow (Period with optional ±2-day Hijri offset, Savings, Payments, Estimate), audit report renderer, reconstruction assistant, scenario table, and sensitivity report.
-- `src/market-panel.ts`, `src/records-ui.ts`, & `src/editors.ts`: Nisab and younger-savings policy controls, active-currency FX freshness reporting, and paginated payment/price record editors.
+- `src/annual-ui.ts`, `src/period-ui.ts`, `src/savings-ui.ts`, `src/payments-ui.ts`, `src/annual-report-ui.ts`, `src/reconstruction-ui.ts`, & `src/scenarios-ui.ts`: Modular four-step annual workflow (Period with calendar-safe quick-pick years and ±2-day Hijri offset, Savings with auto-advance and 1-click zero-Zakat action, Payments with single-CTA fast path, Estimate with direct missing-date jump), audit report renderer, balance estimation assistant, scenario table, and sensitivity report.
+- `src/market-panel.ts`, `src/records-ui.ts`, & `src/editors.ts`: Collapsible Nisab and younger-savings policy controls, active-currency FX freshness reporting, lazy-loaded XLSX/XML/FX file parsers, and paginated payment/price record editors.
 - `src/scholarly-notice.ts`: Permanent in-app and print scholarly disclaimer.
 - `src/worker-client.ts` & `src/calculation-worker.ts`: Persistent Web Worker that caches market snapshots by content version across recalculations so only the session model is reposted on incremental changes. The calculation worker resolves diagnostics in the request language while keeping saved data canonical.
 

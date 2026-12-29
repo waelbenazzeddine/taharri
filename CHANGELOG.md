@@ -2,6 +2,30 @@
 
 All notable changes to Taharri are documented in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- Pure-CSS rotating disclosure chevrons (`::before`) on all collapsible `<details>` sections across LTR and RTL layouts, respecting `prefers-reduced-motion`.
+- Tab-scoped `sessionStorage` draft persistence (`taharri-session-draft-v2`) surviving page reloads and mobile app switches while auto-clearing on tab close or Start over.
+- Accessible inline two-step confirmation replacing blocking `window.confirm()` on Start over, plus global `Escape` key dismissal for active editors and confirmation bars.
+- Direct one-click "Add balance" / "Enter balance for {date}" jump from Step 4 missing-date rows straight to Step 2 with the target date focused, and a one-click "No Zakat due" button inside the Step 2 balance editor.
+- Localized currency labels (`EUR — Euro`, `GBP — Pound sterling`, etc.) in the Step 1 currency selector.
+
+### Changed
+
+- Modularized `src/annual-ui.ts` into `src/period-ui.ts`, `src/savings-ui.ts`, `src/payments-ui.ts`, and shared `src/annual-input.ts`, and split `src/assistant-ui.ts` into `src/reconstruction-ui.ts` and `src/scenarios-ui.ts`.
+- Lazy-loaded `src/metal-files.ts` and `src/fx-files.ts` on file upload, deferring spreadsheet/XML/FX parsers out of the initial web bundle (`dist-web/`), and cached `Intl.DateTimeFormat` and `Intl.PluralRules` instances in `src/i18n.ts`.
+- Compacted the scholarly-review banner into a one-line bar on Steps 2 and 3 while keeping the full notice on Step 1, Step 4, and print output.
+- Refined Step 3 to expose a single primary action when no payments are recorded, collapsing the payment form and hiding the empty ledger until a payment exists; hid the redundant sidebar on Step 4.
+- Completed second-pass EN/FR/AR copy humanization and fixed semantic copy drifts (restoring _zakat manquée_ / _الزكاة الفائتة_, option counts, and domain caveats).
+
+### Fixed
+
+- Fixed RTL mobile step-bar horizontal padding and added a `ResizeObserver` so the active step pill (`4 Estimate` / `٤ التقدير`) stays clear of the edge fade mask at `390 px` width.
+- Guarded quick-pick start years (`validQuickYears`) so every year chip yields at least one completed lunar year on or before the review cutoff, including during the first half of a calendar year.
+- Restored English thousands grouping in `money()`/`localDecimal()`, localized ISO dates inside interpolated strings and market quote provenance, and made sensitivity tie-breaking deterministic across locales.
+
 ## [3.1.0] - 2026-12-29
 
 ### Added

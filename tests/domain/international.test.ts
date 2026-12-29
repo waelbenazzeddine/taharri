@@ -12,11 +12,14 @@ import {
   chooseLanguage,
   decimalInput,
   isolate,
+  localDateLabel,
   localDecimal,
+  money,
   pluralText,
   setLanguage,
   t,
 } from "../../src/i18n";
+import { validQuickYears } from "../../src/period-ui";
 import { historicalRate } from "../../src/market";
 import { messages } from "../../src/messages";
 import { COST_SCALE, SCALE } from "../../src/quantity";
@@ -167,8 +170,25 @@ describe("locale-independent money", () => {
     expect(chooseLanguage(["pt-BR", "fr-CA"])).toBe("fr");
     setLanguage("ar");
     expect(t("annual-ui.edit_savings_for", firstReference)).toContain(
-      isolate(firstReference),
+      isolate(localDateLabel(firstReference)),
     );
+    setLanguage("en");
+    expect(money("8500", "EUR")).toBe("EUR 8,500");
+    expect(localDecimal("12345.5", true, "en")).toBe("12,345.5");
+    expect(localDecimal("8500", false, "en")).toBe("8500");
+    // Quick-pick start years guarantee >= 1 completed lunar year in both Jan-Jun and Jul-Dec.
+    expect(validQuickYears("2027-02-15")).toEqual([
+      "2025",
+      "2024",
+      "2023",
+      "2021",
+    ]);
+    expect(validQuickYears("2026-12-29")).toEqual([
+      "2025",
+      "2024",
+      "2023",
+      "2021",
+    ]);
   });
 
   it("normalizes localized decimals exactly and rejects irregular grouping", () => {

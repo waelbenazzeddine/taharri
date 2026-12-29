@@ -152,8 +152,8 @@ test("runs as a standalone offline file and supports dark mode at a mobile width
       () => document.documentElement.scrollWidth > window.innerWidth,
     ),
   ).toBe(false);
-  page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
   await expect(page.getByRole("status")).toContainText("Everything cleared");
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
@@ -174,9 +174,12 @@ test("annual workflow estimates missing years with automatic Nisab and confirmed
   await expect(
     page.getByText(/National Bank of Ukraine · dated reference quotes/),
   ).toBeVisible();
+  await page
+    .getByText("Yes, I already paid some Zakat", { exact: true })
+    .click();
   await page.getByLabel("Which due date did it cover?").selectOption(DUE);
   await page.getByLabel("Amount paid (EUR)").fill("25");
-  await page.getByLabel(/Count this as confirmed Zakat/).check();
+  await page.getByLabel(/Confirmed Zakat for this due date/).check();
   await page.getByRole("button", { name: "Record payment" }).click();
   await page.getByLabel(/I’ve listed all past Zakat payments/).check();
   await page.getByRole("button", { name: "Save settings" }).click();

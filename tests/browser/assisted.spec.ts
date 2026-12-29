@@ -42,7 +42,7 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
       exact: true,
     })
     .click();
-  await page.getByLabel("Preferred first date (optional)").fill(START);
+  await page.getByLabel("Exact start date override (optional)").fill(START);
   await page.getByRole("button", { name: "Next: enter savings" }).click();
   await expect(
     page.getByText(/Using 2024-07-08 as the main start date/),
@@ -98,6 +98,9 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
     .check();
   await settings.getByRole("button", { name: "Apply method" }).click();
   await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page
+    .getByText("Yes, I already paid some Zakat", { exact: true })
+    .click();
   const payment = page.getByRole("form", { name: "Add a past payment" });
   await payment.getByLabel("Date paid (if known)").fill("2026-06");
   await payment.getByLabel("Amount paid (EUR)").fill("80");
@@ -144,7 +147,7 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
     .first()
     .click();
   await expect(
-    customLine.getByText(/Possible credit EUR 90.00 for 2026-06-17/),
+    customLine.getByText(/Possible deduction of EUR 90.00 for 2026-06-17/),
   ).toBeVisible();
   await snap("assisted-scenarios-sensitivity.png");
   const download = page.waitForEvent("download");

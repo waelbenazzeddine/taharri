@@ -37,7 +37,7 @@ Annual estimates support `EUR`, `USD`, `GBP`, `CAD`, and `CHF` where historical 
 
 ## Privacy and reproducibility
 
-Financial inputs live only in browser memory. Language, theme, and motion pause are the only preferences stored in `localStorage`. **Clear session** erases all live financial records. Downloaded JSON saves and printed reports remain entirely under your control.
+Financial inputs live only in browser memory and the active tab's `sessionStorage` draft (surviving reloads and mobile app switches while clearing automatically when the tab closes). Language, theme, and motion pause are the only preferences stored in `localStorage`. **Start over** erases all live financial records and clears the tab draft immediately. Downloaded JSON saves and printed reports remain entirely under your control.
 
 Taharri reads current V2 annual saves as well as legacy V1.0 and older V2 advanced-mode saves (emitting a localized migration notice if retired non-annual records were omitted). Keep the standalone offline HTML and any separately imported snapshots alongside archived saves for long-term reproducibility. [Architecture](ARCHITECTURE.md) · [Security](../SECURITY.md)
 

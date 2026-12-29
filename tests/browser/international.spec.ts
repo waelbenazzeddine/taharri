@@ -175,9 +175,13 @@ test("switches languages through a GBP workflow, preserves unsaved input and sav
   });
   await page.getByRole("button", { name: "Period", exact: true }).click();
   await expect(page.getByLabel("Calculation currency")).toBeDisabled();
+  // Session draft survives reload in the same tab, and inline Start over clears it cleanly back to EUR.
   await language(page).selectOption("ar");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.locator("[name=currency]")).toHaveValue("GBP");
+  await page.getByRole("button", { name: "البدء من جديد" }).click();
+  await page.getByRole("button", { name: "نعم، امسح الكل" }).click();
   await expect(page.locator("[name=currency]")).toHaveValue("EUR");
 });
 
@@ -283,6 +287,7 @@ test("runs the actual standalone build with embedded identity, local fonts and p
 test("shows in-app and printed scholarly notice, omits example button, and prevents EUR/English leaks in FR/AR GBP sessions", async ({
   page,
 }) => {
+  test.slow();
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
   await expect(page.locator(".scholarly-notice")).toBeVisible();
@@ -307,8 +312,14 @@ test("shows in-app and printed scholarly notice, omits example button, and preve
   await page.getByLabel("When savings first reached Nisab").fill("2023-06");
   await page.getByLabel("Review up to").fill("2026-06-17");
   await page.getByRole("button", { name: "Next: enter savings" }).click();
-  // Step 2 auto-opens the first unfilled year and auto-advances across dates.
+  // Step 2 auto-opens the first unfilled year, Escape closes it cleanly, and reopening advances across dates.
   await expect(page.locator(".progress-pill")).toContainText("0 of");
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".annual-row .editor")).toHaveCount(0);
+  await page
+    .getByRole("button", { name: /Edit savings for/ })
+    .first()
+    .click();
   await page.getByLabel("Savings amount (EUR)").fill("8500");
   await page.getByRole("button", { name: "Save savings" }).click();
   await expect(page.locator(".progress-pill")).toContainText("1 of");
@@ -355,19 +366,27 @@ test("shows in-app and printed scholarly notice, omits example button, and preve
   await expect(page.locator("main")).toContainText("مصروف كبير");
   await expect(page.locator("main")).not.toContainText("(expense)");
 
+  // Verify RTL active step pill stays strictly inside the 390px viewport even after resize.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(async () => {
+      const box = await page.locator(".step.active").boundingBox();
+      return Boolean(box && box.x >= 0 && box.x + box.width <= 390);
+    })
+    .toBe(true);
+
   await language(page).selectOption("en");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.locator(".total")).toBeVisible();
   await expect(page.locator("main")).toContainText("Major expense near");
 
-  // Verify active step pill '4 Estimate' stays fully inside the 390px viewport and toggle aria-pressed works.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Estimate", exact: true }).click();
-  await expect(page.locator(".total")).toBeVisible();
-  const pillBox = await page.locator(".step.active").boundingBox();
-  expect(pillBox).not.toBeNull();
-  expect(pillBox!.x).toBeGreaterThanOrEqual(0);
-  expect(pillBox!.x + pillBox!.width).toBeLessThanOrEqual(390);
+  // Verify LTR active step pill stays fully inside the 390px viewport and toggle aria-pressed works.
+  await expect
+    .poll(async () => {
+      const box = await page.locator(".step.active").boundingBox();
+      return Boolean(box && box.x >= 0 && box.x + box.width <= 390);
+    })
+    .toBe(true);
   await expect(page.locator("#motion-control")).toHaveAttribute(
     "aria-pressed",
     "false",
@@ -380,6 +399,9 @@ test("shows in-app and printed scholarly notice, omits example button, and preve
   await page.locator("#motion-control").click();
   await page.setViewportSize({ width: 1440, height: 960 });
 
+  // Verify direct missing-date jump from Step 4 partial breakdown back to Step 2 with editor open.
+  await page.getByRole("button", { name: /Enter balance for/ }).click();
+  await expect(page.locator(".annual-row .editor")).toBeVisible();
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await page.locator("#theme-control").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -388,9 +410,9 @@ test("shows in-app and printed scholarly notice, omits example button, and preve
   await expect(page.locator(".scholarly-notice")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
-  // Verify native date inputs in FR/AR, GBP FX freshness label, and zero EUR/English leaks.
-  page.once("dialog", (dialog) => dialog.accept());
+  // Verify native date inputs in FR/AR, GBP FX freshness label, 1-click No Zakat due, and zero leaks.
   await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
   await language(page).selectOption("fr");
   await expect(page.locator('input[name="to"]')).toHaveAttribute(
     "type",
@@ -420,11 +442,7 @@ test("shows in-app and printed scholarly notice, omits example button, and preve
   await expect(page.locator("main")).not.toContainText("EUR 8000");
   await expect(page.locator("main")).toContainText("GBP");
   await page.getByRole("button", { name: /Modifier l’épargne/ }).click();
-  await page
-    .getByText("Plus d’options (argent récent, statut, note)", { exact: true })
-    .click();
-  await page.getByLabel("Statut de cette année").selectOption("none");
-  await page.getByRole("button", { name: "Enregistrer l’épargne" }).click();
+  await page.getByRole("button", { name: "Pas de zakat cette année" }).click();
   await page
     .getByRole("button", { name: "Suivant : paiements déjà versés" })
     .click();
@@ -435,17 +453,15 @@ test("shows in-app and printed scholarly notice, omits example button, and preve
   await expect(page.locator("main")).not.toContainText("entered.");
   await page.getByRole("button", { name: "Voir mon estimation" }).click();
   await expect(page.locator(".assessment-table")).toContainText(
-    "Aucune obligation déclarée",
+    "Aucune zakat due (indiqué par vous)",
   );
-  await expect(page.locator("main")).not.toContainText(
-    "No obligation reported",
-  );
+  await expect(page.locator("main")).not.toContainText("No Zakat due (marked");
   await language(page).selectOption("ar");
   await expect(page.locator(".scholarly-notice")).toContainText(
     "لم يراجعه عالم بعد",
   );
   await expect(page.locator(".assessment-table")).toContainText(
-    "لا يوجد التزام مُبلّغ عنه",
+    "لا زكاة مستحقّة (بحسب إدخالك)",
   );
   await expect(page.locator("main")).not.toContainText(
     "No obligation reported",

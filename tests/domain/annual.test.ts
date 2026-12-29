@@ -368,11 +368,26 @@ describe("retrospective monetary assessments", () => {
     const model = plan([{ date: DUE, eligibility: "none", note: "" }], true);
     setLanguage("fr");
     expect(estimateAnnual(model, bundled).rows[0].basis).toBe(
-      "Aucune obligation déclarée",
+      "Aucune zakat due (indiqué par vous)",
     );
     setLanguage("ar");
     expect(estimateAnnual(model, bundled).rows[0].basis).toBe(
-      "لا يوجد التزام مُبلّغ عنه",
+      "لا زكاة مستحقّة (بحسب إدخالك)",
     );
+    // Sensitivity tie-breaking order stays identical across EN, FR, and AR.
+    const partial = example("2023-07-02", "2026-12-29");
+    partial.annual = {
+      started: true,
+      schedule: "estimate",
+      start: { kind: "year", from: "2023-01-01", to: "2023-12-31" },
+      rows: [wealth("2024-06-20", "8500", "estimate", false)],
+      interruptions: [],
+    };
+    const counts = (["en", "fr", "ar"] as const).map((lang) => {
+      setLanguage(lang);
+      return compareAnnual(partial, bundled).impacts.map((i) => i.evaluated);
+    });
+    expect(counts[1]).toEqual(counts[0]);
+    expect(counts[2]).toEqual(counts[0]);
   });
 });
