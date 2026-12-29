@@ -16,7 +16,6 @@ try {
       "approximate-date",
       "reconstruction",
       "scenarios",
-      "engine",
       "market",
     ].map((part) => server.ssrLoadModule("/src/" + part + ".ts")),
   );
@@ -27,7 +26,6 @@ try {
     { parseDateWindow, workingDate },
     { defaultAssistance, candidateBalances },
     { compareAnnual },
-    { calculate },
     { historicalRate },
   ] = sources;
   const fixed = (x) => ({ min: String(x), max: String(x) });
@@ -166,11 +164,6 @@ try {
   native.annual.currencyDataset = annualExchangeData.GBP.metadata.version;
   measure("GBP scenario comparison over 20 years", () =>
     compareAnnual(native, bundled, bundledMetals, annualExchangeData.GBP),
-  );
-  measure(
-    "Advanced bounds over 10 years",
-    () => calculate(sample(10), bundled, bundledMetals),
-    3,
   );
 } finally {
   await server.close();

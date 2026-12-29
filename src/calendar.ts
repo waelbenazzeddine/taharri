@@ -1,4 +1,4 @@
-import { localDecimal, t, tr } from "./i18n";
+import { localDecimal, t } from "./i18n";
 const DAY_MS = 86_400_000;
 const CIVIL_EPOCH = 1_948_440;
 const UNIX_EPOCH = 2_440_588;
@@ -89,6 +89,6 @@ export function displayHijri(day: number, offset = 0): string {
     months[month - 1] +
     " " +
     localDecimal(String(year)) +
-    tr(" AH", " H", " هـ")
+    t("calendar.ah_suffix")
   );
 }

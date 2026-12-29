@@ -1,4 +1,4 @@
-import { diagnostic, isolate, tr } from "./i18n";
+import { diagnostic, isolate } from "./i18n";
 import { annualDates } from "./annual";
 import { workingDate } from "./approximate-date";
 import { civil, ordinal } from "./calendar";
@@ -199,21 +199,7 @@ export function projectWealth(
       ),
     );
   const anchors = new Map<number, Anchor>();
-  const pool = model.pools.find((row) => row.unit === "EUR");
-  const limits = [
-    ...help.limits,
-    ...model.constraints
-      .filter((row) => row.poolId === pool?.id)
-      .map((row) => ({ ...row, value: row.total })),
-  ];
-  for (const row of model.observations.filter(
-    (row) =>
-      row.poolId === pool?.id &&
-      !row.nettedDebt &&
-      (row.total.max !== null || row.total.min !== "0"),
-  )) {
-    limits.push({ ...row, from: row.date, to: row.date, value: row.total });
-  }
+  const limits = [...help.limits];
   function limit(day: string) {
     return limits.reduce(
       (value, row) =>
@@ -404,9 +390,7 @@ export function projectWealth(
       source =
         methodNames()[method] +
         " · " +
-        isolate(left.date) +
-        tr(" through ", " au ", " إلى ") +
-        isolate(right.date);
+        diagnostic("common.date_to", isolate(left.date), isolate(right.date));
     }
     if (proposed === undefined) {
       if (clamp.hi !== null && clamp.lo <= clamp.hi)

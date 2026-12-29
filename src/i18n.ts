@@ -94,14 +94,13 @@ export function localDateLabel(value: string) {
   return formatter.format(date);
 }
 
-export function tr(english: string, french: string, arabicText: string) {
-  return current === "fr" ? french : current === "ar" ? arabicText : english;
-}
 export type MessageId = keyof typeof messages;
 export type MessageParameter = string | number | bigint | undefined;
 
 export function t(id: MessageId, ...parameters: MessageParameter[]) {
-  const pattern = tr(...messages[id]);
+  const entry = messages[id];
+  const pattern =
+    current === "fr" ? entry[1] : current === "ar" ? entry[2] : entry[0];
   if (!parameters.length) return pattern;
   return pattern.replace(/\{(\d+)\}/g, (_match, index: string) => {
     const value = parameters[Number(index)];

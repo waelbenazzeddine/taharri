@@ -300,6 +300,11 @@
 .daily-section {
   animation: enter 0.46s 0.12s var(--spring) both;
 }
+.masthead[data-settled] .hero-blossom,
+.masthead[data-settled] .hero-wordmark,
+.masthead[data-settled] .daily-section {
+  animation: none;
+}
 .daily-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) max-content;
@@ -449,10 +454,6 @@
 .save-actions .text-button {
   font-size: 0.83rem;
   min-height: 44px;
-}
-.mode-control {
-  display: flex;
-  align-items: center;
 }
 
 /* Sticky translucent pill navigation bar */
@@ -681,8 +682,7 @@
 .table-wrap,
 .scenario-table,
 .annual-line,
-.review-context dd,
-.plot-value {
+.review-context dd {
   font-variant-numeric: tabular-nums;
 }
 .annual-stage > .editor {

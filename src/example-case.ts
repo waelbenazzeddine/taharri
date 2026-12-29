@@ -1,5 +1,6 @@
 import { parseDateWindow, reviewStart } from "./approximate-date";
 import { bundledMetals } from "./dataset";
+import { t } from "./i18n";
 import { defaultAssistance } from "./reconstruction";
 import { saveSchema, type Save } from "./schema";
 import { newSave } from "./storage";
@@ -15,7 +16,6 @@ export function exampleSave(): Save {
     payments: [
       {
         id: "example-payment-1",
-        poolId: "main",
         kind: "unallocated",
         unit: "EUR",
         from: "2025-07-01",
@@ -24,7 +24,7 @@ export function exampleSave(): Save {
         value: { min: "120", max: "150" },
         confirmed: false,
         approximate: true,
-        note: "Approximate transfer remembered from July 2025",
+        note: t("example.payment_note"),
       },
     ],
     annual: {
@@ -33,10 +33,10 @@ export function exampleSave(): Save {
       start,
       rows: [
         {
-          date: "2024-06-05",
+          date: "2024-06-03",
           eligibility: "estimate",
           wealth: { kind: "exact", value: { min: "7200", max: "7200" } },
-          note: "Bank statement available",
+          note: t("example.statement_note"),
         },
       ],
       interruptions: [],
@@ -50,14 +50,14 @@ export function exampleSave(): Save {
             when: parseDateWindow("2023-06-15"),
             kind: "exact",
             value: { min: "5800", max: "5800" },
-            note: "Initial savings balance",
+            note: t("example.initial_balance_note"),
           },
           {
             id: "example-mem-2",
             when: parseDateWindow("2026-06-01"),
             kind: "range",
             value: { min: "11200", max: "12400" },
-            note: "Estimated recent balance range",
+            note: t("example.recent_balance_note"),
           },
         ],
         events: [
@@ -66,7 +66,7 @@ export function exampleSave(): Save {
             when: parseDateWindow("2024-11"),
             kind: "expense",
             value: { min: "1400", max: "1800" },
-            note: "Major household repair",
+            note: t("example.repair_expense_note"),
           },
         ],
         reviews: [],

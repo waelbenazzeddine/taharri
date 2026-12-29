@@ -3,15 +3,21 @@ import { ordinal } from "./calendar";
 import { annualExchangeData, bundled, bundledMetals } from "./dataset";
 import { button, el, field, link, select } from "./dom";
 import { readFxFile } from "./fx-files";
-import { language, localDateLabel, localDecimal, t, tr } from "./i18n";
+import { language, localDateLabel, localDecimal, t } from "./i18n";
 import type { FxDataset, MetalDataset } from "./market";
 import { CBAR_PAGE, loadMetalFiles, PINK_FILE, PINK_PAGE } from "./metal-files";
-import { calculationCurrency, type RowKey, type Save } from "./schema";
+import {
+  calculationCurrency,
+  recentSavingsPolicy,
+  type RowKey,
+  type Save,
+} from "./schema";
 import { localDate, validationMessage } from "./storage";
 
 export type MarketContext = {
   model: () => Save;
   activeFx: () => FxDataset | undefined;
+  annualFx: () => FxDataset | undefined;
   activeMetals: () => MetalDataset | undefined;
   epoch: () => number;
   importing: () => boolean;
@@ -41,7 +47,7 @@ export function marketFreshness(latest: string, fx?: FxDataset) {
 
 export function currencyControl(ctx: MarketContext) {
   const model = ctx.model();
-  const current = model.annual?.currency ?? "EUR";
+  const current = model.annual.currency ?? "EUR";
   const control = select(
     "currency",
     current,
@@ -51,38 +57,19 @@ export function currencyControl(ctx: MarketContext) {
   return el(
     "div",
     { class: "currency-field" },
-    field(
-      tr("Calculation currency", "Devise du calcul", "عملة الحساب"),
-      control,
-    ),
+    field(t("market-panel.calculation_currency"), control),
     control.disabled
       ? el(
           "small",
           {},
-          tr(
-            "Start a new calculation to change currency.",
-            "Lancez un nouveau calcul pour changer de devise.",
-            "ابدأ حسابًا جديدًا لتغيير العملة.",
-          ),
+          t("market-panel.start_new_calculation_to_change_currency"),
         )
       : null,
     el(
       "details",
       { class: "inline-help" },
-      el(
-        "summary",
-        {},
-        tr("Currency coverage", "Couverture des devises", "تغطية العملات"),
-      ),
-      el(
-        "p",
-        {},
-        tr(
-          "EUR uses dated metal prices. Other supported currencies also need an ECB rate.",
-          "L’EUR utilise les cours datés des métaux. Les autres devises prises en charge nécessitent aussi un taux de la BCE.",
-          "يستخدم اليورو أسعار المعادن المؤرخة. وتحتاج العملات الأخرى المدعومة أيضًا إلى سعر صرف من البنك المركزي الأوروبي.",
-        ),
-      ),
+      el("summary", {}, t("market-panel.currency_coverage")),
+      el("p", {}, t("market-panel.currency_coverage_explanation")),
       el(
         "ul",
         {},
@@ -95,21 +82,15 @@ export function currencyControl(ctx: MarketContext) {
             {},
             el("bdi", { dir: "ltr" }, code),
             " · ",
-            localDateLabel(dataset.metadata.first),
-            tr(" to ", " au ", " إلى "),
-            localDateLabel(dataset.metadata.last),
+            t(
+              "common.date_to",
+              localDateLabel(dataset.metadata.first),
+              localDateLabel(dataset.metadata.last),
+            ),
           ),
         ),
       ),
-      el(
-        "p",
-        {},
-        tr(
-          "SAR, AED and MAD have no validated bundled series.",
-          "Aucune série intégrée validée pour le SAR, l’AED ou le MAD.",
-          "لا تتوفّر سلاسل مضمّنة متحقَّق منها للريال السعودي أو الدرهم الإماراتي أو الدرهم المغربي.",
-        ),
-      ),
+      el("p", {}, t("market-panel.unsupported_currencies_note")),
     ),
   );
 }
@@ -140,7 +121,7 @@ export function fxPicker(
       const model = ctx.model();
       if (
         restored.metadata.version !==
-        (currency === "USD" ? model.dataset : model.annual?.currencyDataset)
+        (currency === "USD" ? model.dataset : model.annual.currencyDataset)
       )
         throw new Error(t("app.choose_the_exact_ecb_version_recorded_in"));
       if (currency === "USD") ctx.setArchivedFx(restored);
@@ -162,7 +143,7 @@ export function fxPicker(
   );
 }
 
-export function marketPanel(ctx: MarketContext, ordinary = false) {
+export function marketPanel(ctx: MarketContext) {
   const model = ctx.model();
   const active = ctx.activeMetals();
   const input = el("input", {
@@ -205,14 +186,49 @@ export function marketPanel(ctx: MarketContext, ordinary = false) {
     });
     ctx.render(false);
   });
-  const activeFx = ctx.activeFx() ?? bundled;
+
+  const recentControl = select(
+    "recentSavingsPolicy",
+    model.policy.recentSavings ?? "review",
+    [
+      ["review", t("annual.recent_policy_review")],
+      ["mature-only", t("annual.recent_policy_mature_only")],
+      ["include-in-hawl", t("annual.recent_policy_include_in_hawl")],
+    ],
+  );
+  recentControl.addEventListener("change", () => {
+    const current = ctx.model();
+    ctx.update({
+      ...current,
+      policy: {
+        ...current.policy,
+        recentSavings: recentSavingsPolicy.parse(recentControl.value),
+      },
+    });
+    ctx.render(false);
+  });
+
+  const currency = model.annual.currency ?? "EUR";
+  const fxSeries =
+    currency === "GBP" || currency === "CAD" || currency === "CHF"
+      ? (ctx.annualFx() ?? annualExchangeData[currency])
+      : (ctx.activeFx() ?? bundled);
+  const fxPair =
+    currency === "GBP" || currency === "CAD" || currency === "CHF"
+      ? `${currency}/EUR`
+      : "USD/EUR";
+
   return el(
     "section",
     { class: "record-section market-panel" },
-    ordinary
-      ? el("h3", {}, t("app.historical_nisab"))
-      : el("h3", {}, t("app.metal_data")),
-    ordinary ? field(t("app.monetary_nisab"), selection) : null,
+    el("h3", {}, t("app.historical_nisab")),
+    el(
+      "div",
+      { class: "fields two" },
+      field(t("app.monetary_nisab"), selection),
+      field(t("annual.recent_policy_label"), recentControl),
+    ),
+    el("p", { class: "muted" }, t("annual.recent_policy_help")),
     active
       ? el(
           "p",
@@ -246,18 +262,17 @@ export function marketPanel(ctx: MarketContext, ordinary = false) {
           ),
         )
       : null,
-    ordinary
-      ? el(
-          "p",
-          { class: "muted" },
-          t(
-            "app.ecb_exchange_rates_latest_available_retrieved",
-            localDateLabel(activeFx.metadata.last),
-            localDateLabel(activeFx.metadata.retrieved),
-            marketFreshness(activeFx.metadata.last, activeFx),
-          ),
-        )
-      : null,
+    el(
+      "p",
+      { class: "muted" },
+      t(
+        "app.ecb_pair_exchange_rates_latest_available_retrieved",
+        fxPair,
+        localDateLabel(fxSeries.metadata.last),
+        localDateLabel(fxSeries.metadata.retrieved),
+        marketFreshness(fxSeries.metadata.last, fxSeries),
+      ),
+    ),
     model.metalDataset !== bundledMetals.version
       ? button(t("app.use_bundled_daily_prices"), () => {
           ctx.update({ ...ctx.model(), metalDataset: bundledMetals.version });
@@ -275,7 +290,12 @@ export function marketPanel(ctx: MarketContext, ordinary = false) {
         link(t("app.download_world_bank_monthly_prices"), PINK_FILE),
         button(t("app.load_metal_data"), () => input.click()),
         input,
-        fxPicker(ctx),
+        fxPicker(
+          ctx,
+          currency === "GBP" || currency === "CAD" || currency === "CHF"
+            ? currency
+            : "USD",
+        ),
         model.metalDataset
           ? button(
               t("app.use_manual_quotes_only"),
@@ -306,6 +326,6 @@ export function marketPanel(ctx: MarketContext, ordinary = false) {
         link(t("app.central_bank_of_azerbaijan"), CBAR_PAGE),
       ),
     ),
-    ordinary ? ctx.records("prices", true) : null,
+    ctx.records("prices", true),
   );
 }

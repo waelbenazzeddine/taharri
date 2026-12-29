@@ -1,7 +1,6 @@
-import { diagnostic, isolate, tr } from "./i18n";
+import { diagnostic, isolate } from "./i18n";
 import {
   annualDates,
-  annualScope,
   estimateAnnual,
   isLinkedCredit,
   newAnnualRow,
@@ -65,31 +64,26 @@ const complete = (scenario: AnnualScenario) =>
   scenario.report.status === "exact" || scenario.report.status === "estimate";
 const sideLabel = (side: string) =>
   ({
-    low: tr("low", "basses", "الأدنى"),
-    high: tr("high", "hautes", "الأعلى"),
-    early: tr("early", "plus tôt", "أبكر"),
-    late: tr("late", "plus tard", "لاحقًا"),
-    earliest: tr("earliest", "la plus ancienne", "الأول"),
-    latest: tr("latest", "la plus récente", "الأخير"),
+    low: diagnostic("scenarios.side_low"),
+    high: diagnostic("scenarios.side_high"),
+    early: diagnostic("scenarios.side_early"),
+    late: diagnostic("scenarios.side_late"),
+    earliest: diagnostic("scenarios.side_earliest"),
+    latest: diagnostic("scenarios.side_latest"),
   })[side] ?? side;
 const description = (side: string) =>
   side === "central"
     ? diagnostic("scenarios.working_values")
-    : tr(
-        side + " assumptions",
-        "hypothèses " + sideLabel(side),
-        "الافتراضات " + sideLabel(side),
-      );
+    : diagnostic("scenarios.side_assumptions", sideLabel(side));
 
 export function compareAnnual(
-  save: Save,
+  model: Save,
   data: FxDataset,
   metals?: MetalDataset,
   exchange?: FxDataset,
 ): Comparison {
-  const model = annualScope(save);
   const prepared = prepareAnnual(model, data, metals, exchange);
-  const plan = model.annual!;
+  const plan = model.annual;
   const currency = plan.currency ?? "EUR";
   const help = plan.assistance ?? defaultAssistance;
   const estimatedSchedule = plan.schedule !== "known";
@@ -235,14 +229,10 @@ export function compareAnnual(
         } satisfies AnnualRow;
       }),
     };
-    const pool = input.pools[0];
     const cutoff = plan.paymentsThrough ?? input.period.to;
     const originals = input.payments;
     const payments = originals.map((entry) => {
-      if (
-        !isLinkedCredit(entry, pool.id, dateSet, cutoff) ||
-        entry.value.max === null
-      )
+      if (!isLinkedCredit(entry, dateSet, cutoff) || entry.value.max === null)
         return entry;
       const mode =
         variation.amounts?.["payment:" + entry.id] ?? choices.paymentAmount;
@@ -277,10 +267,9 @@ export function compareAnnual(
           a.id.localeCompare(b.id),
       )) {
         if (
-          entry.poolId !== pool.id ||
           entry.kind === "charity" ||
           entry.kind === "advance" ||
-          isLinkedCredit(entry, pool.id, dateSet, cutoff)
+          isLinkedCredit(entry, dateSet, cutoff)
         )
           continue;
         const applicable = obligations.filter(
@@ -383,24 +372,31 @@ export function compareAnnual(
           "scenarios.credits_use_the_recorded_confirmed_payment_links",
         ),
       );
-    for (const row of input.annual!.interruptions)
+    for (const row of input.annual.interruptions)
       scenario.assumptions.push(
         diagnostic(
           "scenarios.savings_drop_on",
           row.from,
           row.resumed
-            ? tr(
-                " · recovery ",
-                " · retour au nisab le ",
-                " · بلوغ النصاب مجددًا في ",
-              ) + isolate(row.resumed)
-            : tr(
-                " · recovery date unknown",
-                " · date de retour au nisab inconnue",
-                " · تاريخ العودة إلى النصاب غير معلوم",
-              ),
+            ? diagnostic("scenarios.recovery_on", isolate(row.resumed))
+            : diagnostic("scenarios.recovery_unknown"),
         ),
       );
+    if (plan.rows.some((row) => row.recent)) {
+      const policyKey = {
+        review: "annual.recent_policy_review",
+        "mature-only": "annual.recent_policy_mature_only",
+        "include-in-hawl": "annual.recent_policy_include_in_hawl",
+      }[model.policy.recentSavings ?? "review"] as Parameters<
+        typeof diagnostic
+      >[0];
+      scenario.assumptions.push(
+        diagnostic(
+          "scenarios.recent_savings_convention",
+          diagnostic(policyKey),
+        ),
+      );
+    }
     if (help.events.length)
       scenario.assumptions.push(
         diagnostic("scenarios.event_dates", description(choices.events)),
@@ -619,23 +615,22 @@ export function compareAnnual(
         row.kind,
       ),
   )) {
-    const label =
-      tr(
-        row.kind.replaceAll("-", " ") + " near ",
-        "Événement proche du ",
-        "حدث قريب من ",
-      ) + isolate(row.when.from);
+    const label = diagnostic(
+      "scenarios.event_near",
+      row.kind.replaceAll("-", " "),
+      isolate(row.when.from),
+    );
     const question = diagnostic("scenarios.check_the_timing_and_net_change_in");
     varyDate(
       "event:" + row.id,
-      label + tr(" · date", " · date", " · التاريخ"),
+      diagnostic("scenarios.label_date", label),
       row.when,
       question,
     );
     if (row.value.min !== row.value.max)
       varyAmount(
         "event:" + row.id,
-        label + tr(" · amount", " · montant", " · المبلغ"),
+        diagnostic("scenarios.label_amount", label),
         question,
       );
   }
@@ -654,7 +649,6 @@ export function compareAnnual(
       row.value.min !== row.value.max &&
       isLinkedCredit(
         row,
-        model.pools[0].id,
         datedObligations,
         plan.paymentsThrough ?? model.period.to,
       )
@@ -672,7 +666,6 @@ export function compareAnnual(
         row.kind !== "charity" &&
         !isLinkedCredit(
           row,
-          model.pools[0].id,
           datedObligations,
           plan.paymentsThrough ?? model.period.to,
         ),

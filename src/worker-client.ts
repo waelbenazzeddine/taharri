@@ -39,7 +39,6 @@ export class WorkerClient {
       dataset: FxDataset;
       metals?: MetalDataset;
       exchange?: FxDataset;
-      mode: "advanced" | "assisted";
       language: Language;
     },
     onReply: (reply: WorkerReply) => void,
@@ -66,7 +65,6 @@ export class WorkerClient {
     const payload: WorkerRequest = {
       id,
       model: params.model,
-      mode: params.mode,
       language: params.language,
     };
     if (this.sentDatasetVersion !== params.dataset.metadata.version) {

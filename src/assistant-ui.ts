@@ -1,4 +1,4 @@
-import { isolate, localDateLabel, money, pluralText, t, tr } from "./i18n";
+import { isolate, localDateLabel, money, pluralText, t } from "./i18n";
 import {
   dateHelp,
   dateText,
@@ -14,7 +14,7 @@ import {
   defaultAssistance,
   methodNames,
 } from "./reconstruction";
-import { COST_SCALE, displayAmount } from "./quantity";
+import { COST_SCALE, displayAmount, SCALE } from "./quantity";
 import { differences, type AnnualScenario, type Comparison } from "./scenarios";
 import {
   flowKinds,
@@ -75,14 +75,9 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
   const plan = model.annual!;
   const currency = plan.currency ?? "EUR";
   const showRange = (min: string, max: string | null) =>
-    money(min, currency) +
-    (max === null || max === min
-      ? ""
-      : tr(
-          " to " + max,
-          " à " + money(max, currency),
-          " إلى " + money(max, currency),
-        ));
+    max === null || max === min
+      ? money(min, currency)
+      : t("common.money_range_to", money(min, currency), money(max, currency));
   const help = plan.assistance ?? defaultAssistance;
   const store = (patch: Partial<Assistance>, message: string) =>
     save(
@@ -211,10 +206,13 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
         {},
         labels()[entry.kind] +
           " · " +
-          dateWindowText(entry.when) +
           (entry.through
-            ? tr(" through ", " au ", " إلى ") + isolate(entry.through)
-            : "") +
+            ? t(
+                "common.date_to",
+                dateWindowText(entry.when),
+                isolate(entry.through),
+              )
+            : dateWindowText(entry.when)) +
           " · " +
           showRange(entry.value.min, entry.value.max),
         button(
@@ -300,9 +298,11 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
       el(
         "p",
         {},
-        localDateLabel(entry.from) +
-          tr(" to ", " au ", " إلى ") +
-          localDateLabel(entry.to) +
+        t(
+          "common.date_to",
+          localDateLabel(entry.from),
+          localDateLabel(entry.to),
+        ) +
           " · " +
           showRange(entry.value.min, entry.value.max),
         button(
@@ -427,12 +427,25 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
         t("assistant-ui.add_surrounding_balances_period_range_or_documented"),
       ),
     );
+  const formatProposal = (amount: bigint) =>
+    displayAmount(amount + SCALE / 200n, SCALE, 2).replace(/\.00$/, "");
   for (const row of candidates) {
     const saved = recorded.get(row.date);
     const estimated = row.amount;
-    const low = estimated ? asDecimal(estimated.lo) : "";
+    const low = estimated ? formatProposal(estimated.lo) : "";
     const high =
-      estimated && estimated.hi !== null ? asDecimal(estimated.hi) : "";
+      estimated && estimated.hi !== null ? formatProposal(estimated.hi) : "";
+    const rawLow = estimated
+      ? asDecimal(
+          ((estimated.lo + SCALE / 200n) / (SCALE / 100n)) * (SCALE / 100n),
+        )
+      : "";
+    const rawHigh =
+      estimated && estimated.hi !== null
+        ? asDecimal(
+            ((estimated.hi + SCALE / 200n) / (SCALE / 100n)) * (SCALE / 100n),
+          )
+        : "";
     const line = el(
       "div",
       { class: "annual-row" },
@@ -448,11 +461,11 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
             " · " +
             (saved
               ? {
-                  accepted: tr("accepted", "retenu", "معتمد"),
-                  edited: tr("edited", "modifié", "معدّل"),
-                  rejected: tr("rejected", "écarté", "مستبعد"),
+                  accepted: t("assistant-ui.status_accepted"),
+                  edited: t("assistant-ui.status_edited"),
+                  rejected: t("assistant-ui.status_rejected"),
                 }[saved.decision]
-              : tr("proposed", "proposé", "مقترح")),
+              : t("assistant-ui.status_proposed")),
       ),
       el(
         "div",
@@ -477,7 +490,7 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
       el("summary", {}, t("assistant-ui.edit_estimate_or_enter_range")),
       annualForm(
         t("assistant-ui.edit_proposal_for", row.date),
-        [amounts(currency, low, high)],
+        [amounts(currency, rawLow, rawHigh)],
         t("assistant-ui.save_proposal_amount"),
         (data) => review(row.date, "edited", range(data)),
       ),
@@ -573,13 +586,7 @@ export function comparisonPanel(
               schedules.minCount,
               schedules.maxCount,
             ) +
-            (schedules.exhaustive
-              ? ""
-              : tr(
-                  " · sampled date range",
-                  " · dates échantillonnées",
-                  " · عيّنة من التواريخ",
-                )),
+            (schedules.exhaustive ? "" : t("assistant-ui.sampled_date_range")),
         )
       : null,
     schedules?.needsReview
@@ -723,11 +730,7 @@ export function comparisonPanel(
                 " · " +
                 (entry.impact === undefined
                   ? t("assistant-ui.impact_unresolved")
-                  : tr(
-                      eur(entry.impact) + " difference",
-                      "écart de " + eur(entry.impact),
-                      "فرق " + eur(entry.impact),
-                    )),
+                  : t("assistant-ui.impact_difference", eur(entry.impact))),
             ),
             el("span", {}, entry.question),
             entry.evaluated
@@ -737,13 +740,7 @@ export function comparisonPanel(
                   t(
                     "assistant-ui.alternatives_evaluated",
                     entry.evaluated,
-                    entry.exhaustive
-                      ? tr(
-                          " across all dates",
-                          " sur toutes les dates",
-                          " على جميع التواريخ",
-                        )
-                      : "",
+                    entry.exhaustive ? t("assistant-ui.across_all_dates") : "",
                   ),
                 )
               : null,

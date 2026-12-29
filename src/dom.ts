@@ -1,4 +1,4 @@
-import { asciiDigits, decimalInput, language, localDecimal, tr } from "./i18n";
+import { asciiDigits, decimalInput, localDecimal } from "./i18n";
 
 export type Child = Node | string | null | false | undefined;
 export function el<K extends keyof HTMLElementTagNameMap>(
@@ -33,17 +33,8 @@ export function valueInput(
   type = "text",
   required = false,
 ) {
-  const localizedDate = type === "date" && language() !== "en";
-  const input = el("input", {
-    name,
-    type: localizedDate ? "text" : type,
-    value,
-  });
+  const input = el("input", { name, type, value });
   input.required = required;
-  if (localizedDate) {
-    input.dataset.historicalDate = "";
-    input.placeholder = tr("YYYY-MM-DD", "AAAA-MM-JJ", "YYYY-MM-DD");
-  }
   if (
     name.endsWith("Min") ||
     name.endsWith("Max") ||

@@ -1,25 +1,16 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { importPrices, importTransactions, parseCsv } from "../../src/csv";
-import { calculate } from "../../src/engine";
+import { estimateAnnual, newAnnualRow } from "../../src/annual";
 import { market } from "../../src/market";
 import { point, SCALE, ticks, UNKNOWN } from "../../src/quantity";
 import { saveSchema } from "../../src/schema";
 import { FILE_LIMIT, readSave } from "../../src/storage";
-import {
-  bundled,
-  credit,
-  DUE,
-  example,
-  fixed,
-  observation,
-  START,
-} from "./fixtures";
+import { bundled, credit, DUE, example, fixed, START } from "./fixtures";
 
 describe("bundled financial data", () => {
   it("uses ECB daily observations with no generated weekend records or pre-EUR extrapolation", () => {
     const model = example();
-    const prices = market(model, bundled);
+    const prices = market(model, bundled, undefined, false);
     expect(bundled.metadata.first).toBe("1999-01-04");
     expect(prices.quote("usd", "1999-01-04").band).toEqual(
       point(ticks("1.1789")),
@@ -32,8 +23,7 @@ describe("bundled financial data", () => {
 
   it("preserves the source date on weekend and ECB-designated closures within a bounded age", () => {
     const model = example();
-    model.policy.fx = "closure-reference";
-    const prices = market(model, bundled);
+    const prices = market(model, bundled, undefined, true);
     expect(prices.quote("usd", "2025-01-05").provenance.join(" ")).toContain(
       "2025-01-03",
     );
@@ -45,8 +35,12 @@ describe("bundled financial data", () => {
       observations: [["2024-12-20", "1.1"]],
       closures: ["2024-12-23", "2024-12-24", "2024-12-25"],
     };
-    expect(market(model, gap).quote("usd", "2024-12-25").missing).toBe(true);
-    expect(market(model, gap).quote("usd", "2024-12-26").missing).toBe(true);
+    expect(
+      market(model, gap, undefined, true).quote("usd", "2024-12-25").missing,
+    ).toBe(true);
+    expect(
+      market(model, gap, undefined, true).quote("usd", "2024-12-26").missing,
+    ).toBe(true);
   });
 
   it("ignores monthly averages for daily valuation and never applies a manual quote to another date", () => {
@@ -73,6 +67,17 @@ describe("bundled financial data", () => {
 
   it("does not allow overlapping historical quote ranges to contradict each other", () => {
     const model = example();
+    model.annual = {
+      started: true,
+      schedule: "estimate",
+      rows: [
+        {
+          ...newAnnualRow(DUE, false),
+          wealth: { kind: "exact", value: fixed("8000") },
+        },
+      ],
+      interruptions: [],
+    };
     model.prices.push({
       ...model.prices[0],
       id: "bad",
@@ -81,7 +86,7 @@ describe("bundled financial data", () => {
       basis: "dated",
       value: fixed("60"),
     });
-    expect(calculate(model, bundled).status).toBe("infeasible");
+    expect(estimateAnnual(model, bundled).status).toBe("insufficient");
   });
 
   it("outward-rounds reciprocal exchange valuations", () => {
@@ -92,41 +97,37 @@ describe("bundled financial data", () => {
       hi: 33_333_334n,
     });
   });
-
-  it("imports dated metal ranges with provenance and rejects duplicate observations", () => {
-    const model = example();
-    model.prices = [];
-    const rows = parseCsv(
-      "date,benchmark,value,upper\n2025-06-27,silver,1.12345678,1.12345679",
-    );
-    const imported = importPrices(model, rows, "Local source", "2025-06-28");
-    const quote = market(imported, bundled).quote("silver", DUE);
-    expect(quote.band).toEqual({ lo: 112345678n, hi: 112345679n });
-    expect(quote.provenance.join(" ")).toContain("retrieved 2025-06-28");
-    expect(() => importPrices(imported, rows, "Duplicate")).toThrow();
-    expect(() =>
-      importPrices(model, rows, "Incorrect date", "2025-06-26"),
-    ).toThrow();
-    expect(model.prices).toEqual([]);
-  });
 });
 
 describe("reproducible, validated local saves", () => {
-  it("round-trips constraints, prices, payment allocations, calendar settings and results", () => {
+  it("round-trips annual assessments, prices, payment allocations, calendar settings and results", () => {
     fc.assert(
       fc.property(
         fc.integer({ min: 5000, max: 30_000 }),
         fc.integer({ min: 0, max: 200 }),
         (wealth, paid) => {
-          const model = example(fixed(String(wealth)));
+          const model = example();
+          model.annual = {
+            started: true,
+            schedule: "known",
+            rows: [
+              {
+                ...newAnnualRow(DUE, true),
+                wealth: { kind: "exact", value: fixed(String(wealth)) },
+              },
+            ],
+            interruptions: [],
+          };
           model.payments.push(credit(fixed(String(paid))));
           model.policy.offsets = [0, -1, 1];
           const saved = readSave(JSON.stringify(model));
           expect(saved).toEqual(model);
-          expect(calculate(saved, bundled)).toEqual(calculate(model, bundled));
+          expect(estimateAnnual(saved, bundled)).toEqual(
+            estimateAnnual(model, bundled),
+          );
         },
       ),
-      { numRuns: 20 },
+      { numRuns: 25 },
     );
   });
 
@@ -147,7 +148,7 @@ describe("reproducible, validated local saves", () => {
       readSave(
         JSON.stringify({
           ...base,
-          pools: [{ ...base.pools[0], id: "';alert(1)//" }],
+          payments: [{ ...credit(fixed("5")), id: "';alert(1)//" }],
         }),
       ),
     ).toThrow();
@@ -155,20 +156,15 @@ describe("reproducible, validated local saves", () => {
       readSave(
         JSON.stringify({
           ...base,
-          observations: [observation("2025-02-31", fixed("5000"))],
+          annual: {
+            ...base.annual,
+            rows: [newAnnualRow("2025-02-31", true)],
+          },
         }),
       ),
     ).toThrow();
     expect(() =>
       readSave(JSON.stringify({ ...base, payments: [credit(fixed("-1"))] })),
-    ).toThrow();
-    expect(() =>
-      readSave(
-        JSON.stringify({
-          ...base,
-          payments: [{ ...credit(fixed("5")), poolId: "unknown" }],
-        }),
-      ),
     ).toThrow();
     const saved = JSON.stringify(base).replace(
       /"version":2/,
@@ -178,7 +174,7 @@ describe("reproducible, validated local saves", () => {
     expect(Object.prototype).not.toHaveProperty("polluted");
   });
 
-  it("migrates only known legacy evidence and keeps previous payments unallocated", () => {
+  it("migrates legacy V1.0 saves into annual memories and unallocated payments", () => {
     const legacy = {
       version: "1.0",
       saved_at: "2025-07-01T10:00:00Z",
@@ -212,70 +208,72 @@ describe("reproducible, validated local saves", () => {
     const migrated = readSave(JSON.stringify(legacy));
     expect(migrated.period).toEqual({ from: START, to: "2025-07-01" });
     expect(migrated.prices).toEqual([]);
-    expect(migrated.pools[0].opening).toBe("unknown");
-    expect(migrated.observations[0].assets[1].treatment).toBe("unresolved");
+    expect(migrated.annual.assistance?.memories[0]).toMatchObject({
+      kind: "range",
+      value: { min: "0", max: "8000" },
+    });
     expect(migrated.payments[0].kind).toBe("unallocated");
     expect(migrated.payments[0].due).toBeUndefined();
+    expect(migrated.migrationNotes).toContain(
+      "storage.migration_review_period",
+    );
+  });
+
+  it("normalizes legacy V2 saves containing retired advanced-mode fields", () => {
+    const legacyV2 = {
+      ...example(),
+      policy: {
+        ...example().policy,
+        basis: "conservative",
+        fx: "exact",
+        independent: false,
+      },
+      pools: [
+        { id: "main", name: "Monetary wealth", unit: "EUR", opening: "fresh" },
+      ],
+      observations: [{ id: "o1", poolId: "main", date: DUE }],
+      constraints: [],
+      flows: [],
+      continuity: [],
+      events: [],
+      payments: [{ ...credit(fixed("25")), poolId: "main" }],
+      annual: {
+        started: true,
+        schedule: "known",
+        reviewPeriod: { from: START, to: DUE },
+        rows: [
+          {
+            ...newAnnualRow(DUE, true),
+            wealth: { kind: "exact", value: fixed("8000") },
+          },
+        ],
+        interruptions: [],
+      },
+    };
+    const imported = readSave(JSON.stringify(legacyV2));
+    expect(imported.annual.rows).toHaveLength(1);
+    expect(imported.payments).toHaveLength(1);
+    expect("poolId" in imported.payments[0]).toBe(false);
+    expect(imported.migrationNotes).toContain(
+      "storage.migration_omitted_advanced",
+    );
   });
 
   it("refuses a calculation using a different market snapshot", () => {
     const model = example();
     model.dataset = "ecb-usd-" + "0".repeat(64);
+    model.annual = {
+      started: true,
+      schedule: "known",
+      rows: [
+        {
+          ...newAnnualRow(DUE, true),
+          wealth: { kind: "exact", value: fixed("8000") },
+        },
+      ],
+      interruptions: [],
+    };
     expect(saveSchema.safeParse(model).success).toBe(true);
-    expect(calculate(model, bundled).pools).toEqual([]);
-  });
-});
-
-describe("local transaction reconstruction", () => {
-  const settings = {
-    poolId: "main",
-    date: "Posted",
-    amount: "Amount",
-    category: "Class",
-    from: "2024-07-09",
-    to: "2024-07-11",
-    opening: "10000",
-  };
-  it("conserves paired internal transfers, aggregates net movements, and includes zero-change days", () => {
-    fc.assert(
-      fc.property(fc.integer({ min: 1, max: 1_000_000 }), (transfer) => {
-        const input =
-          'Posted,Amount,Class\r\n"2024-07-09",-' +
-          transfer +
-          ",transfer\n2024-07-09," +
-          transfer +
-          ",transfer\n2024-07-09,100,income\n2024-07-11,-55,expense";
-        const model = importTransactions(example(), parseCsv(input), settings);
-        expect(model.flows.map(({ value }) => value.min)).toEqual([
-          "100.00000000",
-          "0.00000000",
-          "55.00000000",
-        ]);
-        expect(model.observations[0].total).toEqual(fixed("10000"));
-      }),
-    );
-  });
-
-  it("rejects incomplete or unclassified records transactionally", () => {
-    const model = example();
-    expect(() =>
-      importTransactions(
-        model,
-        parseCsv("Posted,Amount,Class\n2024-07-09,-500,transfer"),
-        settings,
-      ),
-    ).toThrow(/do not balance/);
-    expect(() =>
-      importTransactions(
-        model,
-        parseCsv("Posted,Amount,Class\n2024-07-09,-500,other"),
-        settings,
-      ),
-    ).toThrow(/Unclassified/);
-    expect(() =>
-      parseCsv('Posted,Amount,Class\n"2024-07-09,500,transfer'),
-    ).toThrow();
-    expect(model.observations).toEqual([]);
-    expect(model.flows).toEqual([]);
+    expect(estimateAnnual(model, bundled).status).toBe("insufficient");
   });
 });

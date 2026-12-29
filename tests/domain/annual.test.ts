@@ -1,8 +1,18 @@
 import { afterEach, describe, expect, it } from "vitest";
+import fc from "fast-check";
 import { annualDates, estimateAnnual, newAnnualRow } from "../../src/annual";
 import { bundled, bundledMetals } from "../../src/dataset";
 import { setLanguage } from "../../src/i18n";
-import { COST_SCALE, SCALE } from "../../src/quantity";
+import {
+  add,
+  COST_SCALE,
+  deduct,
+  point,
+  product,
+  ratio,
+  SCALE,
+  ticks,
+} from "../../src/quantity";
 import type { AnnualRow, Save } from "../../src/schema";
 import { credit, DUE, example, fixed, START } from "./fixtures";
 
@@ -18,7 +28,7 @@ const wealth = (
   wealth: { kind, value: fixed(value) },
 });
 function plan(rows: AnnualRow[], known = false, end = DUE): Save {
-  const model = example(undefined, START, end);
+  const model = example(START, end);
   model.annual = {
     started: true,
     schedule: known ? "known" : "estimate",
@@ -195,32 +205,124 @@ describe("retrospective monetary assessments", () => {
 
   afterEach(() => setLanguage("en"));
 
-  it("flags an estimated row when subtracting younger independent savings leaves less than Nisab", () => {
-    const model = plan(
-      [
-        {
-          ...wealth(DUE, "4500", "estimate", false),
-          recent: "3000",
-        },
-        wealth(NEXT, "8000", "estimate", false),
-      ],
-      false,
-      NEXT,
-    );
-    const result = estimateAnnual(model, bundled);
-    expect(result.rows[0].caution).toContain("younger independent savings");
-    expect(result.rows[0].sensitivity).toBe(true);
-    expect(result.rows[1].issue).toContain("reached Nisab again");
-    expect(result.issues.some((text) => text.includes(DUE))).toBe(true);
+  it("applies explicit younger-savings (mal mustafad) conventions cleanly across review, mature-only and include-in-hawl", () => {
+    const base = () =>
+      plan(
+        [
+          {
+            ...wealth(DUE, "4500", "estimate", false),
+            recent: "3000",
+          },
+          wealth(NEXT, "8000", "estimate", false),
+        ],
+        false,
+        NEXT,
+      );
 
+    // Default 'review': excludes the ambiguous row from automatic total instead of silently taxing matured < Nisab.
+    const reviewModel = base();
+    const reviewResult = estimateAnnual(reviewModel, bundled);
+    expect(reviewResult.status).toBe("insufficient");
+    expect(reviewResult.total).toBeUndefined();
+    expect(reviewResult.rows[0].outstanding).toBeUndefined();
+    expect(reviewResult.rows[0].issue).toContain(
+      "Excluded from the automatic total",
+    );
+    expect(reviewResult.rows[0].caution).toContain(
+      "younger independent savings",
+    );
+    expect(reviewResult.rows[0].sensitivity).toBe(true);
+    expect(reviewResult.rows[1].issue).toContain("reached Nisab again");
+
+    // 'mature-only': strictly tests Nisab against matured wealth (1500 < 4250 => 0).
+    const matureModel = base();
+    matureModel.policy.recentSavings = "mature-only";
+    const matureResult = estimateAnnual(matureModel, bundled);
+    expect(matureResult.status).toBe("partial");
+    expect(matureResult.total).toBe(0n);
+    expect(matureResult.rows[0].outstanding).toBe(0n);
+    expect(matureResult.rows[0].basis).toContain("Matured savings below");
+    expect(matureResult.rows[0].caution).toBeTruthy();
+
+    // 'include-in-hawl': includes recent additions in the running Hawl (2.5% of 4500 = 112.50, and Hawl continues).
+    const includeModel = base();
+    includeModel.policy.recentSavings = "include-in-hawl";
+    const includeResult = estimateAnnual(includeModel, bundled);
+    expect(includeResult.status).toBe("estimate");
+    expect(includeResult.rows[0].outstanding).toBe(4500n * SCALE);
+    expect(includeResult.rows[1].outstanding).toBe(8000n * SCALE);
+    expect(includeResult.total).toBe(12500n * SCALE);
+    expect(includeResult.rows[0].caution).toContain("included in the Hawl");
+
+    // Zero-matured case under mature-only produces 0 and under review stays excluded for scholarly review.
     const zeroMatured = plan(
       [{ ...wealth(DUE, "4500", "estimate", false), recent: "4500" }],
       false,
       DUE,
     );
-    const zeroResult = estimateAnnual(zeroMatured, bundled);
-    expect(zeroResult.rows[0].basis).toContain("No matured savings");
-    expect(zeroResult.rows[0].caution).toBeTruthy();
+    expect(estimateAnnual(zeroMatured, bundled).total).toBeUndefined();
+    zeroMatured.policy.recentSavings = "mature-only";
+    const zeroMatureRes = estimateAnnual(zeroMatured, bundled);
+    expect(zeroMatureRes.total).toBe(0n);
+    expect(zeroMatureRes.rows[0].basis).toContain("No matured savings");
+  });
+
+  it("satisfies exact fixed-point interval and annual assessment invariants under property testing", () => {
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 4300, max: 500_000 }),
+        fc.integer({ min: 0, max: 20_000 }),
+        fc.integer({ min: 0, max: 5000 }),
+        (balance, extra, paid) => {
+          const lowModel = plan(
+            [wealth(DUE, String(balance), "exact", true)],
+            true,
+          );
+          const highModel = plan(
+            [wealth(DUE, String(balance + extra), "exact", true)],
+            true,
+          );
+          const lowRes = estimateAnnual(lowModel, bundled);
+          const highRes = estimateAnnual(highModel, bundled);
+          expect(lowRes.total).toBe(BigInt(balance) * SCALE);
+          expect(highRes.total!).toBeGreaterThanOrEqual(lowRes.total!);
+
+          // Payment credit is capped at the obligation and never turns outstanding negative.
+          const paidModel = plan(
+            [wealth(DUE, String(balance), "exact", true)],
+            true,
+          );
+          paidModel.payments = [credit(fixed(String(paid)))];
+          const paidRes = estimateAnnual(paidModel, bundled);
+          expect(paidRes.total!).toBeGreaterThanOrEqual(0n);
+          expect(paidRes.total!).toBeLessThanOrEqual(lowRes.total!);
+          expect(paidRes.rows[0].credit! + paidRes.total!).toBe(lowRes.total!);
+        },
+      ),
+      { numRuns: 60 },
+    );
+
+    // Outward-rounding interval arithmetic invariants.
+    fc.assert(
+      fc.property(
+        fc.integer({ min: 1, max: 100_000 }),
+        fc.integer({ min: 1, max: 100_000 }),
+        fc.integer({ min: 1, max: 1000 }),
+        (a, b, d) => {
+          const ba = point(ticks(String(a)));
+          const bb = point(ticks(String(b)));
+          const sum = add(ba, bb);
+          expect(sum.lo).toBe(ba.lo + bb.lo);
+          expect(deduct(sum, bb)).toEqual(ba);
+          const prod = product(ba, bb);
+          expect(prod.lo).toBeLessThanOrEqual(prod.hi!);
+          const divided = ratio(ba, SCALE, BigInt(d) * SCALE);
+          expect(divided.lo * BigInt(d)).toBeLessThanOrEqual(ba.lo);
+          expect(divided.hi! * BigInt(d)).toBeGreaterThanOrEqual(ba.lo);
+        },
+      ),
+      { numRuns: 60 },
+    );
   });
 
   it("localizes no-obligation rows across English, French and Arabic", () => {

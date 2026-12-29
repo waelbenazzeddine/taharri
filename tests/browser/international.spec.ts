@@ -73,7 +73,7 @@ test("inspects populated layouts across viewports, languages and themes", async 
 }, testInfo) => {
   test.setTimeout(60_000);
   const second = "2026-06-17";
-  const fixture = example(undefined, START, second);
+  const fixture = example(START, second);
   fixture.annual = {
     schedule: "known",
     started: true,
@@ -300,23 +300,39 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   await expect(page.locator(".total")).toBeVisible();
   await expect(page.locator(".scenario-table")).toBeVisible();
   await expect(page.locator(".sensitivity-list")).toBeVisible();
-  await page.screenshot({
-    path: "test-results/capri-sun-estimate-1440-light.png",
-  });
+  // Verify language switching directly on Estimate never triggers a spurious comparison failure.
+  for (const locale of ["fr", "ar", "en"] as const) {
+    await language(page).selectOption(locale);
+    await expect(page.locator("html")).toHaveAttribute("lang", locale);
+    await expect(page.locator(".total")).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(
+      "Comparison did not complete",
+    );
+    await expect(page.locator("main")).not.toContainText("لم تكتمل المقارنة");
+  }
+  // Verify aligned example schedule on Savings (2024-06-03 exact, no 8-decimal noise, no off-schedule callout).
+  await page.getByRole("button", { name: "Savings", exact: true }).click();
+  await expect(page.locator("main")).not.toContainText(
+    "Balances outside this schedule",
+  );
+  await expect(page.locator("main")).not.toContainText(/\d\.\d{4,}/);
+
+  await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await page.locator("#theme-control").click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.screenshot({
-    path: "test-results/capri-sun-estimate-1440-dark.png",
-  });
   await page.locator("#theme-control").click();
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".scholarly-notice")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
 
-  // Verify zero EUR or English leaks in French/Arabic GBP sessions.
+  // Verify native date inputs in FR/AR, GBP FX freshness label, and zero EUR/English leaks.
   page.once("dialog", (dialog) => dialog.accept());
   await page.getByRole("button", { name: "Clear session" }).click();
   await language(page).selectOption("fr");
+  await expect(page.locator('input[name="to"]')).toHaveAttribute(
+    "type",
+    "date",
+  );
   await expect(page.locator(".scholarly-notice")).toContainText(
     "Non validé pour un usage religieux",
   );
@@ -340,6 +356,8 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   await page.getByLabel("Éligibilité").selectOption("none");
   await page.getByRole("button", { name: "Enregistrer l’épargne" }).click();
   await page.getByRole("button", { name: "Passer aux paiements" }).click();
+  await expect(page.locator("main")).toContainText("BCE GBP/EUR");
+  await expect(page.locator("main")).not.toContainText("Monetary wealth");
   await expect(page.locator("main")).not.toContainText("records.");
   await expect(page.locator("main")).not.toContainText("entered.");
   await page.getByRole("button", { name: "Voir l’estimation" }).click();
@@ -359,5 +377,14 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   await expect(page.locator("main")).not.toContainText(
     "No obligation reported",
   );
+  await page.getByRole("button", { name: "الفترة", exact: true }).click();
+  await expect(page.locator('input[name="to"]')).toHaveAttribute(
+    "type",
+    "date",
+  );
+  // Also verify loading example directly in Arabic produces Arabic notes.
+  await page.getByRole("button", { name: "تجربة مثال" }).click();
+  await expect(page.locator(".total")).toBeVisible();
+  await expect(page.locator("main")).toContainText("كشف بنكي متوفّر");
 });
 import { Buffer } from "node:buffer";

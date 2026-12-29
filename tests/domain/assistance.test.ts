@@ -27,7 +27,7 @@ const balance = (date: string, value: string, known = false): AnnualRow => ({
   wealth: { kind: "exact", value: fixed(value) },
 });
 function model(from = START, to = second, known = false): Save {
-  const input = example(undefined, from, to);
+  const input = example(from, to);
   input.annual = {
     started: true,
     schedule: known ? "known" : "estimate",
@@ -392,7 +392,12 @@ describe("payment scenarios and sensitivity", () => {
         id: "too-late",
         confirmed: false,
       },
-      { ...credit(fixed("100")), id: "metal", unit: "gold", confirmed: false },
+      {
+        ...credit(fixed("100")),
+        id: "fx-mismatch",
+        unit: "GBP",
+        confirmed: false,
+      },
       {
         ...credit(fixed("500")),
         id: "charity",

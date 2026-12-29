@@ -1,4 +1,4 @@
-import { isolate, localDateLabel, localDecimal, money, t, tr } from "./i18n";
+import { isolate, localDateLabel, localDecimal, money, t } from "./i18n";
 import {
   annualDates,
   currencyLocked,
@@ -25,6 +25,7 @@ import type { FxDataset, MetalDataset } from "./market";
 import { COST_SCALE, displayAmount, exactPlaces, SCALE } from "./quantity";
 import {
   calculationCurrency,
+  recentSavingsPolicy,
   type AnnualRow,
   type CalculationCurrency,
   type Payment,
@@ -51,7 +52,6 @@ type View = {
   comparing?: boolean;
   comparisonFailed?: boolean;
   retryComparison: () => void;
-  onLoadExample?: () => void;
 };
 
 const MISSED_YEARS =
@@ -105,33 +105,13 @@ function period(view: View) {
           ["known", t("annual-ui.know_all_my_actual_due_dates")],
         ]),
       ),
-      el(
-        "p",
-        { class: "muted period-hint" },
-        tr(
-          "Start when savings likely reached Nisab. For known due dates, enter the start of the period you want to review.",
-          "Commencez au moment où l’épargne a probablement atteint le nisab. Si vous connaissez les échéances, indiquez le début de la période à examiner.",
-          "ابدأ من التاريخ الذي يُرجّح أن مدخراتك بلغت فيه النصاب. إن كنت تعرف مواعيد الاستحقاق، فأدخل بداية الفترة التي تريد مراجعتها.",
-        ),
-      ),
+      el("p", { class: "muted period-hint" }, t("annual-ui.period_hint")),
       el(
         "details",
         { class: "inline-help" },
-        el(
-          "summary",
-          {},
-          tr("Date formats", "Formats de date", "صيغ التواريخ"),
-        ),
+        el("summary", {}, t("annual-ui.date_formats")),
         el("p", {}, dateHelp()),
-        el(
-          "p",
-          {},
-          tr(
-            "When a date is approximate, the calculator uses the midpoint unless you enter a preferred date.",
-            "Pour une date approximative, le calcul retient le milieu de la période sauf si vous indiquez une date préférée.",
-            "إذا كان التاريخ تقريبيًا، يُعتمد منتصف الفترة ما لم تدخل تاريخًا مفضّلًا.",
-          ),
-        ),
+        el("p", {}, t("annual-ui.approximate_date_midpoint_note")),
       ),
     ],
     t("annual-ui.continue_to_savings"),
@@ -144,11 +124,7 @@ function period(view: View) {
       );
       if (currency !== current && currencyLocked(model))
         throw new Error(
-          tr(
-            "Start a new calculation to change currency.",
-            "Lancez un nouveau calcul pour changer de devise.",
-            "ابدأ حسابًا جديدًا لتغيير العملة.",
-          ),
+          t("market-panel.start_new_calculation_to_change_currency"),
         );
       const schedule =
         value(data, "schedule") === "known" ? "known" : "estimate";
@@ -399,10 +375,20 @@ function balanceForm(view: View, row: AnnualRow) {
   const recent = field(
     t("annual-ui.recent_savings_included_above_eur").replace(
       "EUR",
-      isolate(view.model.annual?.currency ?? "EUR"),
+      isolate(view.model.annual.currency ?? "EUR"),
     ),
     valueInput("recentMin", row.recent ?? ""),
   );
+  const recentRule = select(
+    "recentSavingsPolicy",
+    model.policy.recentSavings ?? "review",
+    [
+      ["review", t("annual.recent_policy_review")],
+      ["mature-only", t("annual.recent_policy_mature_only")],
+      ["include-in-hawl", t("annual.recent_policy_include_in_hawl")],
+    ],
+  );
+  const recentRuleField = field(t("annual.recent_policy_label"), recentRule);
   const eligibility = select("eligibility", row.eligibility, [
     ["estimate", t("annual-ui.estimate_from_the_balance_and_historical_nisab")],
     ["established", t("annual-ui.know_hawl_completed_while_held_nisab")],
@@ -422,6 +408,7 @@ function balanceForm(view: View, row: AnnualRow) {
     lowField.hidden = !applies || kind.value === "unknown";
     upper.hidden = !applies || kind.value !== "range";
     recent.hidden = !applies || kind.value === "unknown";
+    recentRuleField.hidden = !applies || kind.value === "unknown";
   }
   kind.addEventListener("change", showFields);
   eligibility.addEventListener("change", showFields);
@@ -446,6 +433,7 @@ function balanceForm(view: View, row: AnnualRow) {
           t("annual-ui.exclude_known_independent_savings_that_were_still"),
         ),
         recent,
+        recentRuleField,
         field(t("annual-ui.note_optional"), valueInput("note", row.note)),
       ),
     ],
@@ -477,6 +465,10 @@ function balanceForm(view: View, row: AnnualRow) {
       save(
         {
           ...model,
+          policy: {
+            ...model.policy,
+            recentSavings: recentSavingsPolicy.parse(recentRule.value),
+          },
           annual: {
             ...plan,
             rows: [
@@ -509,13 +501,16 @@ function interruptions({ model, save }: View) {
       el(
         "p",
         {},
-        (row.drop ? dateWindowText(row.drop) : row.from) +
-          (row.resumed
-            ? tr(" to ", " au ", " إلى ") +
-              (row.recovery ? dateWindowText(row.recovery) : row.resumed)
-            : row.belowThrough
-              ? t("annual-ui.below_nisab_through", row.belowThrough)
-              : t("annual-ui.recovery_date_unknown")),
+        row.resumed
+          ? t(
+              "common.date_to",
+              row.drop ? dateWindowText(row.drop) : row.from,
+              row.recovery ? dateWindowText(row.recovery) : row.resumed,
+            )
+          : (row.drop ? dateWindowText(row.drop) : row.from) +
+              (row.belowThrough
+                ? t("annual-ui.below_nisab_through", row.belowThrough)
+                : t("annual-ui.recovery_date_unknown")),
         button(
           t("annual-ui.remove_interruption"),
           () =>
@@ -687,8 +682,7 @@ function paymentForm({ model, save }: View) {
       const max = value(data, "paymentMax") || lower || null;
       const payment: Payment = {
         id: crypto.randomUUID(),
-        poolId: model.pools[0].id,
-        unit: model.annual?.currency ?? "EUR",
+        unit: model.annual.currency ?? "EUR",
         due,
         kind: charity ? "charity" : known ? "zakat" : "unallocated",
         confirmed: known,
@@ -751,16 +745,8 @@ function payments(view: View, section: HTMLElement) {
 }
 
 function amountRange(min: string, max: string | null, currency: string) {
-  return (
-    money(min, currency) +
-    (max === null || min === max
-      ? ""
-      : tr(
-          " to " + max,
-          " à " + money(max, currency),
-          " إلى " + money(max, currency),
-        ))
-  );
+  if (max === null || min === max) return money(min, currency);
+  return t("common.money_range_to", money(min, currency), money(max, currency));
 }
 
 function results(view: View, section: HTMLElement) {
@@ -812,14 +798,14 @@ function results(view: View, section: HTMLElement) {
   const nisabValue = (low: bigint, high: bigint) => {
     if (low === high) return format(low, SCALE);
     if (high - low <= SCALE / 100n)
-      return (
-        tr("about ", "environ ", "نحو ") +
-        format((low + high) / 2n + SCALE / 200n, SCALE)
+      return t(
+        "annual-ui.about_amount",
+        format((low + high) / 2n + SCALE / 200n, SCALE),
       );
-    return (
-      format(low, SCALE) +
-      tr(" to ", " à ", " إلى ") +
-      format(high, SCALE, true)
+    return t(
+      "common.money_range_to",
+      format(low, SCALE),
+      format(high, SCALE, true),
     );
   };
   const showOutstanding = (value: bigint) =>
@@ -895,11 +881,7 @@ function results(view: View, section: HTMLElement) {
                 localDateLabel(view.model.period.to),
                 localDateLabel(plan.paymentsThrough ?? view.model.period.to),
                 view.model.policy.nisab === "lower"
-                  ? tr(
-                      "lower of gold and silver",
-                      "le plus bas de l’or et de l’argent",
-                      "الأدنى من الذهب والفضة",
-                    )
+                  ? t("annual-ui.nisab_lower_label")
                   : view.model.policy.nisab === "gold"
                     ? t("app.gold")
                     : t("app.silver"),
@@ -972,7 +954,9 @@ function results(view: View, section: HTMLElement) {
                 "small",
                 {},
                 t(
-                  "annual-ui.younger_independent_savings_excluded_eur",
+                  view.model.policy.recentSavings === "include-in-hawl"
+                    ? "annual.recent_savings_included_above_note"
+                    : "annual-ui.younger_independent_savings_excluded_eur",
                   localDecimal(entry.recent, true),
                 ).replace("EUR", isolate(denomination)),
               )
@@ -1040,8 +1024,8 @@ function results(view: View, section: HTMLElement) {
       el(
         "tr",
         {},
-        el("th", { scope: "col" }, tr("Due date", "Échéance", "الاستحقاق")),
-        el("th", { scope: "col" }, tr("Assessment", "Évaluation", "التقييم")),
+        el("th", { scope: "col" }, t("annual-ui.col_due_date")),
+        el("th", { scope: "col" }, t("annual-ui.col_assessment")),
         el("th", { scope: "col" }, t("assistant-ui.outstanding")),
       ),
     ),

@@ -10,24 +10,14 @@ import {
 } from "./market";
 import { ledger, paymentAssessment } from "./payments";
 import { band, product, ticks, UNKNOWN, ZERO } from "./quantity";
-import { tr } from "./i18n";
-import type { AnnualRow, Payment, Save } from "./schema";
-
-export function annualScope(model: Save): Save {
-  return model.annual?.reviewPeriod
-    ? { ...model, period: model.annual.reviewPeriod }
-    : model;
-}
+import type { AnnualRow, Payment, RecentSavingsPolicy, Save } from "./schema";
 
 export function currencyLocked(model: Save) {
   const plan = model.annual;
-  const help = plan?.assistance;
+  const help = plan.assistance;
   return Boolean(
     model.payments.length ||
-    model.observations.length ||
-    model.constraints.length ||
-    model.flows.length ||
-    plan?.rows.some((row) => row.wealth || row.recent) ||
+    plan.rows.some((row) => row.wealth || row.recent) ||
     help?.memories.length ||
     help?.events.length ||
     help?.limits.length ||
@@ -36,7 +26,7 @@ export function currencyLocked(model: Save) {
 }
 
 export function annualDates(model: Save): string[] {
-  const plan = model.annual!;
+  const plan = model.annual;
   if (!plan.started) return [];
   const { from, to } = model.period;
   if (plan.schedule === "known")
@@ -67,7 +57,7 @@ export function newAnnualRow(date: string, known: boolean): AnnualRow {
 }
 
 export function omittedObligations(evidence: Save, dates: readonly string[]) {
-  const plan = evidence.annual!;
+  const plan = evidence.annual;
   if (plan.schedule === "known") return [];
   const firstPossible = plan.start?.from ?? evidence.period.from;
   const schedule = new Set(dates);
@@ -81,7 +71,7 @@ export function omittedObligations(evidence: Save, dates: readonly string[]) {
     evidence.payments.flatMap((entry) => (entry.due ? [entry.due] : [])),
   );
   for (const payment of evidence.payments)
-    if (isLinkedCredit(payment, evidence.pools[0].id, linkedDates, cutoff))
+    if (isLinkedCredit(payment, linkedDates, cutoff))
       established.add(payment.due!);
   return [...established]
     .filter(
@@ -124,17 +114,13 @@ export function prepareAnnual(
   metals?: MetalDataset,
   exchange?: FxDataset,
 ) {
-  const currency = model.annual?.currency ?? "EUR";
+  const currency = model.annual.currency ?? "EUR";
   const mismatch =
     model.dataset !== data.metadata.version ||
     (model.metalDataset && model.metalDataset !== metals?.version) ||
-    (model.annual?.currencyDataset &&
+    (model.annual.currencyDataset &&
       model.annual.currencyDataset !== exchange?.metadata.version);
-  const prices = market(
-    { ...model, policy: { ...model.policy, fx: "closure-reference" } },
-    data,
-    metals,
-  );
+  const prices = market(model, data, metals, true);
   const thresholds = [new Map<string, Quote>(), new Map<string, Quote>()];
   return {
     issue: mismatch
@@ -172,11 +158,7 @@ export function prepareAnnual(
                 missing: true,
                 provenance: [
                   ...base.provenance,
-                  tr(
-                    `No historical ${currency}/EUR rate for ${date}.`,
-                    `Aucun taux historique ${currency}/EUR pour le ${date}.`,
-                    `لا يوجد سعر صرف تاريخي ${currency}/EUR بتاريخ ${date}.`,
-                  ),
+                  diagnostic("annual.no_historical_rate_for", currency, date),
                 ],
               };
         }
@@ -189,12 +171,10 @@ export function prepareAnnual(
 
 export function isLinkedCredit(
   entry: Payment,
-  pool: string,
   dates: Set<string>,
   cutoff: string,
 ) {
   return Boolean(
-    entry.poolId === pool &&
     entry.confirmed &&
     entry.due &&
     dates.has(entry.due) &&
@@ -214,8 +194,10 @@ export function estimateAnnual(
   priceSide: "low" | "central" | "high" = "central",
   preferMonthly = false,
 ): AnnualResult {
-  const plan = model.annual!;
+  const plan = model.annual;
   const currency = plan.currency ?? "EUR";
+  const recentPolicy: RecentSavingsPolicy =
+    model.policy.recentSavings ?? "review";
   const empty = (issue: string): AnnualResult => ({
     status: "insufficient",
     rows: [],
@@ -262,13 +244,10 @@ export function estimateAnnual(
   if (!known && !dates.length && !openInterruption)
     issues.push(diagnostic("annual.the_dates_you_entered_leave_no_completed"));
 
-  const pool = model.pools.find((row) => row.unit === "EUR");
-  if (!pool || model.pools.length !== 1)
-    return empty(diagnostic("annual.this_workflow_uses_one_pool_of_euro"));
   const prices = prepared.prices;
   const paymentEnd = plan.paymentsThrough ?? model.period.to;
   const confirmed = model.payments.filter((entry) =>
-    isLinkedCredit(entry, pool.id, datesSet, paymentEnd),
+    isLinkedCredit(entry, datesSet, paymentEnd),
   );
   const payments = ledger(
     {
@@ -276,7 +255,6 @@ export function estimateAnnual(
       period: { ...model.period, to: paymentEnd },
       payments: confirmed,
     },
-    pool,
     prices,
     true,
     currency,
@@ -343,34 +321,23 @@ export function estimateAnnual(
       entry.eligibility === "review" ||
       (entry.eligibility === "estimate" && needsRecovery)
     ) {
-      row.issue = tr(
-        "Confirm when savings reached Nisab again, or enter a known due date.",
-        "Précisez quand l’épargne est revenue au nisab ou saisissez une échéance connue.",
-        "أكّد تاريخ بلوغ النصاب مجددًا أو أدخل موعد استحقاق معلومًا.",
-      );
+      row.issue = diagnostic("annual.confirm_recovery_or_due_date");
       needsRecovery = true;
       continue;
     }
     if (!entry.wealth) {
       row.missing = "balance";
-      row.issue = tr(
-        "Enter the savings you remember or check a statement near this date.",
-        "Saisissez l’épargne dont vous vous souvenez ou consultez un relevé proche de cette date.",
-        "أدخل المدخرات التي تتذكّرها أو راجع كشفًا قريبًا من هذا التاريخ.",
-      );
+      row.issue = diagnostic("annual.enter_remembered_savings");
       continue;
     }
     const savings = band(entry.wealth.value);
     const recent = entry.recent ? ticks(entry.recent) : 0n;
+    const includeRecent = recentPolicy === "include-in-hawl";
     const fixedEligibility = entry.eligibility === "established";
     const lowerThreshold = threshold.band.lo;
     const upperThreshold = threshold.band.hi;
-    if (fixedEligibility && savings.hi === recent) {
-      row.issue = tr(
-        "Check the balance and younger savings. No eligible amount remains for the reported obligation.",
-        "Vérifiez le solde et l’épargne récente. Aucun montant éligible ne reste pour l’échéance déclarée.",
-        "راجع الرصيد والمدخرات الحديثة. لم يبق مبلغ زكوي للاستحقاق المدخل.",
-      );
+    if (fixedEligibility && !includeRecent && savings.hi === recent) {
+      row.issue = diagnostic("annual.no_eligible_amount_remaining");
       continue;
     }
     if (
@@ -378,11 +345,7 @@ export function estimateAnnual(
       upperThreshold !== null &&
       upperThreshold < lowerThreshold
     ) {
-      row.issue = tr(
-        "The price records for this date disagree. Review the quotes.",
-        "Les cours saisis pour cette date se contredisent. Vérifiez-les.",
-        "تتعارض سجلات الأسعار في هذا التاريخ. راجع الأسعار المدخلة.",
-      );
+      row.issue = diagnostic("annual.price_records_disagree");
       continue;
     }
     if (
@@ -391,21 +354,13 @@ export function estimateAnnual(
       savings.hi !== 0n
     ) {
       row.missing = "valuation";
-      row.issue = tr(
-        "Load historical metal prices or enter a dated quote for this assessment.",
-        "Chargez des cours historiques des métaux ou saisissez un cours à cette échéance.",
-        "حمّل أسعار المعادن التاريخية أو أدخل سعرًا مؤرخًا لهذا الاستحقاق.",
-      );
+      row.issue = diagnostic("annual.load_historical_metal_prices");
       if (currency !== "EUR" && threshold.provenance.length)
         row.issue = threshold.provenance.join(" · ");
       continue;
     }
     if (credit.hi === null) {
-      row.issue = tr(
-        "A linked payment needs a usable valuation or amount.",
-        "Il manque un montant ou une évaluation utilisable pour un paiement affecté.",
-        "تحتاج الدفعة المرتبطة إلى مبلغ أو تقييم قابل للاحتساب.",
-      );
+      row.issue = diagnostic("annual.linked_payment_needs_valuation");
       continue;
     }
     const midpoint = (savings.lo + savings.hi!) / 2n;
@@ -415,13 +370,42 @@ export function estimateAnnual(
         : priceSide === "high"
           ? (upperThreshold ?? lowerThreshold)
           : (lowerThreshold + (upperThreshold ?? lowerThreshold)) / 2n;
-    const assess = (wealth: bigint, target: bigint) =>
-      fixedEligibility || (wealth > 0n && wealth >= target)
-        ? wealth - recent
-        : 0n;
+    const upperTarget = upperThreshold ?? lowerThreshold;
+    const maturedMid = midpoint > recent ? midpoint - recent : 0n;
+    const maturedLow = savings.lo > recent ? savings.lo - recent : 0n;
+    const ambiguousMid =
+      !fixedEligibility &&
+      recent > 0n &&
+      midpoint >= benchmark &&
+      maturedMid < benchmark;
+    const ambiguousLow =
+      !fixedEligibility &&
+      recent > 0n &&
+      savings.lo >= upperTarget &&
+      maturedLow < upperTarget;
+
+    if (recentPolicy === "review" && ambiguousMid) {
+      row.caution = diagnostic("annual.recent_savings_leave_below_nisab", date);
+      row.issue = diagnostic("annual.recent_savings_need_policy_review", date);
+      issues.push(row.caution);
+      row.sensitivity = true;
+      needsRecovery = true;
+      continue;
+    }
+
+    const assess = (wealth: bigint, target: bigint) => {
+      if (includeRecent)
+        return fixedEligibility || (wealth > 0n && wealth >= target)
+          ? wealth
+          : 0n;
+      const matured = wealth > recent ? wealth - recent : 0n;
+      if (fixedEligibility) return matured;
+      return matured > 0n && matured >= target ? matured : 0n;
+    };
+
     const assessment = assess(midpoint, benchmark);
     row.assessed = assessment;
-    const lowest = assess(savings.lo, upperThreshold ?? lowerThreshold);
+    const lowest = assess(savings.lo, upperTarget);
     const highest = assess(savings.hi!, lowerThreshold);
     const plausibleCredit = (credit.lo + credit.hi) / 2n;
     const line = (assessed: bigint, paid: bigint) =>
@@ -432,28 +416,29 @@ export function estimateAnnual(
       line(highest, credit.lo).outstanding.lo,
     ];
     row.credit = line(assessment, plausibleCredit).credited.lo;
-    const maturedMid = midpoint > recent ? midpoint - recent : 0n;
-    const maturedLow = savings.lo > recent ? savings.lo - recent : 0n;
-    const upperTarget = upperThreshold ?? lowerThreshold;
     row.basis = fixedEligibility
       ? diagnostic("annual.completed_hawl_reported")
-      : midpoint > 0n && midpoint >= benchmark
-        ? maturedMid === 0n
-          ? diagnostic("annual.no_matured_wealth_above_nisab")
-          : diagnostic("annual.estimated_eligibility")
-        : diagnostic("annual.below_estimated_nisab");
+      : includeRecent
+        ? midpoint > 0n && midpoint >= benchmark
+          ? diagnostic("annual.estimated_eligibility")
+          : diagnostic("annual.below_estimated_nisab")
+        : midpoint > 0n && midpoint >= benchmark
+          ? maturedMid === 0n
+            ? diagnostic("annual.no_matured_wealth_above_nisab")
+            : maturedMid < benchmark
+              ? diagnostic("annual.matured_savings_below_nisab")
+              : diagnostic("annual.estimated_eligibility")
+          : diagnostic("annual.below_estimated_nisab");
+
     if (!fixedEligibility && (savings.lo === 0n || savings.lo < upperTarget))
       needsRecovery = true;
-    if (
-      !fixedEligibility &&
-      recent > 0n &&
-      ((midpoint >= benchmark && maturedMid < benchmark) ||
-        (savings.lo >= upperTarget && maturedLow < upperTarget))
-    ) {
-      row.caution = diagnostic("annual.recent_savings_leave_below_nisab", date);
+    if (ambiguousMid || ambiguousLow) {
+      row.caution = includeRecent
+        ? diagnostic("annual.recent_savings_included_under_policy", date)
+        : diagnostic("annual.recent_savings_leave_below_nisab", date);
       issues.push(row.caution);
       row.sensitivity = true;
-      needsRecovery = true;
+      if (!includeRecent) needsRecovery = true;
     }
     if (!fixedEligibility && benchmark > 0n) {
       const distance =

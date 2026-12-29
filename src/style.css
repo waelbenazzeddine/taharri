@@ -56,7 +56,6 @@
   --cream-line: #e6ddd1;
   --cream-sep: #e9ded2;
   --warn: #93243b;
-  --chart-warm: #8e5e52;
   --tone-cream: #fcf8f0;
   --tone-sage: #f0f3e7;
   --tone-sage-ink: #43543c;
@@ -104,7 +103,6 @@
   --cream-line: #4c3d3c;
   --cream-sep: #453736;
   --warn: #ffb4c4;
-  --chart-warm: #dfb59e;
   --tone-cream: #2b2320;
   --tone-sage: #222b23;
   --tone-sage-ink: #bed5b6;
@@ -748,32 +746,6 @@ legend {
   overflow-wrap: anywhere;
 }
 
-.timeline {
-  margin: 23px 0;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: var(--surface);
-}
-.timeline canvas {
-  display: block;
-  width: 100%;
-  margin: 12px 0 6px;
-  touch-action: manipulation;
-}
-.timeline .field {
-  max-width: 240px;
-  margin: 13px 0;
-}
-.timeline input {
-  display: block;
-  width: 100%;
-}
-.plot-value {
-  color: var(--muted);
-  font-size: 0.86rem;
-}
-
 .table-wrap {
   overflow: auto;
   border: 1px solid var(--line);
@@ -813,9 +785,6 @@ th small {
 }
 .paging {
   margin: 10px 12px;
-}
-.print-audit {
-  display: none;
 }
 
 @media (hover: hover) {
@@ -901,7 +870,6 @@ th small {
   .hero,
   .daily-section,
   .category-bar,
-  .mode-control,
   .foot,
   .continuation,
   .report button,
@@ -910,7 +878,6 @@ th small {
   .stage > .metrics,
   .workspace > :not(.workgrid):not(.scholarly-notice),
   .review-context,
-  .timeline,
   .table-wrap {
     display: none !important;
   }
@@ -927,13 +894,6 @@ th small {
     padding: 10px 14px;
     margin-bottom: 14px;
     box-shadow: none;
-  }
-  .print-audit {
-    display: block;
-    font-size: 9pt;
-  }
-  .print-audit li {
-    break-inside: avoid;
   }
   .annual-audit .annual-row {
     break-inside: avoid;

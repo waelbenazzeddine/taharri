@@ -12,7 +12,7 @@ import {
   ZERO,
   type Band,
 } from "./quantity";
-import type { Payment, Pool, Save, Unit } from "./schema";
+import type { CalculationCurrency, Payment, Save } from "./schema";
 
 type CreditLedger = {
   linked: Map<number, Band>;
@@ -32,10 +32,9 @@ export function paymentAssessment(assessed: Band, currencyCredit: Band) {
 
 export function ledger(
   model: Save,
-  pool: Pool,
   market: Market,
   includeEstimates = false,
-  denomination: Unit = pool.unit,
+  denomination: CalculationCurrency = model.annual.currency ?? "EUR",
 ): CreditLedger {
   const result: CreditLedger = {
     linked: new Map(),
@@ -46,7 +45,7 @@ export function ledger(
   const last = ordinal(model.period.to);
   const first = ordinal(model.period.from);
   for (const payment of model.payments.filter(
-    (entry) => entry.poolId === pool.id && entry.kind !== "charity",
+    (entry) => entry.kind !== "charity",
   )) {
     if (
       payment.due &&
@@ -122,7 +121,7 @@ export function ledger(
 
 function convert(
   payment: Payment,
-  denomination: Unit,
+  denomination: CalculationCurrency,
   market: Market,
   from: number,
   to: number,

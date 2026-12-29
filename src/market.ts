@@ -1,4 +1,4 @@
-import { diagnostic, isolate, tr } from "./i18n";
+import { diagnostic, isolate } from "./i18n";
 import { civil, ordinal } from "./calendar";
 import type { Save, PriceKind } from "./schema";
 import {
@@ -69,7 +69,12 @@ export function priceConflict(input: Save) {
   }
 }
 
-export function market(input: Save, data: FxDataset, metals?: MetalDataset) {
+export function market(
+  input: Save,
+  data: FxDataset,
+  metals?: MetalDataset,
+  allowClosure = true,
+) {
   const prices = input.prices
     .filter((entry) => entry.basis !== "monthly-average")
     .map((entry) => ({ ...entry, amount: band(entry.value) }));
@@ -122,11 +127,7 @@ export function market(input: Save, data: FxDataset, metals?: MetalDataset) {
                 ? diagnostic("market.manual_quote", day)
                 : diagnostic("market.attested_range_to", row.from, row.to)) +
               (row.retrieved
-                ? tr(
-                    " · retrieved ",
-                    " · récupération le ",
-                    " · تاريخ الجلب ",
-                  ) + isolate(row.retrieved)
+                ? diagnostic("market.retrieved_on", isolate(row.retrieved))
                 : ""),
           )
           .sort(),
@@ -134,11 +135,7 @@ export function market(input: Save, data: FxDataset, metals?: MetalDataset) {
         continuous: periodOnly,
       };
     } else if (kind === "usd" && !periodOnly) {
-      const observed = historicalRate(
-        data,
-        day,
-        input.policy.fx === "closure-reference",
-      );
+      const observed = historicalRate(data, day, allowClosure);
       result = observed
         ? {
             band: point(observed.rate),
@@ -146,16 +143,8 @@ export function market(input: Save, data: FxDataset, metals?: MetalDataset) {
               diagnostic(
                 "market.ecb_usd_per_eur",
                 observed.date === day
-                  ? tr(
-                      "reference observation ",
-                      "cours de référence du ",
-                      "السعر المرجعي في ",
-                    )
-                  : tr(
-                      "last reference on market closure ",
-                      "dernier cours connu lors de la fermeture · ",
-                      "آخر سعر مرجعي عند إغلاق السوق · ",
-                    ),
+                  ? diagnostic("market.ecb_reference_observation")
+                  : diagnostic("market.ecb_closure_reference"),
                 observed.date,
               ),
             ],

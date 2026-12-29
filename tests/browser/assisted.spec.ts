@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 
 test("reconstructs remembered balances, reviews proposals and compares uncertain payments", async ({
   page,
+  browserName,
 }) => {
   test.setTimeout(60_000);
   const consoleErrors: string[] = [];
@@ -145,27 +146,15 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
   await expect(
     customLine.getByText("EUR 385.00", { exact: true }),
   ).toBeVisible();
-  await page
-    .getByRole("button", { name: "Advanced calculation", exact: true })
-    .click();
-  await page.getByLabel("First date", { exact: true }).fill("2024-06-05");
-  await page.getByRole("button", { name: "Save and continue" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Record what you know" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Use annual estimate" }).click();
-  await expect(page.locator(".total")).toHaveText("EUR 475.00");
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await page.screenshot({
-    path: "test-results/assisted-mobile.png",
-    fullPage: true,
-  });
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".annual-audit")).toBeVisible();
-  expect((await page.pdf()).length).toBeGreaterThan(3000);
+  if (browserName === "chromium") {
+    expect((await page.pdf()).length).toBeGreaterThan(3000);
+  }
   expect(requests).toEqual(["http://127.0.0.1:4173/"]);
   expect(consoleErrors).toEqual([]);
 });

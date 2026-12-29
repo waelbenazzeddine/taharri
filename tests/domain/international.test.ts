@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   currencyLocked,
@@ -26,7 +28,7 @@ import { bundled, credit, example, fixed } from "./fixtures";
 const firstReference = "1999-01-04";
 
 function nativeExample(value: string) {
-  const model = example(undefined, "1998-01-15", firstReference);
+  const model = example("1998-01-15", firstReference);
   model.annual = {
     currency: "GBP",
     currencyDataset: annualExchangeData.GBP.metadata.version,
@@ -135,7 +137,7 @@ describe("historical currency", () => {
 describe("locale-independent money", () => {
   afterEach(() => setLanguage("en"));
 
-  it("checks every catalog entry has the same interpolation parameters in all three languages", () => {
+  it("checks every catalog entry has the same interpolation parameters, zero dead keys, and zero inline tr() calls", () => {
     const parameters = (message: string) =>
       [...new Set(message.match(/\{\d+\}/g) ?? [])].sort();
     for (const [id, [en, fr, ar]] of Object.entries(messages)) {
@@ -144,6 +146,24 @@ describe("locale-independent money", () => {
       expect(parameters(fr), id).toEqual(parameters(en));
       expect(parameters(ar), id).toEqual(parameters(en));
     }
+    const srcRoot = fileURLToPath(new URL("../../src/", import.meta.url));
+    const srcFiles = readdirSync(srcRoot).filter(
+      (name) => name.endsWith(".ts") && name !== "messages.ts",
+    );
+    const referenced = new Set<string>();
+    for (const file of srcFiles) {
+      const text = readFileSync(srcRoot + file, "utf8");
+      expect(text, file).not.toMatch(/\btr\(/);
+      for (const match of text.matchAll(
+        /["']([a-z][a-z0-9-]*\.[a-z][a-z0-9_]*)["']/g,
+      )) {
+        referenced.add(match[1]);
+      }
+    }
+    const deadKeys = Object.keys(messages).filter(
+      (key) => !referenced.has(key),
+    );
+    expect(deadKeys).toEqual([]);
     expect(chooseLanguage(["pt-BR", "fr-CA"])).toBe("fr");
     setLanguage("ar");
     expect(t("annual-ui.edit_savings_for", firstReference)).toContain(
