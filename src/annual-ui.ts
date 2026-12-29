@@ -195,14 +195,6 @@ function period(view: View) {
     },
   );
   editor.classList.add("period-form");
-  if (view.onLoadExample && !plan.started) {
-    const sample = button(
-      t("app.load_example"),
-      view.onLoadExample,
-      "secondary example-button",
-    );
-    editor.querySelector('button[type="submit"]')?.after(sample);
-  }
   return editor;
 }
 
@@ -845,11 +837,75 @@ function results(view: View, section: HTMLElement) {
     { class: "report annual-report" },
     el(
       "div",
-      { class: "section-heading" },
+      { class: "daily-card report-hero" },
+      el("div", { class: "daily-bough", "aria-hidden": "true" }),
       el(
-        "h3",
-        { class: "result-state", "data-state": report.status, tabindex: "-1" },
-        resultLabel,
+        "div",
+        { class: "daily-header" },
+        el(
+          "h3",
+          {
+            class: "result-state",
+            "data-state": report.status,
+            tabindex: "-1",
+          },
+          resultLabel,
+        ),
+      ),
+      el(
+        "div",
+        { class: "daily-content" },
+        report.total === undefined
+          ? null
+          : el("p", { class: "total" }, showOutstanding(report.total)),
+        estimateRange
+          ? el(
+              "div",
+              { class: "estimate-range" },
+              el(
+                "strong",
+                {},
+                t(
+                  "annual-ui.estimated_scenarios_to",
+                  format(estimateRange[0] + COST_SCALE / 200n),
+                  format(estimateRange[1] + COST_SCALE / 200n),
+                ),
+              ),
+              el(
+                "p",
+                { class: "muted" },
+                t("annual-ui.amounts_shown_are_the_smallest_and_largest"),
+              ),
+            )
+          : null,
+        report.status === "partial"
+          ? el(
+              "p",
+              { class: "muted" },
+              t("annual-ui.some_dates_still_need_review_and_are"),
+            )
+          : null,
+        plan.started
+          ? el(
+              "p",
+              { class: "muted" },
+              t(
+                "annual-ui.to_payments_through_nisab",
+                localDateLabel(view.model.period.from),
+                localDateLabel(view.model.period.to),
+                localDateLabel(plan.paymentsThrough ?? view.model.period.to),
+                view.model.policy.nisab === "lower"
+                  ? tr(
+                      "lower of gold and silver",
+                      "le plus bas de l’or et de l’argent",
+                      "الأدنى من الذهب والفضة",
+                    )
+                  : view.model.policy.nisab === "gold"
+                    ? t("app.gold")
+                    : t("app.silver"),
+              ),
+            )
+          : null,
       ),
       report.total !== undefined
         ? button(
@@ -859,57 +915,6 @@ function results(view: View, section: HTMLElement) {
           )
         : null,
     ),
-    report.total === undefined
-      ? null
-      : el("p", { class: "total" }, showOutstanding(report.total)),
-    estimateRange
-      ? el(
-          "div",
-          { class: "estimate-range" },
-          el(
-            "strong",
-            {},
-            t(
-              "annual-ui.estimated_scenarios_to",
-              format(estimateRange[0] + COST_SCALE / 200n),
-              format(estimateRange[1] + COST_SCALE / 200n),
-            ),
-          ),
-          el(
-            "p",
-            { class: "muted" },
-            t("annual-ui.amounts_shown_are_the_smallest_and_largest"),
-          ),
-        )
-      : null,
-    report.status === "partial"
-      ? el(
-          "p",
-          { class: "muted" },
-          t("annual-ui.some_dates_still_need_review_and_are"),
-        )
-      : null,
-    plan.started
-      ? el(
-          "p",
-          { class: "muted" },
-          t(
-            "annual-ui.to_payments_through_nisab",
-            localDateLabel(view.model.period.from),
-            localDateLabel(view.model.period.to),
-            localDateLabel(plan.paymentsThrough ?? view.model.period.to),
-            view.model.policy.nisab === "lower"
-              ? tr(
-                  "lower of gold and silver",
-                  "le plus bas de l’or et de l’argent",
-                  "الأدنى من الذهب والفضة",
-                )
-              : view.model.policy.nisab === "gold"
-                ? t("app.gold")
-                : t("app.silver"),
-          ),
-        )
-      : null,
     ...report.issues.map((issue) => el("p", { class: "notice" }, issue)),
   );
   const details = el(

@@ -1,8 +1,7 @@
 import { t } from "./i18n";
 import "./style.css";
 import "./taharri.css";
-import identity from "./assets/identity/taharri-horizontal-reversed.svg?inline";
-import favicon from "./assets/identity/favicon.svg?inline";
+import blossom from "./assets/identity/blossom.svg?inline";
 import {
   chooseLanguage,
   decimalInput,
@@ -48,7 +47,7 @@ import { FILE_LIMIT, newSave, readSave, validationMessage } from "./storage";
 
 const root = document.querySelector<HTMLElement>("#app")!;
 document.head.append(
-  el("link", { rel: "icon", type: "image/svg+xml", href: favicon }),
+  el("link", { rel: "icon", type: "image/svg+xml", href: blossom }),
 );
 const defaultAnnual = {
   started: false,
@@ -322,6 +321,10 @@ let dark =
   (readTheme() === null && matchMedia("(prefers-color-scheme: dark)").matches);
 function setTheme() {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const meta = document.querySelector<HTMLMetaElement>(
+    'meta[name="theme-color"]',
+  );
+  if (meta) meta.content = dark ? "#191216" : "#fffaf7";
   try {
     localStorage.setItem(theme, dark ? "dark" : "light");
   } catch {
@@ -426,9 +429,97 @@ function filePicker(kind: "json" | "csv" | "prices", label: string) {
   );
 }
 
+function todayIcon() {
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+  const circle = document.createElementNS(ns, "circle");
+  circle.setAttribute("cx", "12");
+  circle.setAttribute("cy", "12");
+  circle.setAttribute("r", "3.5");
+  const rays = document.createElementNS(ns, "path");
+  rays.setAttribute(
+    "d",
+    "M12 2.5v3m0 13v3m9.5-9.5h-3m-13 0h-3m16.2-6.7-2 2m-9.4 9.4-2 2m13.4 0-2-2M7.3 7.3l-2-2",
+  );
+  svg.append(circle, rays);
+  return svg;
+}
+
+function saveActionControls() {
+  return el(
+    "div",
+    { class: "actions save-actions" },
+    filePicker("json", t("app.import_save")),
+    button(t("app.export_save"), download),
+    el(
+      "div",
+      { class: "mode-control" },
+      button(
+        advanced ? t("app.use_annual_estimate") : t("app.advanced_calculation"),
+        () => {
+          if (
+            !advanced &&
+            model.annual?.currency &&
+            model.annual.currency !== "EUR"
+          ) {
+            feedback(
+              tr(
+                "Advanced calculation uses EUR and physical-metal pools. Export this calculation before starting a separate session.",
+                "Le calcul avancé utilise des patrimoines en EUR et en métaux physiques. Exportez ce calcul avant de lancer une session séparée.",
+                "يستخدم الحساب المتقدّم أموالًا باليورو ومعادن مادية. صدّر هذا الحساب قبل بدء جلسة منفصلة.",
+              ),
+              true,
+            );
+            render(false);
+            return;
+          }
+          advanced = !advanced;
+          if (!advanced && !model.annual)
+            update({
+              ...model,
+              metalDataset: model.metalDataset ?? bundledMetals.version,
+              annual: { ...defaultAnnual, rows: [], interruptions: [] },
+            });
+          edit = undefined;
+          annualEdit = undefined;
+          feedback("");
+          render(true);
+        },
+        "text-button",
+      ),
+    ),
+  );
+}
+
 function render(focus: boolean) {
+  const isHome = !advanced && annualStep === 0;
+  if (!root.querySelector(".atmosphere")) {
+    const petals = el("div", { class: "petals", "aria-hidden": "true" });
+    for (let i = 0; i < 10; i++) petals.append(el("i"));
+    root.append(
+      el(
+        "a",
+        { class: "visually-hidden skip-link", href: "#main-content" },
+        tr("Skip to calculator", "Aller au calculateur", "تخطَّ إلى الحاسبة"),
+      ),
+      el("div", { class: "atmosphere", "aria-hidden": "true" }),
+      petals,
+    );
+  }
+  const skip = root.querySelector(".skip-link");
+  if (skip)
+    skip.textContent = tr(
+      "Skip to calculator",
+      "Aller au calculateur",
+      "تخطَّ إلى الحاسبة",
+    );
+
   const oldTop = root.querySelector<HTMLElement>(".masthead");
-  if (!oldTop || oldTop.dataset.language !== language()) {
+  const modeKey = `${language()}:${isHome ? "home" : "inner"}:${advanced ? "adv" : "ann"}`;
+  if (!oldTop || oldTop.dataset.mode !== modeKey) {
     const localeControl = select("language", language(), [
       ["en", "English"],
       ["fr", "Français"],
@@ -443,116 +534,187 @@ function render(focus: boolean) {
     localeControl.addEventListener("change", () =>
       changeLanguage(localeControl.value as Language),
     );
-    const top = el(
-      "header",
-      { class: "masthead", "data-language": language() },
+    const brandName = tr(t("app.taharri"), t("app.taharri"), "تحرّي");
+    const themeBtn = button(
+      dark ? t("app.light_theme") : t("app.dark_theme"),
+      () => {
+        dark = !dark;
+        setTheme();
+        const control = root.querySelector<HTMLButtonElement>("#theme-control");
+        if (control)
+          iconLabel(control, dark ? t("app.light_theme") : t("app.dark_theme"));
+        root
+          .querySelectorAll(".timeline")
+          .forEach((chart) => chart.dispatchEvent(new Event("theme-change")));
+      },
+      "text-button",
+    );
+    themeBtn.id = "theme-control";
+    iconLabel(themeBtn, dark ? t("app.light_theme") : t("app.dark_theme"));
+    themeBtn.replaceChildren(headerIcon("theme"));
+
+    const motionBtn = button(
+      t("app.pause_motion"),
+      () => {
+        motionPaused = !motionPaused;
+        storePreference("taharri-motion", motionPaused ? "paused" : "playing");
+        syncMotion();
+      },
+      "text-button",
+    );
+    motionBtn.id = "motion-control";
+
+    const utilityBar = el(
+      "div",
+      { class: "shell utility-bar" },
+      !isHome
+        ? el(
+            "div",
+            { class: "brand-compact" },
+            el("img", {
+              class: "identity",
+              src: blossom,
+              width: "30",
+              height: "30",
+              alt: brandName,
+            }),
+            el("span", { class: "brand-compact-name" }, brandName),
+          )
+        : null,
       el(
         "div",
-        { class: "shell mast-content" },
-        el("img", {
-          class: "identity",
-          src: identity,
-          width: "151",
-          height: "35",
-          alt: tr(t("app.taharri"), t("app.taharri"), "تحرّي"),
-        }),
-        el(
-          "div",
-          { class: "actions top-actions" },
-          localeControl,
-          button(
-            dark ? t("app.light_theme") : t("app.dark_theme"),
-            () => {
-              dark = !dark;
-              setTheme();
-              const control =
-                root.querySelector<HTMLButtonElement>("#theme-control");
-              if (control)
-                iconLabel(
-                  control,
-                  dark ? t("app.light_theme") : t("app.dark_theme"),
-                );
-              root
-                .querySelectorAll(".timeline")
-                .forEach((chart) =>
-                  chart.dispatchEvent(new Event("theme-change")),
-                );
-            },
-            "text-button",
-          ),
-          button(
-            t("app.pause_motion"),
-            () => {
-              motionPaused = !motionPaused;
-              storePreference(
-                "taharri-motion",
-                motionPaused ? "paused" : "playing",
-              );
-              syncMotion();
-            },
-            "text-button",
-          ),
-        ),
+        { class: "actions top-actions" },
+        localeControl,
+        themeBtn,
+        motionBtn,
       ),
     );
-    const [themeButton, motionButton] = top.querySelectorAll("button");
-    themeButton.id = "theme-control";
-    motionButton.id = "motion-control";
-    iconLabel(themeButton, dark ? t("app.light_theme") : t("app.dark_theme"));
-    themeButton.replaceChildren(headerIcon("theme"));
+
+    const examplePill = el(
+      "button",
+      { type: "button", class: "reroll" },
+      el("img", { src: blossom, alt: "", width: "19", height: "19" }),
+      el("span", {}, t("app.load_example")),
+    );
+    examplePill.addEventListener("click", loadExample);
+
+    const headerBody = isHome
+      ? [
+          el(
+            "div",
+            { class: "hero" },
+            el(
+              "div",
+              { class: "hero-inner" },
+              el("img", {
+                class: "identity hero-blossom",
+                src: blossom,
+                width: "70",
+                height: "70",
+                alt: brandName,
+              }),
+              el("h1", { class: "hero-wordmark" }, brandName),
+            ),
+          ),
+          el(
+            "section",
+            { class: "daily-section shell" },
+            el(
+              "div",
+              { class: "daily-card" },
+              el("div", { class: "daily-bough", "aria-hidden": "true" }),
+              el(
+                "div",
+                { class: "daily-header" },
+                el(
+                  "span",
+                  { class: "today-mark", "aria-hidden": "true" },
+                  todayIcon(),
+                ),
+                el(
+                  "h2",
+                  { class: "daily-kicker" },
+                  t("app.missed_zakat_calculator"),
+                ),
+              ),
+              el(
+                "div",
+                { class: "daily-content" },
+                el("p", { class: "daily-quote" }, t("app.hero_quote")),
+                saveActionControls(),
+              ),
+              examplePill,
+            ),
+          ),
+        ]
+      : [
+          el(
+            "div",
+            { class: "shell interior-heading" },
+            el("h1", {}, t("app.missed_zakat_calculator")),
+            saveActionControls(),
+          ),
+        ];
+
+    const top = el(
+      "header",
+      {
+        class: "masthead",
+        "data-language": language(),
+        "data-mode": modeKey,
+      },
+      utilityBar,
+      ...headerBody,
+    );
     if (oldTop) {
       mastObserver.unobserve(oldTop);
       oldTop.replaceWith(top);
-      const skip = root.querySelector(".skip-link");
-      if (skip)
-        skip.textContent = tr(
-          "Skip to calculator",
-          "Aller au calculateur",
-          "تخطَّ إلى الحاسبة",
-        );
-    } else
-      root.append(
-        el(
-          "a",
-          { class: "visually-hidden skip-link", href: "#main-content" },
-          tr("Skip to calculator", "Aller au calculateur", "تخطَّ إلى الحاسبة"),
-        ),
-        top,
-      );
+    } else root.append(top);
     mastObserver.observe(top);
     syncMotion();
   }
-  const main = el(
-    "main",
-    { class: "shell", id: "main-content", tabindex: "-1" },
-    el(
-      "section",
-      { class: "heading" },
-      el("h1", {}, t("app.missed_zakat_calculator")),
-      el(
-        "div",
-        { class: "actions save-actions" },
-        filePicker("json", t("app.import_save")),
-        button(t("app.export_save"), download),
-      ),
-    ),
-  );
-  const nav = el("nav", {
-    "aria-label": t("app.calculator_steps"),
-    class: "steps",
-  });
+
+  const navList = el("div", { class: "steps category-list" });
   const visibleSteps = advanced
     ? steps()
     : [t("app.period"), t("app.savings"), t("app.payments"), t("app.estimate")];
   visibleSteps.forEach((name, i) => {
     const active = i === (advanced ? step : annualStep);
-    const item = button(
-      name,
-      () => (advanced ? navigate(i) : goAnnual(i)),
-      active ? "step active" : "step",
+    const item = el(
+      "button",
+      {
+        type: "button",
+        class: active ? "step category active" : "step category",
+        ...(active ? { "aria-current": "step" } : {}),
+      },
+      el(
+        "span",
+        { class: "step-number", "aria-hidden": "true" },
+        localDecimal(String(i + 1)),
+      ),
+      el("span", {}, name),
     );
-    if (active) item.setAttribute("aria-current", "step");
-    nav.append(item);
+    item.addEventListener("click", () =>
+      advanced ? navigate(i) : goAnnual(i),
+    );
+    navList.append(item);
+  });
+  const nav = el(
+    "nav",
+    {
+      "aria-label": t("app.calculator_steps"),
+      class: "category-bar",
+    },
+    el(
+      "div",
+      { class: "shell category-shell" },
+      el("div", { class: "category-scroll" }, navList),
+    ),
+  );
+  const main = el("main", {
+    class: "shell",
+    id: "main-content",
+    tabindex: "-1",
   });
   const body = el("div", { class: "workspace" });
   const content = el("div", { class: "workspace-content" });
@@ -774,92 +936,65 @@ function render(focus: boolean) {
     "footer",
     { class: "shell foot" },
     el(
-      "nav",
-      { class: "links", "aria-label": t("app.resources") },
-      link(
-        t("app.methodology"),
-        "https://github.com/waelbenazzeddine/taharri/blob/main/docs/FIQH.md",
-      ),
-      link(
-        t("app.financial_sources"),
-        "https://github.com/waelbenazzeddine/taharri/blob/main/data/SOURCES.md",
-      ),
-      link(t("app.github"), "https://github.com/waelbenazzeddine/taharri"),
-    ),
-    button(
-      t("app.clear_session"),
-      () => {
-        if (
-          !window.confirm(
-            t("app.clear_all_information_in_this_session_exported"),
-          )
-        )
-          return;
-        update(initialModel(), false);
-        dirty = false;
-        advanced = false;
-        annualStep = 0;
-        annualEdit = undefined;
-        metals = undefined;
-        step = 0;
-        edit = undefined;
-        csv = undefined;
-        priceCsv = undefined;
-        feedback(t("app.session_cleared"));
-        render(true);
-      },
-      "text-button",
-    ),
-  );
-  const options = main.querySelector(".save-actions")!;
-  options.append(
-    el(
       "div",
-      { class: "mode-control" },
+      { class: "foot-row" },
+      el(
+        "nav",
+        { class: "links", "aria-label": t("app.resources") },
+        link(
+          t("app.methodology"),
+          "https://github.com/waelbenazzeddine/taharri/blob/main/docs/FIQH.md",
+        ),
+        link(
+          t("app.financial_sources"),
+          "https://github.com/waelbenazzeddine/taharri/blob/main/data/SOURCES.md",
+        ),
+        link(t("app.github"), "https://github.com/waelbenazzeddine/taharri"),
+      ),
       button(
-        advanced ? t("app.use_annual_estimate") : t("app.advanced_calculation"),
+        t("app.clear_session"),
         () => {
           if (
-            !advanced &&
-            model.annual?.currency &&
-            model.annual.currency !== "EUR"
-          ) {
-            feedback(
-              tr(
-                "Advanced calculation uses EUR and physical-metal pools. Export this calculation before starting a separate session.",
-                "Le calcul avancé utilise des patrimoines en EUR et en métaux physiques. Exportez ce calcul avant de lancer une session séparée.",
-                "يستخدم الحساب المتقدّم أموالًا باليورو ومعادن مادية. صدّر هذا الحساب قبل بدء جلسة منفصلة.",
-              ),
-              true,
-            );
-            render(false);
+            !window.confirm(
+              t("app.clear_all_information_in_this_session_exported"),
+            )
+          )
             return;
-          }
-          advanced = !advanced;
-          if (!advanced && !model.annual)
-            update({
-              ...model,
-              metalDataset: model.metalDataset ?? bundledMetals.version,
-              annual: { ...defaultAnnual, rows: [], interruptions: [] },
-            });
-          edit = undefined;
+          update(initialModel(), false);
+          dirty = false;
+          advanced = false;
+          annualStep = 0;
           annualEdit = undefined;
-          feedback("");
+          metals = undefined;
+          step = 0;
+          edit = undefined;
+          csv = undefined;
+          priceCsv = undefined;
+          feedback(t("app.session_cleared"));
           render(true);
         },
         "text-button",
       ),
     ),
+    el("img", {
+      class: "foot-blossom",
+      src: blossom,
+      alt: "",
+      width: "29",
+      height: "29",
+    }),
   );
-  main.append(nav, body);
+  main.append(body);
+  const previousNav = root.querySelector("nav.category-bar");
   const previous = root.querySelector("main");
   if (previous) {
     previous
       .querySelectorAll(".assessment-scroll, .assessment-table")
       .forEach((item) => scrollObserver.unobserve(item));
+    previousNav?.replaceWith(nav);
     previous.replaceWith(main);
     root.querySelector("footer")?.replaceWith(footer);
-  } else root.append(main, footer);
+  } else root.append(nav, main, footer);
   main
     .querySelectorAll(".assessment-scroll, .assessment-table")
     .forEach((item) => scrollObserver.observe(item));

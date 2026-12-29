@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 310" fill="none">
+  <defs>
+    <linearGradient id="wood" x1="430" y1="248" x2="123" y2="70" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#d4a39c" stop-opacity=".13"/><stop offset=".48" stop-color="#a9686c" stop-opacity=".63"/><stop offset="1" stop-color="#bd8385" stop-opacity=".68"/>
+    </linearGradient>
+    <linearGradient id="pink" x1="43" y1="6" x2="61" y2="65" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#fff8f8"/><stop offset=".45" stop-color="#f9d4dd"/><stop offset=".79" stop-color="#eba8bd"/><stop offset="1" stop-color="#d97799"/>
+    </linearGradient>
+    <linearGradient id="sage" x1="-5" y1="-8" x2="34" y2="-12" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#b3aa92"/><stop offset="1" stop-color="#d6cfba" stop-opacity=".42"/>
+    </linearGradient>
+    <g id="petal">
+      <path d="M60 62C47 60 32 48 34 31 35 17 42 5 49 6c4 0 7 3 11 7 5-4 9-7 13-6 7 2 13 14 13 26 0 16-11 25-26 29Z" fill="url(#pink)" stroke="#df9aaf" stroke-opacity=".64" stroke-width=".75"/>
+      <path d="M59 57c-6-10-10-23-8-35m9 35c4-11 8-20 8-32m-7 29c0-6-1-15 0-19" stroke="#fff6f7" stroke-opacity=".54" stroke-width=".8" stroke-linecap="round"/>
+    </g>
+    <g id="spray" stroke="#ad4e6d" stroke-width=".75" stroke-linecap="round">
+      <path d="M60 60q-6-6-7-13m7 13q1-8 5-13"/>
+      <circle cx="53" cy="47" r="1.6" fill="#fae0bc"/><circle cx="65" cy="47" r="1.55" fill="#fae0bc"/>
+    </g>
+    <g id="flower">
+      <use href="#petal"/><use href="#petal" transform="rotate(72 60 60)"/><use href="#petal" transform="rotate(144 60 60)"/><use href="#petal" transform="rotate(216 60 60)"/><use href="#petal" transform="rotate(288 60 60)"/>
+      <circle cx="60" cy="60" r="8" fill="#c75f80" opacity=".55"/>
+      <use href="#spray"/><use href="#spray" transform="rotate(72 60 60)"/><use href="#spray" transform="rotate(144 60 60)"/><use href="#spray" transform="rotate(216 60 60)"/><use href="#spray" transform="rotate(288 60 60)"/>
+      <circle cx="60" cy="60" r="2.4" fill="#f8d3ad"/>
+    </g>
+    <g id="bud">
+      <path d="M0 0Q-8-10 0-21Q13-18 12-10Q11-3 0 0Z" fill="#efb6c4" stroke="#d2889d" stroke-width=".8"/>
+      <path d="M1-2q3-5 2-14m-3 16q9-4 10-9" stroke="#c37b8c" stroke-width=".75"/>
+    </g>
+    <g id="leaf">
+      <path d="M0 0c6-15 18-21 34-20C23-6 11 1 0 0Z" fill="url(#sage)"/>
+      <path d="M0 0c10-8 16-11 28-17" stroke="#a8a18e" stroke-width=".78" stroke-opacity=".76"/>
+    </g>
+  </defs>
+  <path d="M453 264c-60-8-112-23-179-66C219 162 169 99 97 82M347 235c-55-41-75-95-71-152m-49 80c-28-14-55-15-90-7-27 7-51 9-76 2m263 66c-50-8-75 3-112 17m65-101c13-23 27-36 49-42M168 113c-12-19-20-45-18-62m-6 104c-16 13-24 34-28 47m151 23c-22-9-43-25-49-32" stroke="url(#wood)" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M344 231c-31-14-43-28-56-51m1 18c-18-16-26-41-32-66m-82 20c-10-11-24-15-40-18m106 97c-18-2-33 0-45 5" stroke="#cb979b" stroke-opacity=".56" stroke-width=".9" stroke-linecap="round"/>
+  <use href="#leaf" transform="translate(319 218) rotate(-33) scale(.8)" opacity=".7"/>
+  <use href="#leaf" transform="translate(303 210) rotate(137) scale(.69)" opacity=".66"/>
+  <use href="#leaf" transform="translate(196 143) rotate(-74) scale(.76)" opacity=".7"/>
+  <use href="#leaf" transform="translate(154 155) rotate(62) scale(.69)" opacity=".65"/>
+  <use href="#leaf" transform="translate(275 121) rotate(-83) scale(.63)" opacity=".6"/>
+  <use href="#leaf" transform="translate(233 234) rotate(145) scale(.52)" opacity=".68"/>
+  <use href="#bud" transform="translate(149 52) rotate(-26) scale(.94)" opacity=".8"/>
+  <use href="#bud" transform="translate(326 98) rotate(57) scale(.92)" opacity=".87"/>
+  <use href="#bud" transform="translate(117 202) rotate(196) scale(.95)" opacity=".7"/>
+  <use href="#bud" transform="translate(61 158) rotate(-70) scale(.77)" opacity=".76"/>
+  <use href="#bud" transform="translate(218 193) rotate(-60) scale(.6)" opacity=".75"/>
+  <use href="#flower" transform="translate(87 79) rotate(-12) scale(.53) translate(-60 -60)" opacity=".8"/>
+  <use href="#flower" transform="translate(142 148) rotate(13) scale(.77) translate(-60 -60)" opacity=".9"/>
+  <use href="#flower" transform="translate(211 120) rotate(-21) scale(.72) translate(-60 -60)" opacity=".87"/>
+  <use href="#flower" transform="translate(273 79) rotate(16) scale(.54) translate(-60 -60)" opacity=".85"/>
+  <use href="#flower" transform="translate(283 180) rotate(8) scale(.91) translate(-60 -60)" opacity=".96"/>
+  <use href="#flower" transform="translate(208 240) rotate(-27) scale(.54) translate(-60 -60)" opacity=".8"/>
+  <path d="M75 219c-2 9-12 15-20 12 2-10 10-16 15-14l1 5 4-3ZM335 44c7-6 14-4 19 3-4 6-14 7-18 3l2-3-3-3ZM376 163c5-7 15-7 20-2-3 7-11 10-17 8l2-4-5-2Z" fill="#edbbc9" opacity=".73"/>
+</svg>

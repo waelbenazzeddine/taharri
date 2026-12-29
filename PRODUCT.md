@@ -1,7 +1,5 @@
 # Taharri
 
-<!-- impeccable:product-schema 1 -->
-
 ## Platform
 
 web
@@ -12,12 +10,12 @@ People reviewing missed Zakat across years, including people with gaps in their 
 
 ## Product Purpose
 
-Estimate what remains due from reported historical evidence. Show which dates were assessed, which assumptions affect the estimate, and which details still need review.
+Estimate what remains due from reported historical evidence. Show which dates were assessed, which assumptions affect the estimate, and which details still need review — while clearly stating that the implemented policy awaits independent scholarly review.
 
 ## Capabilities and Constraints
 
-Annual estimation accepts known dates or reconstructs a civil Hijri schedule. Advanced calculation provides conditional bounds from detailed records. Preserve exact arithmetic, historical source attribution, save compatibility and standalone offline use. The tool implements documented policies subject to scholarly review.
+Annual estimation accepts known dates or reconstructs a civil Hijri schedule. Advanced calculation provides conditional bounds from detailed records. Preserve exact bigint arithmetic, historical source attribution, save compatibility, in-app and print scholarly disclaimers, and standalone offline CSP-sealed use.
 
 ## Brand Commitments
 
-The name is Taharri (تحرّي). Use the approved Incised and Fold artwork and the approved non-green palette. The app is a utility with English, French and Arabic reading orders.
+The name is Taharri (تحرّي). Use the Capri-sun rose-ivory and plum palette, Playfair Display + DM Sans + IBM Plex Sans Arabic typography, `blossom.svg` and `bough.svg` motifs, subtle animated atmosphere and petals with pause/reduced-motion support, and English, French and Arabic reading orders.

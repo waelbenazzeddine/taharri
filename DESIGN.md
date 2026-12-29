@@ -1,175 +1,71 @@
 ---
 name: Taharri
-description: A worksheet for reviewing and estimating missed Zakat.
+description: A worksheet for reviewing and estimating missed Zakat, styled in the Capri-sun editorial aesthetic.
 colors:
-  slate: "#2e3a59"
-  midnight: "#1c2233"
-  brown: "#9a664b"
-  stone: "#d9d1c5"
-  ivory: "#f6f1e8"
-  ink: "#181817"
-  surface: "#fdfbf7"
-  panel: "#efe8dc"
-  muted: "#65615b"
-  line: "#c9c0b3"
-  control-line: "#8d8275"
-  accent-soft: "#e9e9ee"
-  warning: "#8a332e"
-  chart-warm: "#8c573f"
-  dark-bg: "#17191f"
-  dark-surface: "#222630"
-  dark-panel: "#242a37"
-  dark-muted: "#c2bac0"
-  dark-line: "#4d5261"
-  dark-control-line: "#777e92"
-  dark-accent: "#c7d4f5"
-  dark-accent-soft: "#303b54"
-  dark-accent-ink: "#182135"
-  dark-warning: "#ffb7ab"
-  dark-chart-warm: "#d6a58e"
+  page: "#fffaf7"
+  surface: "#fffefd"
+  ink: "#3d2932"
+  muted: "#6d5961"
+  rose: "#984b67"
+  rose-dark: "#793b54"
+  line: "#efdedf"
+  soft: "#fae9ee"
+  cream: "#fcf8f0"
+  sage: "#f0f3e7"
+  rose-tint: "#faeaf0"
+  dark-page: "#191216"
+  dark-surface: "#231a20"
+  dark-ink: "#fcf4f6"
+  dark-muted: "#ccb7c0"
+  dark-rose: "#e6a2bc"
+  dark-rose-dark: "#f2bfd2"
+  dark-line: "#44333d"
+  dark-soft: "#3b2531"
 typography:
+  display:
+    fontFamily: '"Playfair Display", Georgia, serif'
+    fontWeight: 500
+    heroSize: "clamp(62px, 6.5vw, 91px)"
+    letterSpacing: "-0.073em"
   body:
-    fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", sans-serif'
-    fontSize: "1rem"
+    fontFamily: '"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif'
+    fontSize: "15px"
     lineHeight: 1.55
   body-ar:
-    fontFamily: '"IBM Plex Sans Arabic", Inter, sans-serif'
-    fontSize: "1rem"
+    fontFamily: '"IBM Plex Sans Arabic", "DM Sans", sans-serif'
+    fontSize: "15px"
     lineHeight: 1.65
-  headline:
-    fontSize: "1.8rem"
-    fontWeight: 615
-    lineHeight: 1.22
-    letterSpacing: "-0.027em"
-  title:
-    fontSize: "1.55rem"
-    fontWeight: 615
-    lineHeight: 1.22
-    letterSpacing: "-0.027em"
-  headline-compact:
-    fontSize: "1.45rem"
-    fontWeight: 615
-    lineHeight: 1.22
-    letterSpacing: "-0.027em"
-  title-compact:
-    fontSize: "1.3rem"
-    fontWeight: 615
-    lineHeight: 1.22
-    letterSpacing: "-0.027em"
-  report-total:
-    fontSize: "3.2rem"
-    fontWeight: 580
-    lineHeight: 1.15
-    letterSpacing: "-0.025em"
-  metadata:
-    fontSize: "0.8125rem"
-  field-label:
-    fontSize: "0.87rem"
-    fontWeight: 650
-  action:
-    fontSize: "0.86rem"
-    fontWeight: 650
-  step:
-    fontSize: "0.9rem"
-    fontWeight: 650
 rounded:
-  fieldset: "4px"
-  control: "7px"
-  editor: "8px"
-spacing:
-  field-label-gap: "5px"
-  action-gap: "8px"
-  field-gap: "14px"
-  workspace-start: "24px"
-  workspace-end: "48px"
-  split-gap: "2.5rem"
-components:
-  button-primary:
-    backgroundColor: "{colors.slate}"
-    textColor: "{colors.surface}"
-    typography: "{typography.action}"
-    rounded: "{rounded.control}"
-    padding: "8px 13px"
-  button-secondary:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    typography: "{typography.action}"
-    rounded: "{rounded.control}"
-    padding: "8px 13px"
-  button-text:
-    backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    typography: "{typography.action}"
-    rounded: "{rounded.control}"
-    padding: "8px 13px"
-  field:
-    backgroundColor: "{colors.surface}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.control}"
-    padding: "8px 10px"
-  step:
-    backgroundColor: "transparent"
-    textColor: "{colors.muted}"
-    typography: "{typography.step}"
-    padding: "8px 11px"
-  editor:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.editor}"
-  review-context:
-    backgroundColor: "{colors.panel}"
-    padding: "0.9rem 1rem 1rem"
-  notice:
-    backgroundColor: "{colors.accent-soft}"
-    padding: "11px 15px"
-  assessment-table:
-    backgroundColor: "{colors.surface}"
+  hero-card: "25px"
+  reading-callout: "20px"
+  card: "17px"
+  pill: "999px"
 ---
 
 ## Overview
 
-**Creative North Star** — A worksheet with evidence in view.
+**Visual Direction** — Editorial rose-ivory worksheet inspired by Capri-sun.
 
-Taharri (تحرّي) gives dates, assumptions and amounts a clear reading order. A compact, expressive masthead gives way to a quiet calculator with persistent workflow steps, restrained utility copy and visible report evidence.
+Taharri (تحرّي) pairs the calm botanical warmth of Capri-sun (rose-ivory `#fffaf7`, plum ink `#3d2932`, rose accent `#984b67` / `#793b54`, Playfair Display + DM Sans, `blossom.svg` and `bough.svg`) with structured evidence tables, persistent pill navigation, and explicit scholarly disclaimers.
 
-- Use the exact Incised Latin wordmark and Fold Arabic monogram from [the production identity assets](src/assets/identity). The masthead uses the ivory horizontal lockup. Use the ink lockup on light grounds and the Fold favicon on midnight.
-- Keep the lockup as approved artwork in every locale. Position it at the reading start and localize its alternative text.
+## Palette & Hierarchy
 
-## Colors
-
-Slate is the light theme’s action, link and selection color. Midnight and brown frame the masthead, and brown also rules the review context. Stone outlines the header language control. Ivory is the approved workspace canvas, with ink for text, quiet panel and field fills, and a distinct border tone for inputs.
-
-The dark theme maps the same roles to dark surfaces, ivory text and a pale slate accent. Warning tones accompany written status or error messages. Charts use the theme accent and a corresponding warm chart tone.
+- **Page:** `#fffaf7` rose-ivory canvas with three subtle radial `.atmosphere` halos and 10 slow-drifting CSS `.petals` (`9–16px`, `17–28s`, max opacity `0.46`, `pointer-events: none`, `aria-hidden="true"`).
+- **Primary Gradient Card (`.daily-card`):** Reserved for the Home overview card and the Estimate summary hero (`border-radius: 25px`, `#ebd5dc` border, warm `#fff8f6` to `#fbeef0` gradient, `bough.svg` watermark behind content).
+- **Reading Callouts (`.scholarly-notice`, `.callout`, `.review-context`):** Cream gradient (`#fcf8f0` to `#fffaf7`), `20px` radius, `#e6ddd1` border, Playfair Display heading, `#e9ded2` hairline separators.
+- **Cards (`.editor`, `.annual-row`, `.records li`):** `17px` radius, `1px` `#efdedf` border, `#fffefd` surface, soft short shadow, hover lift capped at `-3px` (`240ms`).
+- **Status Tints:** Cream `#fcf8f0` (partial), sage `#f0f3e7` (exact), rose `#faeaf0` (estimate/active).
+- **Dark Theme:** Warm plum-charcoal counterpart (`#191216` page, `#231a20` surface, `#fcf4f6` ink, `#e6a2bc` / `#f2bfd2` rose accents) preserving WCAG AA contrast.
 
 ## Typography
 
-Use the bundled Inter in English and French and IBM Plex Sans Arabic with Inter fallback in Arabic. Inter is the approved UI font. The drawn wordmark carries the expressive lettering. Arabic uses normal heading spacing and a more generous body line height.
+- **Playfair Display (500, + 500 italic):** Centered home wordmark (`62–91px`, `-0.073em`), section headings (`29–39px`), subheadings (`23–29px`), report totals, and short italic editorial taglines.
+- **DM Sans (400–700):** `15px` base (`line-height: 1.55`), `14px` descriptions and callouts on mobile, tabular numerals for all financial data.
+- **IBM Plex Sans Arabic:** Preserved for Arabic (`lang="ar" dir="rtl"`) with normal letter spacing and `1.65` line height. All WOFF2 fonts and OFL licenses are bundled locally.
 
-Use concise, sentence-case labels. Save the largest type for the estimate total (`clamp(1.8rem, 4vw, 3.2rem)`, weight 580). Set comparable figures in tabular numerals, align amounts to reading end and allow evidence text to wrap.
+## Layout, Motion & Accessibility
 
-## Layout
-
-- The centered shell tops out at 1120px. Desktop side gutters start at 36px and step down to 21px at 780px and 16px at 500px. The masthead is at least 66px tall, dropping to 58px at 500px. The lockup scales from 151px to 117px there.
-- **Split desktop.** Keep the four workflow steps above the calculator. Once the assisted review period is set, place the period and nisab context at reading end beside the evidence, in a 13–15rem column.
-- **Simplified Worksheet.** At 850px and below, put the compact context below the main worksheet. At 520px annual rows stack. At 500px fields become a single column and the four steps share the width. Let detailed tables scroll inside their own region.
-- English and French read LTR. Arabic sets the document to RTL. Use logical alignment and spacing. Isolate displayed dates where needed and preserve LTR editing for date patterns and decimal values.
-
-## Elevation & Depth
-
-Establish depth with flat fills, thin separators and small changes in tone. The primary masthead gradient is a slate-to-brown diagonal with a midnight scrim and a 22-second ease-in-out sweep. Animate the background layer alone. Pause it on request, offscreen and in hidden tabs. Respect reduced motion and retain the static gradient.
-
-## Shapes
-
-Use softly squared controls and editors, plain ruled rows and simple top or inline-start rules for context and notices. Keep the approved Incised and Fold geometry and their relative placement intact.
-
-## Components
-
-- **Masthead controls.** Use a labeled native language select and 44px icon buttons with localized accessible names. Use an ivory focus outline on the masthead.
-- **Workflow and actions.** Mark the active step with an accent underline, increased weight and `aria-current="step"`. Use a solid primary action for progression, bordered secondary actions for save utilities and text buttons for quiet actions.
-- **Fields and disclosures.** Use visible labels, native form controls, visible keyboard focus and compact inline help. Keep optional detail in native disclosures. Place actionable errors beside the relevant control and announce status and errors through their respective roles.
-- **Review and evidence.** Keep the review context to dates and nisab. Give report tables semantic headers and let the annual assessment amount column anchor the reading end. Use rules, headings and alignment to organize evidence.
-
-## Do's and Don'ts
-
-- **Do** keep the keyboard skip link, visible two-pixel focus outlines and localized control names. Check text and control contrast in light and dark themes against WCAG 2.2 AA, including the masthead across its motion cycle. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
-- **Do** make assumptions, errors and next actions legible in plain language.
-- **Do** scope the Impeccable exceptions to approved Inter for UI text, approved Ivory for the brand canvas, and the Primary gradient animation on the masthead background. The gradient leaves labels and controls stationary and gives the reader control over motion.
+- Centered `.shell` max-width `1120px`, side margin `clamp(18px, 4vw, 56px)`. Breakpoints at `960px` (2 columns) and `620px` (1 column, mobile `bough` moves to bottom-right at `0.36` opacity).
+- Sticky translucent `.category-bar` (`#fffaf7ed`, `backdrop-filter: blur(14px)`) with `44px` numbered pill steps and horizontal overflow scroll.
+- Respects `prefers-reduced-motion` (static petals at `--rest`, opacity `0.25`, no motion) and user-controlled `#motion-control` pause/resume.
+- Keeps the permanent scholarly-review notice visible both in-app and in `@media print`.

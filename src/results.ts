@@ -669,7 +669,9 @@ function timeline(result: PoolResult, model: Save) {
       cumulative: ink,
     };
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.font = rtl ? '13px "IBM Plex Sans Arabic", Inter' : "13px Inter";
+    ctx.font = rtl
+      ? '13px "IBM Plex Sans Arabic", "DM Sans"'
+      : '13px "DM Sans"';
     ctx.fillStyle = ink;
     for (let i = 0; i <= 4; i++) {
       const height = y((peak * i) / 4);

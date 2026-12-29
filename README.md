@@ -2,12 +2,9 @@
 > **Not validated for religious use.** Taharri's calculation policy and fiqh assumptions have not been independently reviewed by a qualified scholar. Do not rely on its results to determine or discharge your zakat obligations. The project is shared for technical and scholarly review. Seek guidance from a qualified scholar regarding your circumstances.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="src/assets/identity/taharri-horizontal-reversed.svg">
-    <source media="(prefers-color-scheme: light)" srcset="src/assets/identity/taharri-horizontal.svg">
-    <img src="src/assets/identity/taharri-horizontal.svg" alt="Taharri — تحرّي" width="300">
-  </picture>
+  <img src="src/assets/identity/blossom.svg" alt="Taharri — تحرّي" width="76">
 </p>
+<h1 align="center">Taharri</h1>
 
 <p align="center">
   A worksheet for reconstructing missed zakat from incomplete financial records.

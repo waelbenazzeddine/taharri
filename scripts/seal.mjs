@@ -31,22 +31,30 @@ const policy = [
   "font-src data:",
   "worker-src blob:",
 ].join("; ");
-const [projectLicense, zodLicense, viteLicenses, interLicense, plexLicense] =
-  await Promise.all(
-    [
-      "../LICENSE",
-      "../node_modules/zod/LICENSE",
-      "../node_modules/vite/LICENSE.md",
-      "../src/assets/fonts/Inter-OFL.txt",
-      "../src/assets/fonts/IBM-Plex-OFL.txt",
-    ].map((path) => readFile(new URL(path, import.meta.url), "utf8")),
-  );
+const [
+  projectLicense,
+  zodLicense,
+  viteLicenses,
+  dmSansLicense,
+  playfairLicense,
+  plexLicense,
+] = await Promise.all(
+  [
+    "../LICENSE",
+    "../node_modules/zod/LICENSE",
+    "../node_modules/vite/LICENSE.md",
+    "../src/assets/fonts/dmsans-OFL.txt",
+    "../src/assets/fonts/playfairdisplay-OFL.txt",
+    "../src/assets/fonts/IBM-Plex-OFL.txt",
+  ].map((path) => readFile(new URL(path, import.meta.url), "utf8")),
+);
 const viteCore = viteLicenses.slice(0, viteLicenses.indexOf("\n# ", 2));
 const notices = [
   projectLicense,
   "Zod\n" + zodLicense,
   viteCore,
-  interLicense,
+  dmSansLicense,
+  playfairLicense,
   plexLicense,
   "European Central Bank reference data, EXR.D.{USD,GBP,CAD,CHF}.EUR.SP00.A\nhttps://www.ecb.europa.eu/services/using-our-site/disclaimer/html/index.en.html",
   "National Bank of Ukraine reference prices (transformed into EUR per gram)\nhttps://data.gov.ua/dataset/c0e4da17-2e98-4cfd-90c0-03f32a17189b\nhttps://creativecommons.org/licenses/by/4.0/",
