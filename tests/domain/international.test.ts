@@ -10,6 +10,7 @@ import {
 import { annualExchangeData } from "../../src/dataset";
 import {
   chooseLanguage,
+  currencyLabel,
   decimalInput,
   isolate,
   localDateLabel,
@@ -134,6 +135,74 @@ describe("historical currency", () => {
         },
       }).success,
     ).toBe(false);
+    expect(
+      saveSchema.safeParse({
+        ...model,
+        metalDataset: undefined,
+        annual: { ...model.annual, currency: "MA", currencyDataset: undefined },
+      }).success,
+    ).toBe(false);
+  });
+
+  it("supports any ISO-4217 local currency using local gold or silver prices per gram", () => {
+    const model = example("2024-07-08", "2025-06-27");
+    model.metalDataset = undefined;
+    model.policy.nisab = "gold";
+    model.policy.paymentsComplete = true;
+    model.prices = [
+      {
+        id: "mad-gold",
+        kind: "gold",
+        from: "2024-07-08",
+        to: "2025-06-27",
+        basis: "period",
+        value: { min: "850", max: "850" },
+        source: "Local gold rate (MAD)",
+      },
+    ];
+    model.annual = {
+      started: true,
+      schedule: "estimate",
+      currency: "MAD",
+      rows: [
+        {
+          ...newAnnualRow("2025-06-27", false),
+          wealth: { kind: "exact", value: { min: "100000", max: "100000" } },
+        },
+      ],
+      interruptions: [],
+    };
+    const parsed = saveSchema.parse(model);
+    const result = compareAnnual(parsed, bundled).central.report;
+    // 85 g × 850 MAD/g = 72,250 MAD Nisab; 2.5% of 100,000 MAD = 2,500 MAD.
+    expect(result.rows[0].threshold?.band).toEqual({
+      lo: 72_250n * SCALE,
+      hi: 72_250n * SCALE,
+    });
+    expect(result.total).toBe(2_500n * COST_SCALE);
+    expect(readSave(JSON.stringify(parsed))).toEqual(parsed);
+
+    // Below local Nisab produces zero Zakat due.
+    parsed.annual.rows[0].wealth = {
+      kind: "exact",
+      value: { min: "50000", max: "50000" },
+    };
+    expect(compareAnnual(parsed, bundled).central.report.total).toBe(0n);
+
+    // Bundled EUR metalDataset is rejected for local currencies to prevent unit confusion.
+    expect(
+      saveSchema.safeParse({
+        ...parsed,
+        metalDataset: "0".repeat(64),
+      }).success,
+    ).toBe(false);
+
+    setLanguage("en");
+    expect(currencyLabel("MAD")).toContain("MAD");
+    setLanguage("fr");
+    expect(currencyLabel("MAD").toLowerCase()).toContain("marocain");
+    setLanguage("ar");
+    expect(currencyLabel("MAD")).toContain("MAD");
   });
 });
 

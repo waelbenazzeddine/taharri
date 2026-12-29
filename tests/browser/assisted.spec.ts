@@ -38,7 +38,7 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
   await expect(page.getByLabel("Review up to")).toBeFocused();
   await page.getByLabel("Review up to").fill("2026-06-17");
   await page
-    .getByText("More date options (exact due dates, Hijri offset, formats)", {
+    .getByText("More options (exact due dates, Hijri offset, Nisab standard)", {
       exact: true,
     })
     .click();

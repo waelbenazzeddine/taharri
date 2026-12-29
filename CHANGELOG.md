@@ -7,6 +7,9 @@ All notable changes to Taharri are documented in this file. The format follows [
 ### Added
 
 - Pure-CSS rotating disclosure chevrons (`::before`) on all collapsible `<details>` sections across LTR and RTL layouts, respecting `prefers-reduced-motion`.
+- Global ISO-4217 currency support beyond `EUR`, `USD`, `GBP`, `CAD`, and `CHF`: grouped regional presets (`MAD`, `DZD`, `TND`, `SAR`, `AED`, `EGP`, `QAR`, `KWD`, `JOD`, `TRY`, `MYR`, `IDR`, `INR`, `PKR`, `BDT`, `XOF`, `XAF`, `NGN`, `AUD`, `SGD`) plus any custom 3-letter ISO code, localized via cached `Intl.DisplayNames`, paired with a local gold/silver price-per-gram entry form and fail-closed separation from EUR metal datasets.
+- Integrated onboarding and quick guide (`src/guide-ui.ts`): a Step 1 four-step overview strip (hidden once started) and a non-blocking in-page Quick Guide toggle (`?` in the top bar, closable with `Escape`) with step-specific coaching tips and plain-language definitions of Nisab, Hawl, missing statements, currencies, and privacy.
+- Inline historical Nisab reference hint inside the open Step 2 savings editor, sage completion pills on filled Step 2 rows, highlighted main scenario row in Step 4, and optional Nisab standard selector in Step 1's More options disclosure.
 - Tab-scoped `sessionStorage` draft persistence (`taharri-session-draft-v2`) surviving page reloads and mobile app switches while auto-clearing on tab close or Start over.
 - Accessible inline two-step confirmation replacing blocking `window.confirm()` on Start over, plus global `Escape` key dismissal for active editors and confirmation bars.
 - Direct one-click "Add balance" / "Enter balance for {date}" jump from Step 4 missing-date rows straight to Step 2 with the target date focused, and a one-click "No Zakat due" button inside the Step 2 balance editor.

@@ -23,9 +23,12 @@ async function fillAnnualPeriod(page: Page, known = false) {
   await page.getByLabel("Review up to").fill(DUE);
   if (known) {
     await page
-      .getByText("More date options (exact due dates, Hijri offset, formats)", {
-        exact: true,
-      })
+      .getByText(
+        "More options (exact due dates, Hijri offset, Nisab standard)",
+        {
+          exact: true,
+        },
+      )
       .click();
     await page
       .getByLabel("How should we set your yearly dates?")
@@ -371,4 +374,63 @@ test("asks when Nisab recovered and can record that it remained below the thresh
     .click();
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await expect(page.locator(".total")).toHaveText("EUR 0.00");
+});
+
+test("opens contextual quick guide, shows Step 2 Nisab hint, and calculates local currency (MAD) with local metal price", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.locator(".how-it-works")).toBeVisible();
+  await page.locator("#open-guide-strip").click();
+  await expect(page.locator("#taharri-guide")).toBeVisible();
+  await expect(page.locator("#taharri-guide")).toContainText("Nisab");
+  await expect(page.locator("#taharri-guide")).toContainText("Step 1");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#taharri-guide")).toHaveCount(0);
+
+  // Verify Step 2 inline historical Nisab hint for EUR.
+  await page.getByLabel("When savings first reached Nisab").fill("2024-07-08");
+  await page.getByLabel("Review up to").fill("2025-06-27");
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  await expect(page.locator(".nisab-hint")).toContainText(
+    /Estimated Nisab near 2025-06-27/,
+  );
+  await page.locator("#guide-control").click();
+  await expect(page.locator("#taharri-guide")).toContainText("Step 2");
+  await page.locator("#close-guide").click();
+
+  // Start over and run a full Moroccan dirham (MAD) workflow using a local gold price per gram.
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await page.getByLabel("Calculation currency").selectOption("MAD");
+  await expect(page.locator(".local-currency-note")).toContainText("MAD");
+  await page.getByLabel("When savings first reached Nisab").fill("2024-07-08");
+  await page.getByLabel("Review up to").fill("2025-06-27");
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  await expect(page.locator(".nisab-hint")).toContainText("MAD");
+  await page.getByLabel("Savings amount (MAD)").fill("100000");
+  await page.getByRole("button", { name: "Save savings" }).click();
+  await expect(page.locator(".row-summary.is-done")).toContainText(
+    "MAD 100,000",
+  );
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page
+    .locator(".market-panel select[name='localKind']")
+    .selectOption("gold");
+  await page.getByLabel("Price per pure gram (MAD)").fill("850");
+  await page.getByRole("button", { name: "Save local price" }).click();
+  await page.getByRole("button", { name: "No payments, see estimate" }).click();
+  await expect(page.locator(".total")).toHaveText("MAD 2,500.00");
+  await expect(page.locator("main")).not.toContainText("National Bank");
+  await expect(page.locator("main")).not.toContainText("ECB");
+
+  // Verify custom 3-letter ISO currency code entry works cleanly.
+  await page.getByRole("button", { name: "Start over" }).click();
+  await page.getByRole("button", { name: "Yes, start over" }).click();
+  await page.getByLabel("Calculation currency").selectOption("CUSTOM");
+  await page.getByLabel("3-letter currency code").fill("omr");
+  await page.getByLabel("When savings first reached Nisab").fill("2024-07-08");
+  await page.getByLabel("Review up to").fill("2025-06-27");
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  await expect(page.getByLabel("Savings amount (OMR)")).toBeVisible();
 });

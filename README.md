@@ -22,9 +22,10 @@ Working out this year's Zakat is simple when you have your current balances in f
 
 ## The method
 
-- Reconstruct historical monetary balances from dated observations, ranges, and reported financial events across EUR, USD, GBP, CAD, and CHF.
-- Compare lunar schedules, payment-allocation scenarios, and explicit younger-savings (_mal mustafad_) conventions, and rank which missing details change the estimate most.
-- Compute every amount with exact `bigint` fixed-point arithmetic and outward-rounded intervals, running 100% client-side with zero network data transmission (`connect-src 'none'`).
+- Estimate missed Zakat year by year from exact dates, rough years, balance ranges, or reported financial events.
+- Automatic daily historical Nisab for `EUR`, `USD`, `GBP`, `CAD`, and `CHF`, plus native support for any other 3-letter ISO currency (`MAD`, `DZD`, `TND`, `SAR`, `AED`, `EGP`, `TRY`, `MYR`, `IDR`, `INR`, `PKR`, `XOF`, etc.) using local gold or silver prices per gram.
+- Compare lunar schedules (with optional ±2-day Hijri moon-sighting offset), payment-allocation scenarios, and explicit younger-savings (_mal mustafad_) rules, then rank which missing details change the estimate most.
+- Compute every amount with exact `bigint` fixed-point arithmetic and outward-rounded intervals, running 100% locally in your browser with zero network calls (`connect-src 'none'`).
 
 ## Development
 

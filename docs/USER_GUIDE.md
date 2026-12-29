@@ -28,12 +28,14 @@ For offline use, open `dist/index.html` (or the downloaded `taharri-offline.html
 
 ## Use the calculator
 
-1. **Period:** Enter roughly when savings first reached Nisab (or pick a quick-start year) and choose your currency (`EUR`, `USD`, `GBP`, `CAD`, or `CHF`). Open **More date options** if you know your exact due dates, want a preferred start date, or need a ±2-day Hijri offset.
-2. **Savings:** Enter your savings for each year (the first date opens ready for input and advances through unfilled dates as you save). Open **Can't remember a balance?** to estimate missing years from remembered balances, monthly savings, or events, or record any drops below Nisab. Under **More options**, record younger independent savings (_mal mustafad_) or mark a year as having no Zakat due.
-3. **Payments & Nisab:** If you haven't paid Zakat for those years, use the one-click **No payments, see estimate** button. Otherwise add past payments and expand **Nisab & market prices** to switch gold/silver, change the _mal mustafad_ rule, or load local CBAR XML / World Bank XLSX / custom manual quotes.
-4. **Estimate:** Review the year-by-year breakdown, compare scenarios (_Confirmed dates only_, _Main estimate_, _Lower_, _Higher_, and _Custom_), and check **What matters most to double-check**. Use **Print report** or **Export save** to keep a private copy.
+Open **Quick guide** (`?` in the top bar) at any step for step-specific tips and plain-language definitions of Nisab, Hawl, missing statements, currencies, and privacy.
 
-Annual estimates support `EUR`, `USD`, `GBP`, `CAD`, and `CHF` where historical valuation is available. Start a new session to change currency after amounts are entered. `SAR`, `AED`, and `MAD` have no validated bundled series. [Fiqh](FIQH.md) · [Mathematics](MATHEMATICS.md) · [Limitations](LIMITATIONS.md) · [Coverage](../data/SOURCES.md)
+1. **Period:** Enter roughly when savings first reached Nisab (or pick a quick-start year) and choose your currency. `EUR`, `USD`, `GBP`, `CAD`, and `CHF` include automatic historical Nisab quotes; any other 3-letter ISO currency (`MAD`, `DZD`, `TND`, `SAR`, `AED`, `TRY`, `MYR`, `PKR`, `XOF`, etc.) works natively with local gold or silver prices per gram. Open **More options** to use exact due dates, set a ±2-day Hijri offset, or switch Nisab standard (lower of gold/silver, silver, or gold).
+2. **Savings:** Each open year displays the estimated historical Nisab around that date. Enter your savings (exact, approximate, or range), mark **No Zakat due** in one click, or open **Can't remember a balance?** to estimate missing years from remembered balances, monthly savings, or events. Under **More options**, record younger independent savings (_mal mustafad_) or interruptions below Nisab.
+3. **Payments & Nisab:** If you haven't paid Zakat for those years, click **No payments, see estimate**. Otherwise add past payments and expand **Nisab & market prices** to switch gold/silver, change the _mal mustafad_ rule, enter local metal prices per gram (for non-bundled currencies), or load local CBAR XML / World Bank XLSX / manual quotes.
+4. **Estimate:** Review the year-by-year breakdown (with direct one-click jumps to fill missing balances or local metal prices), compare scenarios (_Confirmed dates only_, _Main estimate_, _Lower_, _Higher_, and _Custom_), and check **What matters most to double-check**. Use **Print report** or **Export save** to keep a private copy.
+
+Start a new session to change currency after amounts are entered. [Fiqh](FIQH.md) · [Mathematics](MATHEMATICS.md) · [Limitations](LIMITATIONS.md) · [Coverage](../data/SOURCES.md)
 
 ## Privacy and reproducibility
 

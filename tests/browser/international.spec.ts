@@ -131,7 +131,7 @@ test("switches languages through a GBP workflow, preserves unsaved input and sav
   await page.getByLabel("When savings first reached Nisab").fill(START);
   await page.getByLabel("Review up to").fill(DUE);
   await page
-    .getByText("More date options (exact due dates, Hijri offset, formats)", {
+    .getByText("More options (exact due dates, Hijri offset, Nisab standard)", {
       exact: true,
     })
     .click();
