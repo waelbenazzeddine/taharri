@@ -1,29 +1,30 @@
 export const en = {
   "annual-input.date_help":
-    "Use a Gregorian day, month, year, two dates separated by ‘to’, or AH YYYY-MM-DD for a civil Hijri date.",
-  "annual-input.date_not_in_future": "Enter a date on or before today.",
-  "annual-input.date_placeholder": "YYYY-MM-DD, YYYY-MM or YYYY",
+    "You can type a year (2021), a month (2021-06), an exact date (2021-06-15), a range (2021-01 to 2021-06), or a civil Hijri date (AH 1442-11-05).",
+  "annual-input.date_not_in_future": "Please enter today or an earlier date.",
+  "annual-input.date_placeholder": "e.g. 2021 or 2021-06-15",
   "annual-ui.about": "About ",
   "annual-ui.about_amount": "about {0}",
   "annual-ui.actual_due_date": "Actual due date",
   "annual-ui.add_an_actual_due_date": "Add an actual due date",
+  "annual-ui.add_balance": "Add balance",
   "annual-ui.add_due_date": "Add due date",
   "annual-ui.add_interruption": "Add interruption",
   "annual-ui.add_savings_interruption": "Add a savings interruption",
   "annual-ui.amount_paid_eur": "Amount paid (EUR)",
   "annual-ui.amounts_shown_are_the_smallest_and_largest":
-    "Amounts shown are the smallest and largest complete estimates evaluated. The higher amount can inform an optional precautionary payment.",
+    "This range spans the lowest and highest complete estimates. If you want a safety margin, pay closer to the higher amount.",
   "annual-ui.approximate": "Approximate",
   "annual-ui.approximate_balance": "Approximate balance ",
   "annual-ui.approximate_date_midpoint_note":
-    "When a date is approximate, the calculator uses the midpoint unless you enter a preferred date.",
-  "annual-ui.assessment_dates": "Assessment dates",
-  "annual-ui.assessment_this_payment_covered":
-    "Assessment this payment covered",
+    "If you enter only a year or month, we start from the middle of that period unless you pick a preferred start date.",
+  "annual-ui.assessment_dates": "How should we set your yearly dates?",
+  "annual-ui.assessment_this_payment_covered": "Which due date did it cover?",
   "annual-ui.balance": "Balance ",
-  "annual-ui.balances_outside_this_schedule": "Balances outside this schedule",
+  "annual-ui.balances_outside_this_schedule":
+    "Saved balances from earlier dates",
   "annual-ui.below_nisab_through": " · below Nisab through {0}",
-  "annual-ui.calculation_by_date": "Calculation by date",
+  "annual-ui.calculation_by_date": "Year-by-year breakdown",
   "annual-ui.calculation_rules_and_scholarly_sources":
     "Calculation rules and scholarly sources",
   "annual-ui.choose_date_in_the_review_period":
@@ -31,47 +32,49 @@ export const en = {
   "annual-ui.choose_recovery_date_or_confirm_savings_stayed":
     "Choose a recovery date or confirm savings stayed below Nisab.",
   "annual-ui.choose_the_historical_period_to_see_the":
-    "Choose the historical period to see the dates to review.",
-  "annual-ui.choose_the_period": "Choose the period",
+    "Start by picking your dates in Step 1 so we can list your yearly due dates.",
+  "annual-ui.choose_the_period": "When did this start?",
+  "annual-ui.close_editor": "Close",
   "annual-ui.close_to_nisab_closer_statement_balance_or":
-    "Close to Nisab. A closer statement balance or dated market quote could change this result.",
-  "annual-ui.col_assessment": "Assessment",
+    "Close to Nisab: a more exact balance or price on that day could flip whether Zakat was due.",
+  "annual-ui.col_assessment": "Details",
   "annual-ui.col_due_date": "Due date",
-  "annual-ui.continue_to_payments": "Continue to payments",
-  "annual-ui.continue_to_savings": "Continue to savings",
+  "annual-ui.continue_to_payments": "Next: past payments",
+  "annual-ui.continue_to_savings": "Next: enter savings",
   "annual-ui.count_payments_through": "Count payments through",
-  "annual-ui.date_formats": "Date formats",
   "annual-ui.date_paid_if_known": "Date paid (if known)",
   "annual-ui.date_removed": "Date removed.",
+  "annual-ui.dates_filled_progress": "{0} of {1} dates entered",
   "annual-ui.dates_use_civil_hijri_calendar_the_estimate":
-    "Dates use a civil Hijri calendar. The estimate assumes savings reached Nisab near your first date and stayed eligible except where you reported a drop or a balance suggested one.",
-  "annual-ui.edit_savings": "Edit savings",
+    "Dates follow the civil Hijri calendar. This assumes your savings reached Nisab near your start date and stayed above it unless you noted a drop or entered a lower balance.",
+  "annual-ui.edit_savings": "Edit",
   "annual-ui.edit_savings_for": "Edit savings for {0}",
-  "annual-ui.eligibility": "Eligibility",
+  "annual-ui.eligibility": "Zakat status",
   "annual-ui.enter_interruption_dates_within_this_review_period":
     "Enter interruption dates within this review period.",
   "annual-ui.enter_the_eligible_savings_you_had_at":
-    "Enter the eligible savings you had at each actual due date. Add separate dates for independently acquired savings when their Hawl ended on a different day.",
+    "Enter your eligible savings on each due date. Add a separate date if independent funds completed their own lunar year on another day.",
   "annual-ui.enter_the_eligible_savings_you_had_near":
-    "Enter the eligible savings you had near each date. Use statements or what you reasonably remember. Record any recent independent savings separately, and leave gaps where you cannot estimate an amount.",
-  "annual-ui.enter_your_past_savings": "Enter your past savings",
+    "Type roughly how much eligible savings you held around each date. Use bank statements if you have them, or your honest memory. Skip any year you can’t recall.",
+  "annual-ui.enter_your_past_savings": "Your past savings",
   "annual-ui.estimate_from_the_balance_and_historical_nisab":
-    "Estimate from the balance and historical Nisab",
-  "annual-ui.estimate_lunar_anniversaries": "Estimate lunar anniversaries",
+    "Check automatically against historical Nisab",
+  "annual-ui.estimate_lunar_anniversaries":
+    "Calculate lunar anniversaries from my start date",
   "annual-ui.estimated_nisab": "Estimated Nisab ",
-  "annual-ui.estimated_outstanding_zakat": "Estimated outstanding Zakat",
+  "annual-ui.estimated_outstanding_zakat": "Estimated Zakat still due",
   "annual-ui.estimated_scenarios_to": "Estimated scenarios · {0} to {1}",
-  "annual-ui.evaluating_annual_scenarios": "Evaluating annual scenarios…",
+  "annual-ui.evaluating_annual_scenarios": "Calculating your estimate…",
   "annual-ui.exact": "Exact",
   "annual-ui.exclude_known_independent_savings_that_were_still":
-    "Exclude known independent savings that were still too recent for their own Hawl. Transfers between your accounts leave total wealth unchanged. Include amounts only once.",
+    "Don’t count separate recent money that hadn’t completed a full lunar year yet. Moving cash between your own accounts doesn’t change your total.",
   "annual-ui.fell_below_nisab": "Fell below Nisab",
-  "annual-ui.first_date_or_year": "First date or year",
+  "annual-ui.first_date_or_year": "When savings first reached Nisab",
   "annual-ui.for_incomplete_records_use_the_dates_and":
-    "For incomplete records, use the dates and amounts you reasonably believe apply. Money received independently, such as a late salary or a gift, generally has its own Hawl.",
+    "When records are missing, go with your best honest estimate. Separate money received later, like a bonus or gift, usually has its own lunar year.",
   "annual-ui.have_accounted_for_all_past_payments_or":
-    "I have accounted for all past payments, or I made none",
-  "annual-ui.highest_amount_eur": "Highest amount (EUR)",
+    "I’ve listed all past Zakat payments (or didn’t make any)",
+  "annual-ui.highest_amount_eur": "Upper amount (EUR)",
   "annual-ui.hijri_calendar_offset": "Hijri calendar offset (optional)",
   "annual-ui.hijri_offset_0": "0 days · standard civil tabular calendar",
   "annual-ui.hijri_offset_m1": "−1 day (earlier moon sighting)",
@@ -79,9 +82,8 @@ export const en = {
   "annual-ui.hijri_offset_p1": "+1 day (later moon sighting)",
   "annual-ui.hijri_offset_p2": "+2 days (later moon sighting)",
   "annual-ui.historical_nisab": "Historical Nisab ",
-  "annual-ui.historical_period": "Historical period",
-  "annual-ui.how_well_do_you_know_the_amount":
-    "How well do you know the amount?",
+  "annual-ui.historical_period": "Dates to review",
+  "annual-ui.how_well_do_you_know_the_amount": "Precision",
   "annual-ui.ibn_baz_on_uncertain_missed_years":
     "Ibn Baz on uncertain missed years",
   "annual-ui.ibn_uthaymin_on_uncertain_balances":
@@ -89,28 +91,35 @@ export const en = {
   "annual-ui.interruption_removed": "Interruption removed.",
   "annual-ui.interruption_saved_check_the_revised_due_dates":
     "Interruption saved. Check the revised due dates.",
-  "annual-ui.know_all_my_actual_due_dates": "I know all my actual due dates",
+  "annual-ui.know_all_my_actual_due_dates": "I already know my exact due dates",
   "annual-ui.know_hawl_completed_while_held_nisab":
-    "I know a Hawl completed while I held Nisab",
+    "I know Zakat was due on this date",
   "annual-ui.know_there_was_no_obligation_for_this":
-    "I know there was no obligation for this date",
-  "annual-ui.more_information_is_needed": "More information is needed",
+    "No Zakat was due on this date",
+  "annual-ui.more_date_options":
+    "More date options (exact due dates, Hijri offset, formats)",
+  "annual-ui.more_information_is_needed": "A few details are still missing",
+  "annual-ui.more_payment_options":
+    "More options (range, approximate amount, or charity)",
   "annual-ui.nisab_lower_label": "lower of gold and silver",
+  "annual-ui.no_payments_fast_path_hint":
+    "Didn’t pay any Zakat during these years? Skip straight to your estimate.",
+  "annual-ui.no_payments_skip_to_estimate": "No payments, see estimate",
   "annual-ui.no_zakat_due": "No Zakat due",
   "annual-ui.note_optional": "Note (optional)",
   "annual-ui.outstanding_zakat_for_your_confirmed_dates":
-    "Outstanding Zakat for your confirmed dates",
+    "Zakat due for your confirmed dates",
   "annual-ui.partial_estimate_for_assessed_dates":
-    "Partial estimate for assessed dates",
+    "Partial estimate (some years still missing)",
   "annual-ui.payment_credited": "Payment credited {0}",
   "annual-ui.payment_kind": "Payment kind",
   "annual-ui.payment_recorded": "Payment recorded.",
   "annual-ui.payment_review_saved": "Payment review saved.",
-  "annual-ui.payment_review_settings": "Payment review settings",
+  "annual-ui.payment_review_settings": "Payment cutoff & completion",
   "annual-ui.period_hint":
-    "Start when savings likely reached Nisab. For known due dates, enter the start of the period you want to review.",
+    "Enter roughly when your savings first reached Nisab and pick your currency. We will build your yearly lunar dates automatically.",
   "annual-ui.periods_when_savings_fell_below_nisab":
-    "Periods when savings fell below Nisab",
+    "Did your savings ever drop below Nisab?",
   "annual-ui.preferred_drop_date_optional": "Preferred drop date (optional)",
   "annual-ui.preferred_first_date_optional": "Preferred first date (optional)",
   "annual-ui.preferred_payment_date_optional":
@@ -118,15 +127,16 @@ export const en = {
   "annual-ui.preferred_recovery_date_optional":
     "Preferred recovery date (optional)",
   "annual-ui.print_report": "Print report",
+  "annual-ui.quick_start_years": "Quick pick:",
   "annual-ui.range": "Range",
   "annual-ui.reached_nisab_again_if_known": "Reached Nisab again (if known)",
   "annual-ui.recent_savings_included_above_eur":
-    "Recent savings included above (EUR)",
+    "Recent money included above (EUR)",
   "annual-ui.recent_savings_or_major_change":
-    "Recent savings or a major change",
+    "More options (recent money, Zakat status, note)",
   "annual-ui.record_each_earlier_payment_once_confirm_which":
-    "Record each earlier payment once. Confirm which assessment it covered so the calculator can credit it.",
-  "annual-ui.record_past_payment": "Record a past payment",
+    "If you already paid some Zakat for these years, add each payment once below and pick which year it covered.",
+  "annual-ui.record_past_payment": "Add a past payment",
   "annual-ui.record_payment": "Record payment",
   "annual-ui.recovery_date_unknown": " · recovery date unknown",
   "annual-ui.remove_date": "Remove date",
@@ -134,54 +144,55 @@ export const en = {
   "annual-ui.remove_interruption": "Remove interruption",
   "annual-ui.remove_saved_balance": "Remove saved balance",
   "annual-ui.retry_comparison": "Retry comparison",
-  "annual-ui.review_estimate": "Review estimate",
-  "annual-ui.review_previous_payments": "Review previous payments",
-  "annual-ui.save_payment_review": "Save payment review",
+  "annual-ui.review_estimate": "See my estimate",
+  "annual-ui.review_previous_payments": "Zakat already paid",
+  "annual-ui.save_payment_review": "Save settings",
   "annual-ui.save_savings": "Save savings",
   "annual-ui.saved_balance_removed": "Saved balance removed.",
   "annual-ui.savings_for": "Savings for {0}",
-  "annual-ui.savings_or_lower_amount_eur": "Savings or lower amount (EUR)",
+  "annual-ui.savings_or_lower_amount_eur": "Savings amount (EUR)",
   "annual-ui.savings_saved": "Savings saved.",
   "annual-ui.savings_stayed_below_nisab_through":
     "Savings stayed below Nisab through {0}",
-  "annual-ui.savings_unknown": "Savings unknown",
+  "annual-ui.savings_unknown": "Not entered yet",
   "annual-ui.some_dates_still_need_review_and_are":
-    "Some dates still need review and are excluded from this total.",
+    "Some dates still need information and aren’t included in this total.",
   "annual-ui.the_calculation_uses_of_eligible_savings_at":
-    "The calculation uses 2.5% of eligible savings at each completed lunar year and subtracts confirmed payments linked to that obligation. Unpaid debt and earlier unpaid Zakat do not reduce the historical assessment under this policy.",
+    "Each full lunar year is calculated at 2.5% of eligible savings, minus confirmed Zakat paid for that year. Unpaid debts and earlier unpaid Zakat aren’t subtracted here.",
   "annual-ui.the_calculation_uses_the_dates_and_completed":
-    "The calculation uses the dates and completed Hawls you reported.",
-  "annual-ui.the_comparison_did_not_finish": "The comparison did not finish.",
+    "Calculated from the exact due dates and completed lunar years you entered.",
+  "annual-ui.the_comparison_did_not_finish":
+    "Couldn’t finish comparing scenarios.",
   "annual-ui.the_first_date_or_preferred_date_must":
-    "The first date or preferred date must be on or before the review date.",
+    "Your start date can’t be after your end date.",
   "annual-ui.the_payment_amount_is_approximate":
     "The payment amount is approximate",
   "annual-ui.the_payment_cutoff_must_be_on_or":
-    "The payment cutoff must be on or after the last review date.",
+    "The payment cutoff date must be on or after the end of your review period.",
   "annual-ui.there_are_no_assessment_dates_on_the":
-    "There are no assessment dates on the current schedule. Add the date your savings recovered if a drop interrupted the Hawl.",
+    "No full lunar year falls inside these dates yet. If your savings dropped below Nisab, add when they went back above it.",
   "annual-ui.this_was_valid_zakat_for_the_selected":
-    "This was valid Zakat for the selected assessment and was paid by the payment cutoff",
+    "Count this as confirmed Zakat for that due date",
   "annual-ui.to_payments_through_nisab":
     "{0} to {1} · payments through {2} · {3} Nisab",
-  "annual-ui.unknown": "Unknown",
-  "annual-ui.unsure_after_major_change": "Unsure after a major change",
+  "annual-ui.unknown": "I don’t know",
+  "annual-ui.unsure_after_major_change": "Not sure (major change happened)",
   "annual-ui.upper_estimate_if_using_range":
     "Upper estimate (if using a range)",
   "annual-ui.use_detailed_payment_allocation_for_an_advance":
     "Use detailed payment allocation for an advance payment.",
   "annual-ui.use_the_dates_you_know_or_reasonably":
-    "Use the dates you know or reasonably remember. A true drop below Nisab restarts the lunar year when savings reach it again. A purchase can matter if it reduced your total eligible wealth.",
+    "Enter exact or rough dates. Dropping below Nisab resets the lunar year until your savings cross Nisab again.",
   "annual-ui.use_these_records_to_update_the_new":
-    "Use these records to update the new dates, or restore the earlier schedule.",
+    "Your schedule changed, so these saved balances no longer match a listed date. Copy them to the new dates or remove them.",
   "annual-ui.voluntary_charity": "Voluntary charity",
   "annual-ui.working_first_date_other_dates_in_through":
-    "Working first date · {0}. Other dates in {1} through {2} are evaluated in the comparison.",
+    "Using {0} as the main start date. We also test other dates between {1} and {2} in the comparison.",
   "annual-ui.you_can_leave_the_date_or_amount":
-    "{0} You can leave the date or amount blank.",
+    "{0} Leaving the date or amount blank is fine.",
   "annual-ui.younger_independent_savings_excluded_eur":
     "Younger independent savings excluded · {0}",
-  "annual-ui.your_missed_zakat": "Your missed Zakat",
+  "annual-ui.your_missed_zakat": "Your Zakat estimate",
   "annual-ui.zakat_or_possible_zakat": "Zakat or possible Zakat",
   "annual.add_the_dates_when_zakat_actually_fell":
     "Add the dates when Zakat actually fell due.",
@@ -190,7 +201,7 @@ export const en = {
   "annual.confirm_recovery_or_due_date":
     "Confirm when savings reached Nisab again, or enter a known due date.",
   "annual.enter_remembered_savings":
-    "Enter the savings you remember or check a statement near this date.",
+    "Enter the savings you remember or check a bank statement near this date.",
   "annual.enter_the_period_you_want_to_review":
     "Enter the period you want to review.",
   "annual.enter_when_savings_reached_nisab_again_after":
@@ -212,24 +223,23 @@ export const en = {
   "annual.price_records_disagree":
     "The price records for this date disagree. Review the quotes.",
   "annual.recent_policy_help":
-    "Choose how the estimator handles younger independent savings (mal mustafad) when subtracting them leaves the matured balance below Nisab.",
+    "Choose what to do when subtracting recent money (mal mustafad) drops your older savings below Nisab.",
   "annual.recent_policy_include_in_hawl":
-    "Include younger additions in the active Hawl",
-  "annual.recent_policy_label": "Younger savings rule (mal mustafad)",
+    "Include recent additions in the running Hawl",
+  "annual.recent_policy_label": "Recent savings rule (mal mustafad)",
   "annual.recent_policy_mature_only":
-    "Test Nisab strictly on matured savings only (0 if below)",
-  "annual.recent_policy_review":
-    "Exclude ambiguous dates from automatic total for review",
+    "Check Nisab on older savings only (0 if below)",
+  "annual.recent_policy_review": "Pause ambiguous years for scholarly review",
   "annual.recent_savings_included_above_note":
     "Younger savings included in Hawl under selected rule · {0}",
   "annual.recent_savings_included_under_policy":
     "On {0}, younger savings were included in the Hawl under the selected rule; excluding them would leave the matured balance below Nisab.",
   "annual.recent_savings_leave_below_nisab":
-    "On {0}, subtracting younger independent savings leaves less than the historical Nisab. Confirm with a qualified scholar whether the earlier Hawl remained continuous or restarted.",
+    "On {0}, taking out your younger independent savings leaves less than Nisab. Ask a scholar whether your earlier Hawl continued or restarted.",
   "annual.recent_savings_need_policy_review":
-    "Excluded from the automatic total for {0}: subtracting younger savings leaves the matured balance below Nisab. Choose a younger-savings rule or confirm eligibility after scholarly advice.",
+    "Excluded from the automatic total on {0}: subtracting recent savings drops older wealth below Nisab. Pick a recent-savings rule in Step 3 or check with a scholar.",
   "annual.review_past_zakat_payments_additional_eligible_payments":
-    "Review past Zakat payments. Additional eligible payments could reduce the amount shown.",
+    "Double-check your past Zakat payments: any confirmed payments you haven’t entered yet would lower this total.",
   "annual.review_saved_balances_outside_the_current_schedule":
     "Review saved balances outside the current schedule. They may belong to a different date.",
   "annual.review_the_payment_linked_to_where_no":
@@ -237,25 +247,25 @@ export const en = {
   "annual.review_the_schedule_it_does_not_include":
     "Review the schedule. It does not include the established obligation on {0}.",
   "annual.some_payments_need_review_the_calculation_credits":
-    "Some payments need review. The calculation credits confirmed Zakat with a valid date window and a matching obligation.",
+    "Some payments weren’t deducted yet. Only confirmed Zakat linked to a valid year is subtracted.",
   "annual.the_dates_you_entered_leave_no_completed":
-    "The dates you entered leave no completed lunar year. Review the first date and interruptions if you remember an earlier obligation.",
+    "No full lunar year fits inside the dates you entered. Check your start date or any interruptions if you expected an earlier year.",
   "annual.the_payment_on_exceeds_the_assessment_excess":
     "The payment on {0} exceeds the assessment. Excess is not carried to other dates.",
   "app.add": "Add {0}",
   "app.back": "Back",
   "app.brand_name": "Taharri",
   "app.bundled_daily_metal_prices_are_active":
-    "Bundled daily metal prices are active.",
+    "Using built-in daily metal prices.",
   "app.calculator_steps": "Calculator steps",
   "app.central_bank_of_azerbaijan": "Central Bank of Azerbaijan",
   "app.choose_market_dataset_for_automatic_nisab_or":
-    "Choose a market dataset for automatic Nisab or enter your own dated prices.",
+    "Pick a price source to look up Nisab automatically, or type your own dated prices.",
   "app.choose_the_exact_ecb_version_recorded_in":
     "Choose the exact ECB version recorded in this save.",
   "app.clear_all_information_in_this_session_exported":
-    "Clear all information in this session? Exported files remain on your device.",
-  "app.clear_session": "Clear session",
+    "Clear everything from this screen? Any files you exported stay on your device.",
+  "app.clear_session": "Start over",
   "app.dark_theme": "Dark theme",
   "app.dated_reference_quotes": "dated reference quotes",
   "app.delete": "Delete",
@@ -268,42 +278,39 @@ export const en = {
   "app.edit": "Edit",
   "app.edit_2": "Edit {0} {1}",
   "app.estimate": "Estimate",
-  "app.example_loaded":
-    "Example loaded. Explore the reconstructed savings, payments and scenarios, or clear the session to enter your own records.",
   "app.export_save": "Export save",
   "app.file_must_be_smaller_than_mb": "File must be smaller than 4 MB.",
   "app.financial_sources": "Financial sources",
   "app.github": "GitHub",
   "app.gold": "Gold",
   "app.hero_quote":
-    "Separate confirmed records from assumptions instead of guessing exact figures.",
+    "Work out missed Zakat year by year, even when old bank statements are missing.",
   "app.historical_metal_data_loaded": "Historical metal data loaded.",
-  "app.historical_nisab": "Historical Nisab",
   "app.import_save": "Import save",
   "app.language": "Language",
   "app.light_theme": "Light theme",
-  "app.load_example": "Try an example",
   "app.load_metal_data": "Load metal data",
   "app.load_original_ecb_snapshot": "Load original ECB snapshot",
   "app.load_the_original_exchange_rate_snapshot_to":
-    "Load the original exchange-rate snapshot to reproduce the saved calculation. Select the bundled snapshot to recalculate with newer data.",
+    "Load the original exchange-rate file to match the saved numbers, or switch to the built-in rates.",
   "app.load_the_same_market_file_to_reproduce":
-    "Load the same market file to reproduce the calculation, or choose different data explicitly.",
+    "Load the same price file to reproduce the saved result, or pick another source.",
   "app.lower_of_gold_and_silver": "Lower of gold and silver",
-  "app.manual_price_records_are_active": "Manual price records are active.",
+  "app.manual_price_records_are_active": "Using your manual prices only.",
   "app.market_records_summary": "{0} · {1} · {2} to {3} · {4} records.",
   "app.market_snapshot_updated_for_the_next_calculation":
-    "Market snapshot updated for the next calculation.",
+    "Market prices updated for the next calculation.",
   "app.methodology": "Methodology",
   "app.missed_zakat_calculator": "Missed Zakat Calculator",
-  "app.monetary_nisab": "Monetary Nisab",
+  "app.monetary_nisab": "Nisab standard",
   "app.monthly_averages_for_estimates": "monthly averages for estimates",
   "app.monthly_prices_are_estimates_for_the_month":
-    "Monthly prices are estimates for the month of the assessment. Use a dated quote if savings were close to Nisab. Load official CBAR daily XML files together, or a separately prepared market JSON file.",
+    "Monthly prices are month-wide averages. If a balance was close to Nisab, enter a dated price instead. You can also load official CBAR daily XML files together or a prepared market JSON file.",
   "app.more_records": "More records",
   "app.national_bank_of_ukraine_open_data_and":
     "National Bank of Ukraine · open data and license",
-  "app.no_records_entered": "No {0} entered.",
+  "app.nisab_and_market_summary": "Nisab & market prices · {0}",
+  "app.no_records_entered": "Nothing added yet ({0}).",
   "app.offline_file": "Offline HTML",
   "app.original_ecb_snapshot_restored": "Original ECB snapshot restored.",
   "app.original_exchange_rate_snapshot_unavailable":
@@ -316,50 +323,48 @@ export const en = {
   "app.previous_records": "Previous records",
   "app.public_dataset_refresh_history": "Public dataset refresh history",
   "app.recent_coverage_is_stale_historical_observations_remain":
-    "Recent coverage is stale. Historical observations remain usable.",
+    "Recent days are out of date, but older historical prices still work.",
   "app.recent_reference_dates_are_missing_from_this":
-    "Recent reference dates are missing from this snapshot.",
+    "Some recent dates are missing from this file.",
   "app.record_deleted": "Record deleted.",
   "app.reduced_motion_active": "Reduced motion active",
   "app.resources": "Resources",
   "app.resume_motion": "Resume motion",
   "app.retrieved": "Retrieved {0}. {1}",
   "app.review_legacy_save": "Review legacy save",
-  "app.review_period": "Review period",
-  "app.review_through": "Review through",
+  "app.review_period": "Your summary",
+  "app.review_through": "Review up to",
   "app.save_exported_store_it_privately_because_it":
-    "Save exported. Store it privately because it can contain personal financial information.",
+    "File saved. Keep it private since it holds your financial details.",
   "app.save_imported_review_the_evidence_and_policy":
-    "Save imported. Review the evidence and policy before calculating.",
+    "Save imported. Check your dates and settings before calculating.",
   "app.saved": "Saved {0}.",
   "app.saved_currency_data_unavailable": "Saved currency data unavailable",
   "app.saved_metal_data_unavailable": "Saved metal data unavailable",
   "app.savings": "Savings",
   "app.scholarly_notice_body":
-    "Taharri’s calculation policy and fiqh assumptions have not been independently reviewed by a qualified scholar. Do not rely solely on these results to establish or discharge your zakat obligations; seek qualified scholarly guidance for your situation.",
-  "app.scholarly_notice_title": "Not validated for religious use",
-  "app.scholarly_review_questions": "Questions awaiting scholarly review",
-  "app.session_cleared": "Session cleared.",
+    "A qualified scholar has not reviewed these calculation rules yet. Use this estimate as a starting point, and check your situation with a scholar before relying on it.",
+  "app.scholarly_notice_title": "Not reviewed by a scholar yet",
+  "app.scholarly_review_questions": "Open fiqh questions",
+  "app.session_cleared": "Everything cleared.",
   "app.silver": "Silver",
   "app.skip_to_calculator": "Skip to calculator",
   "app.the_calculation_worker_could_not_start_in":
     "The calculation worker could not start in this browser.",
-  "app.the_latest_reference_date_is_available":
-    "The latest reference date is available.",
+  "app.the_latest_reference_date_is_available": "Up to date.",
   "app.the_latest_release_may_still_be_pending":
-    "The latest release may still be pending.",
+    "Latest daily update may still be pending.",
   "app.the_session_changed_while_loading_select_the":
     "The session changed while loading. Select the files again.",
   "app.the_session_changed_while_loading_the_snapshot":
     "The session changed while loading the snapshot.",
   "app.the_session_changed_while_the_file_was":
     "The session changed while the file was reading. Import it again.",
-  "app.today_is_market_closure_for_this_series":
-    "Today is a market closure for this series.",
+  "app.today_is_market_closure_for_this_series": "Markets are closed today.",
   "app.use_bundled_daily_prices": "Use bundled daily prices",
   "app.use_bundled_snapshot": "Use bundled snapshot",
   "app.use_manual_quotes_only": "Use manual quotes only",
-  "app.working_first_date": "Working first date",
+  "app.working_first_date": "Start date used",
   "app.world_bank_pink_sheet": "World Bank Pink Sheet",
   "approximate-date.enter_ordered_dates_within_the_supported_gregorian":
     "Enter ordered dates within the supported Gregorian calendar.",
@@ -369,52 +374,51 @@ export const en = {
     "Enter YYYY-MM-DD, YYYY-MM, YYYY, AH YYYY-MM-DD, or two Gregorian dates separated by ‘to’.",
   "approximate-date.the_preferred_date_must_be_within_the":
     "The preferred date must be within the reported dates.",
-  "assistant-ui.accept_estimate": "Accept estimate",
+  "assistant-ui.accept_estimate": "Accept",
   "assistant-ui.across_all_dates": " across all dates",
   "assistant-ui.add_balance_even_when_you_only_remember":
-    "Add a balance even when you only remember its month or year. Exact assessment-date balances take priority.",
+    "Add any bank balance you remember, even just a month or year. Exact balances on due dates always take priority.",
   "assistant-ui.add_financial_event": "Add financial event",
   "assistant-ui.add_one_monthly_savings_or_income_record":
-    "Add one monthly savings or income record for each period. Enter major expenses separately only if your usual savings excluded them. If a gift had its own Hawl, use the separate acquisition category.",
+    "Add one monthly savings or income entry per period. Only enter big expenses separately if they weren’t already covered by your normal monthly savings.",
   "assistant-ui.add_period_range": "Add period range",
   "assistant-ui.add_remembered_balance": "Add remembered balance",
   "assistant-ui.add_surrounding_balances_period_range_or_documented":
-    "Add surrounding balances, a period range or documented movements to generate proposals.",
+    "Add a balance you remember, a min/max range, or monthly savings above to generate suggestions.",
   "assistant-ui.alternatives_evaluated": "{0} alternatives evaluated{1}",
-  "assistant-ui.amount_or_lower_amount_eur": "Amount or lower amount (EUR)",
-  "assistant-ui.annual_reconstruction_proposals":
-    "Annual reconstruction proposals",
-  "assistant-ui.balance_evidence": "Balance evidence",
+  "assistant-ui.amount_or_lower_amount_eur": "Amount (EUR)",
+  "assistant-ui.annual_reconstruction_proposals": "Suggested yearly balances",
+  "assistant-ui.balance_evidence": "How exact is this?",
   "assistant-ui.balance_note_optional": "Balance note (optional)",
-  "assistant-ui.balances_you_remember": "Balances you remember",
-  "assistant-ui.cash_flow_coverage": "Cash-flow coverage",
+  "assistant-ui.balances_you_remember": "Balances from other dates",
+  "assistant-ui.cash_flow_coverage": "Full-period tracking",
   "assistant-ui.cash_flow_coverage_updated": "Cash-flow coverage updated.",
-  "assistant-ui.central_reconstruction": "Central reconstruction",
-  "assistant-ui.choose_custom_assumptions": "Choose custom assumptions",
+  "assistant-ui.central_reconstruction": "Main estimate",
+  "assistant-ui.choose_custom_assumptions": "Test custom assumptions",
   "assistant-ui.choose_method_to_see_proposed_balances_you":
-    "Choose a method to see proposed balances. You can use them individually or include them together.",
+    "Pick how missing balances are suggested. You can accept, edit, or ignore each suggestion.",
   "assistant-ui.compare_custom_scenario": "Compare custom scenario",
-  "assistant-ui.compare_estimates": "Compare estimates",
+  "assistant-ui.compare_estimates": "Compare scenarios",
   "assistant-ui.confirm_complete_flow_coverage_or_clear_both":
     "Confirm complete flow coverage or clear both dates.",
-  "assistant-ui.confirmed_information": "Confirmed information",
-  "assistant-ui.confirmed_links_only": "Confirmed links only",
+  "assistant-ui.confirmed_information": "Confirmed dates only",
+  "assistant-ui.confirmed_links_only": "Confirmed payments only",
   "assistant-ui.coverage_ends": "Coverage ends",
   "assistant-ui.coverage_starts": "Coverage starts",
   "assistant-ui.custom_assumptions_saved": "Custom assumptions saved.",
   "assistant-ui.custom_scenario": "Custom scenario",
   "assistant-ui.custom_scenario_assumptions": "Custom scenario assumptions",
   "assistant-ui.dates_of_events_and_remembered_balances":
-    "Dates of events and remembered balances",
+    "Dates of events & balances",
   "assistant-ui.decrease_in_value_of_existing_eligible_investments":
     "Decrease in value of existing eligible investments",
   "assistant-ui.drop_and_recovery_dates": "Drop and recovery dates",
   "assistant-ui.each_row_compares_evaluated_changes_from_the":
-    "Each row compares evaluated changes from the central reconstruction. Effects can interact and should not be added.",
+    "Each line shows how much one uncertainty changes the main estimate. They can overlap, so don’t add them up.",
   "assistant-ui.earlier": "Earlier",
   "assistant-ui.earliest_compatible_assessment":
     "Earliest compatible assessment",
-  "assistant-ui.edit_estimate_or_enter_range": "Edit estimate or enter a range",
+  "assistant-ui.edit_estimate_or_enter_range": "Edit amount or range",
   "assistant-ui.edit_proposal_for": "Edit proposal for {0}",
   "assistant-ui.enter_the_percentage_you_typically_saved":
     "Enter the percentage you typically saved.",
@@ -425,19 +429,19 @@ export const en = {
   "assistant-ui.exact_amount": "Exact amount",
   "assistant-ui.financial_event": "Financial event",
   "assistant-ui.financial_event_added": "Financial event added.",
-  "assistant-ui.first_qualifying_date": "First qualifying date",
+  "assistant-ui.first_qualifying_date": "Start date",
   "assistant-ui.gift_received_eligible_amount_available_to_this":
     "Gift received · eligible amount available to this pool",
   "assistant-ui.higher": "Higher",
-  "assistant-ui.higher_estimated_scenario": "Higher estimated scenario",
+  "assistant-ui.higher_estimated_scenario": "Higher estimate",
   "assistant-ui.highest_wealth_throughout_eur":
     "Highest wealth throughout (EUR)",
   "assistant-ui.historical_nisab_range": "Historical Nisab range",
-  "assistant-ui.historical_valuation_basis": "Historical valuation basis",
+  "assistant-ui.historical_valuation_basis": "Price source to use",
   "assistant-ui.impact_difference": "{0} difference",
   "assistant-ui.impact_unresolved": "Impact unresolved",
   "assistant-ui.income_savings_and_significant_events":
-    "Income, savings and significant events",
+    "Monthly savings, income & big changes",
   "assistant-ui.increase_in_value_of_existing_eligible_investments":
     "Increase in value of existing eligible investments",
   "assistant-ui.inheritance_independent_wealth_recorded_for_review":
@@ -448,16 +452,16 @@ export const en = {
     "Last date of the monthly period",
   "assistant-ui.later": "Later",
   "assistant-ui.latest_compatible_assessment": "Latest compatible assessment",
-  "assistant-ui.leave_unknown": "Leave unknown",
+  "assistant-ui.leave_unknown": "Skip this year",
   "assistant-ui.lower": "Lower",
-  "assistant-ui.lower_estimated_scenario": "Lower estimated scenario",
+  "assistant-ui.lower_estimated_scenario": "Lower estimate",
   "assistant-ui.lowest_wealth_throughout_eur": "Lowest wealth throughout (EUR)",
   "assistant-ui.major_expense_or_extra_living_cost":
     "Major expense or extra living cost",
   "assistant-ui.monthly_income_or_allowance_with_percentage_saved":
     "Monthly income or allowance, with percentage saved",
   "assistant-ui.optional_precaution_the_higher_scenario_is_one":
-    "Optional precaution · the higher scenario is one amount to consider. The actual obligation depends on your historical circumstances.",
+    "If you want to be cautious, use the higher figure. What you actually owe depends on what you held at the time.",
   "assistant-ui.outstanding": "Outstanding",
   "assistant-ui.partial_subtotal": " · partial subtotal",
   "assistant-ui.payment_amounts": "Payment amounts",
@@ -466,11 +470,11 @@ export const en = {
   "assistant-ui.period_range_added": "Period range added.",
   "assistant-ui.period_range_removed": "Period range removed.",
   "assistant-ui.period_ranges_and_cash_flow_coverage":
-    "Period ranges and cash-flow coverage",
+    "Min/max bounds & full-period tracking",
   "assistant-ui.period_wealth_range": "Period wealth range",
   "assistant-ui.possible_credit_for_assumes_payment_on_and":
     "Possible credit {0} for {1} · assumes payment on {2} and valid allocation.",
-  "assistant-ui.possible_payment_allocation": "Possible payment allocation",
+  "assistant-ui.possible_payment_allocation": "Where unlinked payments apply",
   "assistant-ui.prefer_dated_references": "Prefer dated references",
   "assistant-ui.prefer_supplied_monthly_averages":
     "Prefer supplied monthly averages",
@@ -482,10 +486,11 @@ export const en = {
     "Purchase with existing cash inside the eligible pool · zero net change",
   "assistant-ui.range_ends": "Range ends",
   "assistant-ui.range_starts": "Range starts",
-  "assistant-ui.reconstruct_missing_balances": "Reconstruct missing balances",
-  "assistant-ui.reconstruction_method": "Reconstruction method",
-  "assistant-ui.reconstruction_settings": "Reconstruction settings",
-  "assistant-ui.reconstruction_updated": "Reconstruction updated.",
+  "assistant-ui.reconstruct_missing_balances":
+    "Can’t remember a balance? Estimate from income & events",
+  "assistant-ui.reconstruction_method": "How to fill in missing years",
+  "assistant-ui.reconstruction_settings": "Estimation method",
+  "assistant-ui.reconstruction_updated": "Estimation method updated.",
   "assistant-ui.remembered_amount": "Remembered amount",
   "assistant-ui.remembered_balance": "Remembered balance",
   "assistant-ui.remembered_balance_added": "Remembered balance added.",
@@ -493,7 +498,7 @@ export const en = {
   "assistant-ui.remove_balance": "Remove balance",
   "assistant-ui.remove_event": "Remove event",
   "assistant-ui.remove_range": "Remove range",
-  "assistant-ui.review_proposal_again": "Review proposal again",
+  "assistant-ui.review_proposal_again": "Undo skip",
   "assistant-ui.sale_or_proceeds_increasing_eligible_wealth":
     "Sale or proceeds increasing eligible wealth",
   "assistant-ui.sampled_date_range": " · sampled date range",
@@ -514,21 +519,21 @@ export const en = {
   "assistant-ui.these_records_account_for_all_net_changes":
     "These records account for all net changes during this period",
   "assistant-ui.these_scenarios_use_the_same_calculation_policy":
-    "These scenarios use the same calculation policy. The checks cover the reported records and evaluated dates. The intervening history remains an assumption.",
+    "Every scenario uses the same Zakat rules and the records you entered. What happened between your dates is assumed.",
   "assistant-ui.typical_monthly_net_savings": "Typical monthly net savings",
   "assistant-ui.unresolved": "Unresolved",
-  "assistant-ui.update_reconstruction": "Update reconstruction",
+  "assistant-ui.update_reconstruction": "Apply method",
   "assistant-ui.upper_amount_optional": "Upper amount (optional)",
   "assistant-ui.use_range_only_if_it_applies_throughout":
-    "Use a range only if it applies throughout those dates. Set cash-flow coverage if your reported movements account for the full change over that period.",
+    "Only enter a min/max range if your savings stayed inside it the whole time. Check full-period tracking if your listed events explain every net change in that period.",
   "assistant-ui.use_selected_reconstruction_method":
     "Use selected reconstruction method",
   "assistant-ui.use_unreviewed_proposals_in_estimated_scenarios":
-    "Use unreviewed proposals in estimated scenarios",
-  "assistant-ui.wealth_and_event_amounts": "Wealth and event amounts",
+    "Include unreviewed suggestions in the estimate",
+  "assistant-ui.wealth_and_event_amounts": "Balances & event amounts",
   "assistant-ui.when_you_held_this_balance": "When you held this balance",
   "assistant-ui.which_details_are_worth_checking":
-    "Which details are worth checking?",
+    "What matters most to double-check",
   "assistant-ui.working_date": "Working date",
   "assistant-ui.working_value": "Working value",
   "calendar.ah_suffix": " AH",
@@ -599,11 +604,6 @@ export const en = {
   "editors.upper_amount": "Upper amount",
   "editors.zakat_allocation_unknown": "Zakat · allocation unknown",
   "editors.zakat_linked_to_due_date": "Zakat · linked to a due date",
-  "example.initial_balance_note": "Initial savings balance",
-  "example.payment_note": "Approximate transfer remembered from July 2025",
-  "example.recent_balance_note": "Estimated recent balance range",
-  "example.repair_expense_note": "Major household repair",
-  "example.statement_note": "Bank statement available",
   "fx-files.select_an_ecb_snapshot_under_mb":
     "Select an ECB snapshot under 4 MB.",
   "fx-files.the_ecb_coverage_metadata_and_dates_do":
@@ -617,11 +617,11 @@ export const en = {
   "market-panel.calculation_currency": "Calculation currency",
   "market-panel.currency_coverage": "Currency coverage",
   "market-panel.currency_coverage_explanation":
-    "EUR uses dated metal prices. Other supported currencies also need an ECB rate.",
+    "EUR uses daily metal prices directly. USD, GBP, CAD, and CHF also convert with ECB daily rates.",
   "market-panel.start_new_calculation_to_change_currency":
     "Start a new calculation to change currency.",
   "market-panel.unsupported_currencies_note":
-    "SAR, AED and MAD have no validated bundled series. For another currency, consult a scholar on using a dated local Nisab quote (or USD equivalent for USD-pegged currencies as an indicative reference only).",
+    "SAR, AED, and MAD don’t have built-in rate series. For other currencies, ask a scholar about using a local Nisab quote on each date (or USD as a rough guide for USD-pegged currencies).",
   "market.attested_range_to": " · attested range {0} to {1}",
   "market.dated_reference": "dated reference ",
   "market.ecb_closure_reference": "last reference on market closure ",
@@ -727,7 +727,7 @@ export const en = {
   "reconstruction.your_edited_proposal": "Your edited proposal",
   "reconstruction.your_edited_reconstruction": "Your edited reconstruction",
   "scenarios.add_remembered_balance_or_review_the_assistant":
-    "Add a remembered balance or review the assistant’s proposals.",
+    "Add a balance you remember or review the suggested amounts.",
   "scenarios.assessed_wealth_changed": "Assessed wealth changed",
   "scenarios.assessment_and_payment_credit_changed":
     "Assessment and payment credit changed",
@@ -755,7 +755,7 @@ export const en = {
   "scenarios.check_when_total_eligible_savings_fell_below":
     "Check when total eligible savings fell below Nisab.",
   "scenarios.check_younger_savings_rule_question":
-    "Confirm with scholarly guidance whether younger independent savings should be tested strictly on matured wealth or included in the active Hawl.",
+    "Ask a scholar whether recent independent savings should be tested strictly on older matured wealth or included in the running Hawl.",
   "scenarios.combined_early_drop_and_late_recovery":
     "Combined early drop and late recovery",
   "scenarios.combined_schedule_and_event_dates":
@@ -836,7 +836,7 @@ export const en = {
   "scenarios.supply_dated_metal_quote_for_the_affected":
     "Supply a dated metal quote for the affected assessment.",
   "scenarios.the_confirmed_subtotal_does_not_establish_lower":
-    "The confirmed subtotal does not establish a lower bound or cover unknown dates, balances or payments.",
+    "This subtotal only counts dates with confirmed balances. Missing dates, balances, or payments aren’t included.",
   "scenarios.unknown_recovery_after": "Unknown recovery after {0}",
   "scenarios.working_values": "working values",
   "scenarios.younger_savings_rule_impact":
@@ -900,13 +900,13 @@ export const en = {
     "A legacy amount exceeds supported decimal precision.",
   "storage.legacy_save_has_no_usable_dates": "Legacy save has no usable dates.",
   "storage.migration_omitted_advanced":
-    "Legacy advanced-mode records (observations, constraints, daily flows, physical-metal pools, or in-kind payments) were omitted during import. Review the annual schedule and savings.",
+    "Older advanced-mode entries (daily flows, physical-metal pools, or in-kind payments) were skipped during import. Review your yearly dates and savings.",
   "storage.migration_omitted_prices":
-    "Legacy interpolation and global manual prices provided no dated evidence and were omitted.",
+    "Old interpolated or global manual prices had no dated source and were skipped.",
   "storage.migration_review_balances":
-    "Review imported balances and asset completeness. Legacy blank and zero fields cannot always be distinguished, and non-cash assets were omitted.",
+    "Check your imported balances: in the old format, blank fields and zeros weren’t always separate, and non-cash assets were skipped.",
   "storage.migration_review_period":
-    "Review the proposed period and policy. The legacy puberty date does not establish a Hawl start.",
+    "Check the dates and settings below. A puberty date from the old format doesn’t automatically mark when a Hawl started.",
   "storage.save_file_exceeds_mb": "Save file exceeds 4 MB.",
   "storage.save_file_is_not_valid_json": "Save file is not valid JSON.",
   "storage.the_operation_could_not_be_completed":

@@ -1,13 +1,13 @@
 > [!CAUTION]
-> **Not validated for religious use.** Taharri's calculation policy and fiqh assumptions have not been independently reviewed by a qualified scholar. Do not rely on its results to determine or discharge your zakat obligations. The project is shared for technical and scholarly review. Seek guidance from a qualified scholar regarding your circumstances.
+> **Not reviewed by a scholar yet.** Taharri's calculation rules and fiqh assumptions have not been independently checked by a qualified scholar. Use the results as a starting point, and ask a scholar about your situation before acting on them.
 
 <p align="center">
-  <img src="src/assets/identity/blossom.svg" alt="Taharri — تحرّي" width="76">
+  <img src="src/assets/identity/blossom.svg" alt="Taharri (تحرّي)" width="76">
 </p>
 <h1 align="center">Taharri</h1>
 
 <p align="center">
-  A local-first worksheet for reconstructing missed zakat from incomplete financial records.
+  Work out missed Zakat year by year, even when old bank statements are missing.
 </p>
 
 <p align="center">
@@ -16,9 +16,9 @@
 
 ## Why Taharri?
 
-In Islam, Zakat is an obligatory act of worship requiring Muslims with sufficient means to give a fixed share of their wealth to those in need each year. Zakat al-Maal applies to qualifying assets such as cash and savings—typically at a rate of 2.5%—under the rules of Islamic jurisprudence, including reaching a minimum threshold (nisab) and holding that wealth for a full lunar year (hawl).
+In Islam, Zakat is an annual obligation on Muslims whose qualifying wealth stays above a minimum threshold (nisab) for a full lunar year (hawl), typically at 2.5% on cash and savings.
 
-Calculating zakat for the current year is straightforward when your finances are in front of you. Catching up on several missed years is much harder: old bank statements disappear, exact dates are forgotten, and you may no longer know what you held, when you crossed the threshold, or what you already paid. Taharri was built for that reality—separating confirmed records from assumptions instead of forcing you to guess exact numbers.
+Working out this year's Zakat is simple when you have your current balances in front of you. Catching up on several missed years is harder: old statements go missing, dates blur together, and you may not recall exact balances or past payments. Taharri lets you enter what you know, mark what you are estimating, and see how missing details change the final number.
 
 ## The method
 

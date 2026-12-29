@@ -17,7 +17,7 @@ test("code-split web build defers heavy market/locale chunks, honors strict CSP,
 
   await page.goto(WEB_URL);
   await expect(
-    page.getByRole("heading", { name: "Choose the period" }),
+    page.getByRole("heading", { name: "When did this start?" }),
   ).toBeVisible();
 
   // Verify zero external requests and zero heavy data / unused locale chunks on initial landing.
@@ -31,9 +31,15 @@ test("code-split web build defers heavy market/locale chunks, honors strict CSP,
   await expect(offlineLink).toHaveAttribute("href", "./taharri-offline.html");
   await expect(offlineLink).toHaveAttribute("download", "taharri-offline.html");
 
-  // Clicking Try an example lazily loads primary market snapshots + worker under strict CSP.
-  await page.getByRole("button", { name: "Try an example" }).click();
-  await expect(page.locator(".total")).toBeVisible();
+  // Completing the fast 3-click onboarding lazily loads primary market snapshots + worker under strict CSP.
+  await page.getByLabel("When savings first reached Nisab").fill("2024-07-08");
+  await page.getByLabel("Review up to").fill("2025-06-27");
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  await page.getByLabel("Savings amount (EUR)").fill("8000");
+  await page.getByRole("button", { name: "Save savings" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.getByRole("button", { name: "No payments, see estimate" }).click();
+  await expect(page.locator(".total")).toHaveText("EUR 200.00");
   expect(requested.some((url) => /nbu-metals/.test(url))).toBe(true);
   expect(requested.some((url) => /ecb-usd/.test(url))).toBe(true);
 
@@ -42,25 +48,28 @@ test("code-split web build defers heavy market/locale chunks, honors strict CSP,
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator(".total")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(
-    "La comparaison n’a pas abouti",
+    "Impossible de terminer la comparaison",
   );
   expect(requested.some((url) => /assets\/fr-/.test(url))).toBe(true);
 
   await page.locator("#language-control").selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator(".total")).toBeVisible();
-  await expect(page.locator("main")).not.toContainText("لم تكتمل المقارنة");
+  await expect(page.locator("main")).not.toContainText(
+    "تعذّر إكمال مقارنة السيناريوهات",
+  );
   expect(requested.some((url) => /assets\/ar-/.test(url))).toBe(true);
 
   // Starting a GBP session lazily loads ecb-gbp without loading cad or chf.
   page.once("dialog", (dialog) => dialog.accept());
   await page.locator("#language-control").selectOption("en");
-  await page.getByRole("button", { name: "Clear session" }).click();
+  await page.getByRole("button", { name: "Start over" }).click();
   await page.getByLabel("Calculation currency").selectOption("GBP");
-  await page.getByLabel("First date or year").fill("2024-07-08");
-  await page.getByLabel("Review through").fill("2025-06-27");
-  await page.getByRole("button", { name: "Continue to savings" }).click();
-  await page.getByRole("button", { name: "Continue to payments" }).click();
+  await page.getByLabel("When savings first reached Nisab").fill("2024-07-08");
+  await page.getByLabel("Review up to").fill("2025-06-27");
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.locator(".market-panel > summary").click();
   await expect(page.locator("main")).toContainText("ECB GBP/EUR");
   expect(requested.some((url) => /ecb-gbp/.test(url))).toBe(true);
   expect(requested.some((url) => /ecb-(?:cad|chf)/.test(url))).toBe(false);

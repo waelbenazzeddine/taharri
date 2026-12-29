@@ -19,15 +19,22 @@ async function annualPeriod(page: Page, known = false) {
 }
 
 async function fillAnnualPeriod(page: Page, known = false) {
-  await page.getByLabel("First date or year").fill(START);
-  await page.getByLabel("Review through").fill(DUE);
-  if (known) await page.getByLabel("Assessment dates").selectOption("known");
-  await page.getByRole("button", { name: "Continue to savings" }).click();
+  await page.getByLabel("When savings first reached Nisab").fill(START);
+  await page.getByLabel("Review up to").fill(DUE);
+  if (known) {
+    await page
+      .getByText("More date options (exact due dates, Hijri offset, formats)", {
+        exact: true,
+      })
+      .click();
+    await page
+      .getByLabel("How should we set your yearly dates?")
+      .selectOption("known");
+  }
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
   if (known) {
     await page.getByLabel("Actual due date", { exact: true }).fill(DUE);
     await page.getByRole("button", { name: "Add due date" }).click();
-  } else {
-    await page.getByRole("button", { name: "Edit savings for " + DUE }).click();
   }
 }
 
@@ -117,19 +124,25 @@ test("runs as a standalone offline file and supports dark mode at a mobile width
   await page.getByRole("button", { name: "Dark theme" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("heading", { name: "Choose the period" }),
+    page.getByRole("heading", { name: "When did this start?" }),
   ).toBeVisible();
+  // Quick-pick start year chip fills start field cleanly in one click, and no example button exists.
+  await expect(page.getByRole("button", { name: /example/i })).toHaveCount(0);
+  const quickChip = page.locator(".quick-years .chip-button").first();
+  await quickChip.click();
+  await expect(page.getByLabel("When savings first reached Nisab")).toHaveValue(
+    (await quickChip.getAttribute("aria-label"))!,
+  );
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth > window.innerWidth,
   );
   expect(overflow).toBe(false);
   await fillAnnualPeriod(page);
-  await page
-    .getByLabel("How well do you know the amount?")
-    .selectOption("estimate");
-  await page.getByLabel("Savings or lower amount (EUR)").fill("8000");
+  // First unfilled date auto-opens with the savings amount input immediately ready!
+  await page.getByLabel("Savings amount (EUR)").fill("8000");
   await page.getByRole("button", { name: "Save savings" }).click();
-  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.getByRole("button", { name: "No payments, see estimate" }).click();
   await expect(page.locator(".total")).toHaveText("EUR 200.00");
   await expect(
     page.getByText(/Historical Nisab.*National Bank of Ukraine/),
@@ -140,8 +153,8 @@ test("runs as a standalone offline file and supports dark mode at a mobile width
     ),
   ).toBe(false);
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Clear session" }).click();
-  await expect(page.getByRole("status")).toContainText("Session cleared");
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByRole("status")).toContainText("Everything cleared");
   expect(external).toEqual([]);
   expect(errors).toEqual([]);
   await context.close();
@@ -154,23 +167,21 @@ test("annual workflow estimates missing years with automatic Nisab and confirmed
   const requests: string[] = [];
   page.on("request", (request) => requests.push(request.url()));
   await annualPeriod(page);
-  await page
-    .getByLabel("How well do you know the amount?")
-    .selectOption("estimate");
-  await page.getByLabel("Savings or lower amount (EUR)").fill("8000");
+  await page.getByLabel("Savings amount (EUR)").fill("8000");
   await page.getByRole("button", { name: "Save savings" }).click();
-  await page.getByRole("button", { name: "Continue to payments" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.locator(".market-panel > summary").click();
   await expect(
     page.getByText(/National Bank of Ukraine · dated reference quotes/),
   ).toBeVisible();
-  await page.getByLabel("Assessment this payment covered").selectOption(DUE);
+  await page.getByLabel("Which due date did it cover?").selectOption(DUE);
   await page.getByLabel("Amount paid (EUR)").fill("25");
-  await page.getByLabel(/This was valid Zakat/).check();
+  await page.getByLabel(/Count this as confirmed Zakat/).check();
   await page.getByRole("button", { name: "Record payment" }).click();
-  await page.getByLabel(/I have accounted for all past payments/).check();
-  await page.getByRole("button", { name: "Save payment review" }).click();
-  await page.getByRole("button", { name: "Review estimate" }).click();
-  await expect(page.getByText("Estimated outstanding Zakat")).toBeVisible();
+  await page.getByLabel(/I’ve listed all past Zakat payments/).check();
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await page.getByRole("button", { name: "See my estimate" }).click();
+  await expect(page.getByText("Estimated Zakat still due")).toBeVisible();
   await expect(page.locator(".total")).toHaveText("EUR 175.00");
   await expect(
     page.getByText(/Historical Nisab.*National Bank of Ukraine/),
@@ -191,21 +202,16 @@ test("known due dates with an exact balance round trip and preserve missing entr
 }) => {
   await annualPeriod(page, true);
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
-  await expect(page.getByText("More information is needed")).toBeVisible();
+  await expect(page.getByText("A few details are still missing")).toBeVisible();
   await expect(page.getByText(/Enter the savings you remember/)).toBeVisible();
-  await page.getByRole("button", { name: "Savings", exact: true }).click();
+  await page.getByRole("button", { name: "Your past savings" }).click();
   await page.getByRole("button", { name: "Edit savings for " + DUE }).click();
-  await page
-    .getByLabel("How well do you know the amount?")
-    .selectOption("exact");
-  await page.getByLabel("Savings or lower amount (EUR)").fill("10000");
+  await page.getByLabel("Savings amount (EUR)").fill("10000");
   await page.getByRole("button", { name: "Save savings" }).click();
-  await page.getByRole("button", { name: "Continue to payments" }).click();
-  await page.getByLabel(/I have accounted for all past payments/).check();
-  await page.getByRole("button", { name: "Save payment review" }).click();
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.getByRole("button", { name: "No payments, see estimate" }).click();
   await expect(
-    page.getByText("Outstanding Zakat for your confirmed dates"),
+    page.getByText("Zakat due for your confirmed dates"),
   ).toBeVisible();
   await expect(page.locator(".total")).toHaveText("EUR 250.00");
   const file = page.waitForEvent("download");
@@ -223,22 +229,22 @@ test("supports explicit younger-savings (mal mustafad) conventions in the UI", a
   page,
 }) => {
   await annualPeriod(page);
+  await page.getByLabel("Savings amount (EUR)").fill("4500");
   await page
-    .getByLabel("How well do you know the amount?")
-    .selectOption("estimate");
-  await page.getByLabel("Savings or lower amount (EUR)").fill("4500");
-  await page
-    .getByText("Recent savings or a major change", { exact: true })
+    .getByText("More options (recent money, Zakat status, note)", {
+      exact: true,
+    })
     .click();
-  await page.getByLabel("Recent savings included above (EUR)").fill("4000");
+  await page.getByLabel("Recent money included above (EUR)").fill("4000");
   await page.getByRole("button", { name: "Save savings" }).click();
-  await page.getByRole("button", { name: "Continue to payments" }).click();
-  await page.getByLabel("Monetary Nisab").selectOption("gold");
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.locator(".market-panel > summary").click();
+  await page.getByLabel("Nisab standard").selectOption("gold");
+  await page.getByRole("button", { name: "See my estimate" }).click();
   // Gold Nisab on 2025-06-27 is ~7,600 EUR, so switch to silver (~580 EUR) where 4500 >= Nisab > 500!
   await page.getByRole("button", { name: "Payments", exact: true }).click();
-  await page.getByLabel("Monetary Nisab").selectOption("silver");
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByLabel("Nisab standard").selectOption("silver");
+  await page.getByRole("button", { name: "See my estimate" }).click();
   // Under default 'review', 4500 >= ~580 > 500 => excluded from automatic total.
   await expect(page.locator(".result-state")).toHaveAttribute(
     "data-state",
@@ -251,17 +257,17 @@ test("supports explicit younger-savings (mal mustafad) conventions in the UI", a
   // Switch to 'mature-only' => 500 < ~580 => EUR 0.00.
   await page.getByRole("button", { name: "Payments", exact: true }).click();
   await page
-    .getByLabel("Younger savings rule (mal mustafad)")
+    .getByLabel("Recent savings rule (mal mustafad)")
     .selectOption("mature-only");
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByRole("button", { name: "See my estimate" }).click();
   await expect(page.locator(".total")).toHaveText("EUR 0.00");
 
   // Switch to 'include-in-hawl' => 2.5% of 4500 = EUR 112.50.
   await page.getByRole("button", { name: "Payments", exact: true }).click();
   await page
-    .getByLabel("Younger savings rule (mal mustafad)")
+    .getByLabel("Recent savings rule (mal mustafad)")
     .selectOption("include-in-hawl");
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByRole("button", { name: "See my estimate" }).click();
   await expect(page.locator(".total")).toHaveText("EUR 112.50");
 });
 
@@ -274,13 +280,12 @@ test("can load official monthly workbook and preserves the last valid data after
     "Set ZAKAT_PINK_WORKBOOK to an original World Bank Monthly Prices workbook.",
   );
   await annualPeriod(page);
-  await page
-    .getByLabel("How well do you know the amount?")
-    .selectOption("range");
-  await page.getByLabel("Savings or lower amount (EUR)").fill("7000");
-  await page.getByLabel("Highest amount (EUR)").fill("9000");
+  await page.getByLabel("Precision").selectOption("range");
+  await page.getByLabel("Savings amount (EUR)").fill("7000");
+  await page.getByLabel("Upper amount (EUR)").fill("9000");
   await page.getByRole("button", { name: "Save savings" }).click();
-  await page.getByRole("button", { name: "Continue to payments" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.locator(".market-panel > summary").click();
   await page.getByText("Other price sources", { exact: true }).click();
   await page
     .getByLabel("Load metal data", { exact: true })
@@ -297,7 +302,7 @@ test("can load official monthly workbook and preserves the last valid data after
   await expect(
     page.getByText(/World Bank Pink Sheet · monthly averages for estimates/),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByRole("button", { name: "See my estimate" }).click();
   await expect(
     page.getByText(/Estimated Nisab.*monthly average 2025-06/),
   ).toBeVisible();
@@ -311,6 +316,7 @@ test("loads CBAR effective dates and restores bundled prices on request", async 
 }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Payments", exact: true }).click();
+  await page.locator(".market-panel > summary").click();
   await page.getByText("Other price sources", { exact: true }).click();
   const raw = Buffer.from(
     '<ValCurs Date="04.12.2026"><ValType>' +
@@ -339,21 +345,21 @@ test("asks when Nisab recovered and can record that it remained below the thresh
 }) => {
   await annualPeriod(page);
   await page
-    .getByText("Periods when savings fell below Nisab", { exact: true })
+    .getByText("Did your savings ever drop below Nisab?", { exact: true })
     .click();
   await page.getByLabel("Fell below Nisab", { exact: true }).fill("2025-03-01");
   await page
     .getByRole("button", { name: "Add interruption", exact: true })
     .click();
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
-  await expect(page.getByText("More information is needed")).toBeVisible();
+  await expect(page.getByText("A few details are still missing")).toBeVisible();
   await expect(
     page.getByText(/Enter when savings reached Nisab again after 2025-03-01/),
   ).toBeVisible();
   await page.getByRole("button", { name: "Savings", exact: true }).click();
   await page.getByRole("button", { name: "Remove interruption" }).click();
   await page
-    .getByText("Periods when savings fell below Nisab", { exact: true })
+    .getByText("Did your savings ever drop below Nisab?", { exact: true })
     .click();
   await page.getByLabel("Fell below Nisab", { exact: true }).fill("2025-03-01");
   await page.getByLabel(/Savings stayed below Nisab through/).check();

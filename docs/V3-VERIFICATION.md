@@ -12,7 +12,7 @@ Every change is validated by the reusable workflow (`.github/workflows/validate.
 6. `npm run test:e2e` — Playwright end-to-end suite executed on **Chromium**, **Firefox**, and **WebKit** covering:
    - Annual estimation, known due dates, Hawl interruptions, CBAR XML import, and version-pinned ECB snapshot restoration.
    - Explicit _mal mustafad_ rule switching (`review`, `mature-only`, `include-in-hawl`), sensitivity impact quantification, and Hijri calendar offset control.
-   - Example case loading with dynamic re-localization of example notes on language switch, aligned schedule dates, 2-decimal rounded proposals, and language switching directly on the Estimate step without worker races.
+   - Streamlined 4-step onboarding (quick-start years, auto-opened savings input, one-click no-payments shortcut, collapsible Nisab/market settings), 2-decimal rounded proposals, and language switching directly on the Estimate step without worker races.
    - Multi-viewport (`375`–`1440 px`), auto-scrolled mobile step bar visibility, light/dark theme, EN/FR/AR + RTL layouts, native `<input type="date">` pickers, keyboard navigation, reduced-motion / pause controls with `aria-pressed`, and print layout with persistent scholarly notice.
    - Both the offline standalone file (`dist/index.html` under `offline: true`) and the code-split web build (`dist-web/`, verifying deferred loading of market/locale chunks, strict CSP with zero console errors, and the downloadable `taharri-offline.html` link).
    - Optional World Bank Pink Sheet workbook import test when `ZAKAT_PINK_WORKBOOK` is provided.

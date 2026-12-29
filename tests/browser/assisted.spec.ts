@@ -32,35 +32,48 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
     }
   }
   await page.goto("/");
-  const first = page.getByLabel("First date or year");
+  const first = page.getByLabel("When savings first reached Nisab");
   await first.fill("2024-07");
   await first.press("Tab");
-  await expect(page.getByLabel("Review through")).toBeFocused();
-  await page.getByLabel("Review through").fill("2026-06-17");
+  await expect(page.getByLabel("Review up to")).toBeFocused();
+  await page.getByLabel("Review up to").fill("2026-06-17");
+  await page
+    .getByText("More date options (exact due dates, Hijri offset, formats)", {
+      exact: true,
+    })
+    .click();
   await page.getByLabel("Preferred first date (optional)").fill(START);
-  await page.getByRole("button", { name: "Continue to savings" }).click();
-  await expect(page.getByText(/Working first date · 2024-07-08/)).toBeVisible();
-  await page.getByText("Reconstruct missing balances", { exact: true }).click();
-  const settings = page.getByRole("form", { name: "Reconstruction settings" });
-  await settings.getByLabel("Reconstruction method").selectOption("events");
-  await settings.getByRole("button", { name: "Update reconstruction" }).click();
-  await page.getByText("Balances you remember", { exact: true }).click();
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  await expect(
+    page.getByText(/Using 2024-07-08 as the main start date/),
+  ).toBeVisible();
+  await page
+    .getByText("Can’t remember a balance? Estimate from income & events", {
+      exact: true,
+    })
+    .click();
+  const settings = page.getByRole("form", { name: "Estimation method" });
+  await settings
+    .getByLabel("How to fill in missing years")
+    .selectOption("events");
+  await settings.getByRole("button", { name: "Apply method" }).click();
+  await page.getByText("Balances from other dates", { exact: true }).click();
   const memory = page.getByRole("form", { name: "Remembered balance" });
   await memory.getByLabel("When you held this balance").fill(START);
-  await memory.getByLabel("Balance evidence").selectOption("exact");
-  await memory.getByLabel("Amount or lower amount (EUR)").fill("8000");
+  await memory.getByLabel("How exact is this?").selectOption("exact");
+  await memory.getByLabel("Amount (EUR)").fill("8000");
   await memory.getByRole("button", { name: "Add remembered balance" }).click();
   await memory.getByLabel("When you held this balance").fill("2026-06-17");
-  await memory.getByLabel("Balance evidence").selectOption("exact");
-  await memory.getByLabel("Amount or lower amount (EUR)").fill("10000");
+  await memory.getByLabel("How exact is this?").selectOption("exact");
+  await memory.getByLabel("Amount (EUR)").fill("10000");
   await memory.getByRole("button", { name: "Add remembered balance" }).click();
   await page
-    .getByText("Income, savings and significant events", { exact: true })
+    .getByText("Monthly savings, income & big changes", { exact: true })
     .click();
   const event = page.getByRole("form", { name: "Financial event" });
   await event.getByLabel("Event type").selectOption("transfer");
   await event.getByLabel("Event date or start").fill("2025-01");
-  await event.getByLabel("Amount or lower amount (EUR)").fill("6500");
+  await event.getByLabel("Amount (EUR)").fill("6500");
   await event.getByRole("button", { name: "Add financial event" }).click();
   await expect(
     page.getByText(/Internal transfer · zero net change · 2025-01/),
@@ -69,51 +82,56 @@ test("reconstructs remembered balances, reviews proposals and compares uncertain
   const proposal = page
     .locator(".reconstruction-panel .annual-row")
     .filter({ hasText: DUE });
-  await proposal.getByRole("button", { name: "Leave unknown" }).click();
+  await proposal.getByRole("button", { name: "Skip this year" }).click();
   await expect(proposal.getByText(/rejected/)).toBeVisible();
-  await proposal.getByRole("button", { name: "Review proposal again" }).click();
-  await proposal.getByRole("button", { name: "Accept estimate" }).click();
+  await proposal.getByRole("button", { name: "Undo skip" }).click();
+  await proposal.getByRole("button", { name: "Accept" }).click();
   await expect(proposal.getByText(/accepted/)).toBeVisible();
-  await proposal
-    .getByText("Edit estimate or enter a range", { exact: true })
-    .click();
+  await proposal.getByText("Edit amount or range", { exact: true }).click();
   const edit = page.getByRole("form", { name: "Edit proposal for " + DUE });
-  await edit.getByLabel("Amount or lower amount (EUR)").fill("8800");
+  await edit.getByLabel("Amount (EUR)").fill("8800");
   await edit.getByLabel("Upper amount (optional)").fill("9200");
   await edit.getByRole("button", { name: "Save proposal amount" }).click();
   await expect(proposal.getByText(/edited reconstruction/)).toBeVisible();
   await settings
-    .getByLabel("Use unreviewed proposals in estimated scenarios")
+    .getByLabel("Include unreviewed suggestions in the estimate")
     .check();
-  await settings.getByRole("button", { name: "Update reconstruction" }).click();
-  await page.getByRole("button", { name: "Continue to payments" }).click();
-  const payment = page.getByRole("form", { name: "Record a past payment" });
+  await settings.getByRole("button", { name: "Apply method" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  const payment = page.getByRole("form", { name: "Add a past payment" });
   await payment.getByLabel("Date paid (if known)").fill("2026-06");
   await payment.getByLabel("Amount paid (EUR)").fill("80");
+  await payment
+    .getByText("More options (range, approximate amount, or charity)", {
+      exact: true,
+    })
+    .click();
   await payment.getByLabel("Upper estimate (if using a range)").fill("100");
   await payment.getByRole("button", { name: "Record payment" }).click();
   await snap("assisted-payments-nisab.png");
-  await page.getByRole("button", { name: "Review estimate" }).click();
+  await page.getByRole("button", { name: "See my estimate" }).click();
   await expect(page.locator(".total")).toHaveText("EUR 475.00");
   const lowerScenario = page
     .locator(".scenario-table tbody tr")
-    .filter({ hasText: "Lower estimated scenario" })
+    .filter({ hasText: "Lower estimate" })
     .locator("td");
   await expect(page.locator(".estimate-range")).toContainText(
     (await lowerScenario.textContent())!,
   );
   await expect(page.getByText(/31 start dates evaluated/)).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Which details are worth checking?" }),
+    page.getByRole("heading", { name: "What matters most to double-check" }),
   ).toBeVisible();
   await expect(
     page.getByText(/Possible historical payments · EUR 100.00 difference/),
   ).toBeVisible();
-  await page.getByText("Choose custom assumptions", { exact: true }).click();
+  await page.getByText("Test custom assumptions", { exact: true }).click();
   const custom = page.getByRole("form", {
     name: "Custom scenario assumptions",
   });
-  await custom.getByLabel("Possible payment allocation").selectOption("latest");
+  await custom
+    .getByLabel("Where unlinked payments apply")
+    .selectOption("latest");
   await custom.getByRole("button", { name: "Compare custom scenario" }).click();
   const customLine = page
     .locator(".scenario-table tbody tr")

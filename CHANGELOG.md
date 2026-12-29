@@ -17,7 +17,9 @@ All notable changes to Taharri are documented in this file. The format follows [
 - Retired the legacy EUR-only Advanced mode (`engine.ts`, `evidence.ts`, `results.ts`, `csv.ts`, `scripts/cbar_quotes.py`) in favor of one unified multi-currency annual reconstruction workflow.
 - Modularized UI orchestration into `src/header-ui.ts`, `src/records-ui.ts`, `src/market-panel.ts`, and `src/annual-report-ui.ts`.
 - Restored native `<input type="date">` pickers for exact date fields across English, French, and Arabic.
-- Re-localized built-in example notes dynamically on language change, localized sensitivity event types and market provider labels, aligned the built-in example date (`2024-06-03`), and rounded reconstructed proposal headings to two decimal places.
+- Streamlined the 4-step user journey for first-time users: quick-pick start years, collapsed advanced date/payment/market options, auto-opened savings amount entry advancing across unfilled dates, one-click no-payments shortcut to the estimate, and actionable Estimate empty states.
+- Humanized interface copy across English, French, and Arabic and removed the built-in "Try an example" button (`src/example-case.ts`).
+- Localized sensitivity event types and market provider labels, and rounded reconstructed proposal headings to two decimal places.
 - Deduplicated GitHub Actions validation into a single reusable workflow (`.github/workflows/validate.yml`).
 
 ### Fixed

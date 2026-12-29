@@ -128,27 +128,31 @@ test("switches languages through a GBP workflow, preserves unsaved input and sav
 }) => {
   await page.goto("/");
   await page.getByLabel("Calculation currency").selectOption("GBP");
-  await page.getByLabel("First date or year").fill(START);
-  await page.getByLabel("Review through").fill(DUE);
-  await page.getByLabel("Assessment dates").selectOption("known");
+  await page.getByLabel("When savings first reached Nisab").fill(START);
+  await page.getByLabel("Review up to").fill(DUE);
+  await page
+    .getByText("More date options (exact due dates, Hijri offset, formats)", {
+      exact: true,
+    })
+    .click();
+  await page
+    .getByLabel("How should we set your yearly dates?")
+    .selectOption("known");
   await language(page).selectOption("fr");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.getByLabel("Devise du calcul")).toHaveValue("GBP");
-  await expect(page.getByLabel("Date ou année de début")).toHaveValue(START);
-  await page.getByRole("button", { name: "Passer à l’épargne" }).click();
+  await expect(page.getByLabel("Début (date ou année)")).toHaveValue(START);
+  await page
+    .getByRole("button", { name: "Suivant : saisir l’épargne" })
+    .click();
   await page.getByLabel("Échéance réelle", { exact: true }).fill(DUE);
   await page.getByRole("button", { name: "Ajouter l’échéance" }).click();
-  await page.getByLabel("Précision du montant").selectOption("exact");
-  await page
-    .getByLabel("Épargne ou montant minimal (GBP)")
-    .fill("8\u202f000,50");
+  await page.getByLabel("Montant épargné (GBP)").fill("8\u202f000,50");
   await language(page).selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByLabel(/المدخرات أو الحدّ الأدنى/)).toHaveValue(
-    "٨٠٠٠٫٥٠",
-  );
-  await page.getByLabel(/المدخرات أو الحدّ الأدنى/).fill("٨٬٠٠٠٫٥٠");
+  await expect(page.getByLabel(/قيمة المدخرات/)).toHaveValue("٨٠٠٠٫٥٠");
+  await page.getByLabel(/قيمة المدخرات/).fill("٨٬٠٠٠٫٥٠");
   await page.getByRole("button", { name: "حفظ المدخرات" }).click();
   await page.getByRole("button", { name: "التقدير", exact: true }).click();
   await expect(page.locator(".total")).toContainText("٢٠٠٫٠١");
@@ -156,7 +160,7 @@ test("switches languages through a GBP workflow, preserves unsaved input and sav
   await expect(page.locator(".annual-audit table")).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(
-    page.getByRole("heading", { name: "تقدير الزكاة المتبقية" }),
+    page.getByRole("heading", { name: "الزكاة المقدّرة المتبقية" }),
   ).toBeVisible();
   await expect(page.locator(".annual-audit table")).toBeVisible();
   await page.emulateMedia({ media: "screen" });
@@ -182,14 +186,14 @@ test("uses Arabic-Indic date input and localized validation", async ({
 }) => {
   await page.goto("/");
   await language(page).selectOption("ar");
-  await page.getByLabel("تاريخ البداية أو سنتها").fill("٢٠٢٤-١٣");
-  await page.getByRole("button", { name: "متابعة إلى المدخرات" }).click();
+  await page.getByLabel("بداية بلوغ النصاب (تاريخ أو سنة)").fill("٢٠٢٤-١٣");
+  await page.getByRole("button", { name: "التالي: إدخال المدخرات" }).click();
   await expect(page.getByRole("alert")).toContainText("أدخل");
-  await page.getByLabel("تاريخ البداية أو سنتها").fill("٢٠٢٤-٠٧");
-  await page.getByLabel("المراجعة حتى تاريخ").fill("2026-06-17");
-  await page.getByRole("button", { name: "متابعة إلى المدخرات" }).click();
+  await page.getByLabel("بداية بلوغ النصاب (تاريخ أو سنة)").fill("٢٠٢٤-٠٧");
+  await page.getByLabel("حتى تاريخ").fill("2026-06-17");
+  await page.getByRole("button", { name: "التالي: إدخال المدخرات" }).click();
   await expect(
-    page.getByRole("heading", { name: "المدخرات السابقة" }),
+    page.getByRole("heading", { name: "مدخراتك في كل سنة" }),
   ).toBeVisible();
   await expect(page.getByText("٩ المحرّم ١٤٤٧ هـ")).toBeVisible();
 });
@@ -276,15 +280,16 @@ test("runs the actual standalone build with embedded identity, local fonts and p
   }
 });
 
-test("shows in-app and printed scholarly notice, loads example, and prevents EUR/English leaks in FR/AR GBP sessions", async ({
+test("shows in-app and printed scholarly notice, omits example button, and prevents EUR/English leaks in FR/AR GBP sessions", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 960 });
   await page.goto("/");
   await expect(page.locator(".scholarly-notice")).toBeVisible();
   await expect(page.locator(".scholarly-notice")).toContainText(
-    "Not validated for religious use",
+    "Not reviewed by a scholar yet",
   );
+  await expect(page.getByRole("button", { name: /example/i })).toHaveCount(0);
   await page.screenshot({
     path: "test-results/capri-sun-home-1440-light.png",
   });
@@ -296,20 +301,43 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
     path: "test-results/capri-sun-home-390-light.png",
   });
   await page.setViewportSize({ width: 1440, height: 960 });
-  await page.getByRole("button", { name: "Try an example" }).click();
+
+  // Build a multi-year scenario with an approximate expense event to verify language switching
+  // directly on Estimate without worker races, localized provider names, and zero raw enum tokens.
+  await page.getByLabel("When savings first reached Nisab").fill("2023-06");
+  await page.getByLabel("Review up to").fill("2026-06-17");
+  await page.getByRole("button", { name: "Next: enter savings" }).click();
+  // Step 2 auto-opens the first unfilled year and auto-advances across dates.
+  await expect(page.locator(".progress-pill")).toContainText("0 of");
+  await page.getByLabel("Savings amount (EUR)").fill("8500");
+  await page.getByRole("button", { name: "Save savings" }).click();
+  await expect(page.locator(".progress-pill")).toContainText("1 of");
+  await page.getByLabel("Savings amount (EUR)").fill("11000");
+  await page.getByRole("button", { name: "Save savings" }).click();
+  await page
+    .getByText("Can’t remember a balance? Estimate from income & events", {
+      exact: true,
+    })
+    .click();
+  await page
+    .getByText("Monthly savings, income & big changes", { exact: true })
+    .click();
+  const evForm = page.getByRole("form", { name: "Financial event" });
+  await evForm.getByLabel("Event type").selectOption("expense");
+  await evForm.getByLabel("Event date or start").fill("2025-02");
+  await evForm.getByLabel("Amount (EUR)").fill("1800");
+  await evForm.getByRole("button", { name: "Add financial event" }).click();
+  await page.getByRole("button", { name: "Next: past payments" }).click();
+  await page.getByRole("button", { name: "No payments, see estimate" }).click();
   await expect(page.locator(".total")).toBeVisible();
   await expect(page.locator(".scenario-table")).toBeVisible();
   await expect(page.locator(".sensitivity-list")).toBeVisible();
-  // Verify language switching directly on Estimate never triggers a spurious comparison failure,
-  // dynamically re-localizes example notes, and never leaks raw English tokens or provider names.
+
   await language(page).selectOption("fr");
   await expect(page.locator("html")).toHaveAttribute("lang", "fr");
   await expect(page.locator(".total")).toBeVisible();
   await expect(page.locator("main")).not.toContainText(
-    "La comparaison n’a pas abouti",
-  );
-  await expect(page.locator("main")).toContainText(
-    "Relevé bancaire disponible",
+    "Impossible de terminer la comparaison",
   );
   await expect(page.locator("main")).toContainText(
     "Banque nationale d’Ukraine",
@@ -320,8 +348,9 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   await language(page).selectOption("ar");
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator(".total")).toBeVisible();
-  await expect(page.locator("main")).not.toContainText("لم تكتمل المقارنة");
-  await expect(page.locator("main")).toContainText("كشف بنكي متوفّر");
+  await expect(page.locator("main")).not.toContainText(
+    "تعذّر إكمال مقارنة السيناريوهات",
+  );
   await expect(page.locator("main")).toContainText("البنك الوطني الأوكراني");
   await expect(page.locator("main")).toContainText("مصروف كبير");
   await expect(page.locator("main")).not.toContainText("(expense)");
@@ -350,12 +379,6 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   );
   await page.locator("#motion-control").click();
   await page.setViewportSize({ width: 1440, height: 960 });
-  // Verify aligned example schedule on Savings (2024-06-03 exact, no 8-decimal noise, no off-schedule callout).
-  await page.getByRole("button", { name: "Savings", exact: true }).click();
-  await expect(page.locator("main")).not.toContainText(
-    "Balances outside this schedule",
-  );
-  await expect(page.locator("main")).not.toContainText(/\d\.\d{4,}/);
 
   await page.getByRole("button", { name: "Estimate", exact: true }).click();
   await page.locator("#theme-control").click();
@@ -367,40 +390,50 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
 
   // Verify native date inputs in FR/AR, GBP FX freshness label, and zero EUR/English leaks.
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByRole("button", { name: "Clear session" }).click();
+  await page.getByRole("button", { name: "Start over" }).click();
   await language(page).selectOption("fr");
   await expect(page.locator('input[name="to"]')).toHaveAttribute(
     "type",
     "date",
   );
   await expect(page.locator(".scholarly-notice")).toContainText(
-    "Non validé pour un usage religieux",
+    "Pas encore vérifié par un savant",
   );
   await page.getByLabel("Devise du calcul").selectOption("GBP");
-  await page.getByLabel("Date ou année de début").fill("2024-07-08");
-  await page.getByLabel("Examiner jusqu’au").fill("2025-06-27");
-  await page.getByRole("button", { name: "Passer à l’épargne" }).click();
+  await page.getByLabel("Début (date ou année)").fill("2024-07-08");
+  await page.getByLabel("Jusqu’au").fill("2025-06-27");
   await page
-    .getByText("Reconstituer les soldes manquants", { exact: true })
+    .getByRole("button", { name: "Suivant : saisir l’épargne" })
     .click();
   await page
-    .getByText("Soldes dont vous vous souvenez", { exact: true })
+    .getByText("Un solde manque ? L’estimer à partir de vos revenus", {
+      exact: true,
+    })
+    .click();
+  await page
+    .getByText("Soldes que vous connaissez à d’autres dates", { exact: true })
     .click();
   const memory = page.getByRole("form", { name: "Solde de mémoire" });
   await memory.getByLabel("Quand vous déteniez ce solde").fill("2024-07-08");
-  await memory.getByLabel("Montant ou minimum (GBP)").fill("8000");
+  await memory.getByLabel("Montant (GBP)").fill("8000");
   await memory.getByRole("button", { name: "Ajouter le solde" }).click();
   await expect(page.locator("main")).not.toContainText("EUR 8000");
   await expect(page.locator("main")).toContainText("GBP");
   await page.getByRole("button", { name: /Modifier l’épargne/ }).click();
-  await page.getByLabel("Éligibilité").selectOption("none");
+  await page
+    .getByText("Plus d’options (argent récent, statut, note)", { exact: true })
+    .click();
+  await page.getByLabel("Statut de cette année").selectOption("none");
   await page.getByRole("button", { name: "Enregistrer l’épargne" }).click();
-  await page.getByRole("button", { name: "Passer aux paiements" }).click();
+  await page
+    .getByRole("button", { name: "Suivant : paiements déjà versés" })
+    .click();
+  await page.locator(".market-panel > summary").click();
   await expect(page.locator("main")).toContainText("BCE GBP/EUR");
   await expect(page.locator("main")).not.toContainText("Monetary wealth");
   await expect(page.locator("main")).not.toContainText("records.");
   await expect(page.locator("main")).not.toContainText("entered.");
-  await page.getByRole("button", { name: "Voir l’estimation" }).click();
+  await page.getByRole("button", { name: "Voir mon estimation" }).click();
   await expect(page.locator(".assessment-table")).toContainText(
     "Aucune obligation déclarée",
   );
@@ -409,7 +442,7 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   );
   await language(page).selectOption("ar");
   await expect(page.locator(".scholarly-notice")).toContainText(
-    "غير مُعتمد للاستخدام الشرعي",
+    "لم يراجعه عالم بعد",
   );
   await expect(page.locator(".assessment-table")).toContainText(
     "لا يوجد التزام مُبلّغ عنه",
@@ -422,9 +455,5 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
     "type",
     "date",
   );
-  // Also verify loading example directly in Arabic produces Arabic notes.
-  await page.getByRole("button", { name: "تجربة مثال" }).click();
-  await expect(page.locator(".total")).toBeVisible();
-  await expect(page.locator("main")).toContainText("كشف بنكي متوفّر");
 });
 import { Buffer } from "node:buffer";
