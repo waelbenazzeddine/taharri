@@ -23,6 +23,7 @@ import {
   money,
   t,
 } from "./i18n";
+import type { FxDataset, MetalDataset } from "./market";
 import { displayAmount, SCALE } from "./quantity";
 import { reconstructionPanel } from "./reconstruction-ui";
 import {
@@ -31,6 +32,43 @@ import {
   type AnnualRow,
   type Save,
 } from "./schema";
+
+export function nisabHintForDate(
+  model: Save,
+  date: string,
+  fx?: FxDataset,
+  metals?: MetalDataset,
+  exchange?: FxDataset,
+  prepared?: ReturnType<typeof prepareAnnual>,
+): string | undefined {
+  const denomination = model.annual.currency ?? "EUR";
+  const resolved =
+    prepared ?? (fx ? prepareAnnual(model, fx, metals, exchange) : undefined);
+  const threshold = resolved?.threshold(date, false);
+  if (
+    threshold &&
+    !threshold.missing &&
+    threshold.band.hi !== null &&
+    threshold.band.hi >= threshold.band.lo
+  ) {
+    const mid = (threshold.band.lo + threshold.band.hi) / 2n;
+    const formatted = money(
+      displayAmount(mid + SCALE / 200n, SCALE, 2),
+      denomination,
+    );
+    const benchmarkName =
+      model.policy.nisab === "lower"
+        ? t("annual-ui.nisab_lower_label")
+        : model.policy.nisab === "gold"
+          ? t("app.gold")
+          : t("app.silver");
+    return t("annual-ui.nisab_reference_hint", date, formatted, benchmarkName);
+  }
+  if (!isBundledCurrency(denomination)) {
+    return t("annual-ui.nisab_local_missing_hint", isolate(denomination));
+  }
+  return undefined;
+}
 
 function nextUnfilledDate(model: Save, afterDate: string) {
   const filled = new Set(
@@ -154,12 +192,17 @@ function balanceForm(
     "text-button",
   );
 
+  const hintNode = el(
+    "p",
+    { class: "nisab-hint", "data-nisab-date": row.date },
+    nisabHintText ?? "",
+  );
+  if (!nisabHintText) hintNode.hidden = true;
+
   return form(
     t("annual-ui.savings_for", row.date),
     [
-      ...(nisabHintText
-        ? [el("p", { class: "nisab-hint" }, nisabHintText)]
-        : []),
+      hintNode,
       el(
         "div",
         { class: "fields two" },
@@ -429,37 +472,15 @@ export function savingsStage(view: AnnualViewModel, section: HTMLElement) {
   const prepared = view.fx
     ? prepareAnnual(model, view.fx, view.metals, view.exchange)
     : undefined;
-  const nisabBenchmarkName =
-    model.policy.nisab === "lower"
-      ? t("annual-ui.nisab_lower_label")
-      : model.policy.nisab === "gold"
-        ? t("app.gold")
-        : t("app.silver");
-  const hintForDate = (date: string): string | undefined => {
-    const threshold = prepared?.threshold(date, false);
-    if (
-      threshold &&
-      !threshold.missing &&
-      threshold.band.hi !== null &&
-      threshold.band.hi >= threshold.band.lo
-    ) {
-      const mid = (threshold.band.lo + threshold.band.hi) / 2n;
-      const formatted = money(
-        displayAmount(mid + SCALE / 200n, SCALE, 2),
-        denomination,
-      );
-      return t(
-        "annual-ui.nisab_reference_hint",
-        date,
-        formatted,
-        nisabBenchmarkName,
-      );
-    }
-    if (!isBundledCurrency(denomination)) {
-      return t("annual-ui.nisab_local_missing_hint", isolate(denomination));
-    }
-    return undefined;
-  };
+  const hintForDate = (date: string) =>
+    nisabHintForDate(
+      model,
+      date,
+      view.fx,
+      view.metals,
+      view.exchange,
+      prepared,
+    );
   for (const date of dates) {
     const row = entries.get(date);
     const wealth = row?.wealth;

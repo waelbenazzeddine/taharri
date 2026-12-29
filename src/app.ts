@@ -37,6 +37,7 @@ import {
   type MarketContext,
 } from "./market-panel";
 import { recordsPanel, type RecordsContext } from "./records-ui";
+import { nisabHintForDate } from "./savings-ui";
 import type { Comparison } from "./scenarios";
 import {
   isSecondaryCurrency,
@@ -344,6 +345,7 @@ function applyLanguage(next: Language) {
 }
 
 type DraftControl = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+const draftSelector = 'input:not([type="file"]), select, textarea';
 
 function draftKey(control: DraftControl) {
   const form = control.closest("form");
@@ -352,15 +354,15 @@ function draftKey(control: DraftControl) {
   return `${formIndex}:${control.name}`;
 }
 
-async function changeLanguage(next: Language) {
-  if (next === language()) return;
-  const seq = ++languageSeq;
-  const selector = 'input:not([type="file"]), select, textarea';
+function captureFormState() {
   const drafts = new Map<string, { value: string; checked: boolean }>();
-  const controls = root.querySelectorAll<DraftControl>(`main ${selector}`);
+  const controls = root.querySelectorAll<DraftControl>(`main ${draftSelector}`);
+  let focusedKey: string | undefined;
   for (const control of controls) {
     if (!control.name) continue;
-    drafts.set(draftKey(control), {
+    const key = draftKey(control);
+    if (document.activeElement === control) focusedKey = key;
+    drafts.set(key, {
       value:
         control instanceof HTMLInputElement && control.inputMode === "decimal"
           ? decimalInput(control.value)
@@ -371,6 +373,44 @@ async function changeLanguage(next: Language) {
   const disclosed = [
     ...root.querySelectorAll<HTMLDetailsElement>("main details"),
   ].map((element) => element.open);
+  return { drafts, disclosed, focusedKey };
+}
+
+function restoreFormState(
+  state: ReturnType<typeof captureFormState>,
+  restoreFocus = false,
+) {
+  const updatedControls = root.querySelectorAll<DraftControl>(
+    `main ${draftSelector}`,
+  );
+  for (const control of updatedControls) {
+    if (!control.name) continue;
+    const key = draftKey(control);
+    const saved = state.drafts.get(key);
+    if (!saved) continue;
+    const changed = control.value !== saved.value;
+    control.value =
+      control instanceof HTMLInputElement && control.inputMode === "decimal"
+        ? localDecimal(saved.value)
+        : saved.value;
+    if (control instanceof HTMLInputElement && control.type === "checkbox")
+      control.checked = saved.checked;
+    if (changed && control instanceof HTMLSelectElement && control.form)
+      control.dispatchEvent(new Event("change"));
+    if (restoreFocus && key === state.focusedKey)
+      control.focus({ preventScroll: true });
+  }
+  root
+    .querySelectorAll<HTMLDetailsElement>("main details")
+    .forEach((element, index) => {
+      if (index in state.disclosed) element.open = state.disclosed[index];
+    });
+}
+
+async function changeLanguage(next: Language) {
+  if (next === language()) return;
+  const seq = ++languageSeq;
+  const formState = captureFormState();
 
   await ensureLocale(next);
   if (seq !== languageSeq) return;
@@ -394,29 +434,7 @@ async function changeLanguage(next: Language) {
   storePreference(languageKey, next);
   feedback("");
   render(false);
-
-  const updatedControls = root.querySelectorAll<DraftControl>(
-    `main ${selector}`,
-  );
-  for (const control of updatedControls) {
-    if (!control.name) continue;
-    const saved = drafts.get(draftKey(control));
-    if (!saved) continue;
-    const changed = control.value !== saved.value;
-    control.value =
-      control instanceof HTMLInputElement && control.inputMode === "decimal"
-        ? localDecimal(saved.value)
-        : saved.value;
-    if (control instanceof HTMLInputElement && control.type === "checkbox")
-      control.checked = saved.checked;
-    if (changed && control instanceof HTMLSelectElement && control.form)
-      control.dispatchEvent(new Event("change"));
-  }
-  root
-    .querySelectorAll<HTMLDetailsElement>("main details")
-    .forEach((element, index) => {
-      if (index in disclosed) element.open = disclosed[index];
-    });
+  restoreFormState(formState);
   root
     .querySelector<HTMLElement>("#language-control")
     ?.focus({ preventScroll: true });
@@ -449,7 +467,32 @@ async function ensureMarketForSession() {
   if (cur && isSecondaryCurrency(cur)) {
     await ensureAnnualExchange(cur);
   }
-  if (rev === epoch && (!hadPrimary || !hadExchange)) render(false);
+  if (rev !== epoch || (hadPrimary && hadExchange)) return;
+  if (annualStep === 1) {
+    // Patch Step 2 Nisab hints in place so background chunk loading never wipes unsaved input.
+    const fx = activeFx() ?? getBundledUsd();
+    const metalsData = activeMetals();
+    const exchangeData = annualFx();
+    root
+      .querySelectorAll<HTMLElement>("main [data-nisab-date]")
+      .forEach((node) => {
+        const targetDate = node.dataset.nisabDate;
+        if (!targetDate) return;
+        const text = nisabHintForDate(
+          model,
+          targetDate,
+          fx,
+          metalsData,
+          exchangeData,
+        );
+        node.textContent = text ?? "";
+        node.hidden = !text;
+      });
+    return;
+  }
+  const formState = captureFormState();
+  render(false);
+  restoreFormState(formState, true);
 }
 
 function download() {
