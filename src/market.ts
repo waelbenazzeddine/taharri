@@ -1,4 +1,4 @@
-import { diagnostic, isolate } from "./i18n";
+import { diagnostic, isolate, localDateLabel } from "./i18n";
 import { civil, ordinal } from "./calendar";
 import type { Save, PriceKind } from "./schema";
 import {
@@ -137,7 +137,7 @@ export function market(
                 ? diagnostic("market.manual_quote", day)
                 : diagnostic("market.attested_range_to", row.from, row.to)) +
               (row.retrieved
-                ? diagnostic("market.retrieved_on", isolate(row.retrieved))
+                ? diagnostic("market.retrieved_on", row.retrieved)
                 : ""),
           )
           .sort(),
@@ -241,7 +241,7 @@ export function market(
         (monthly
           ? diagnostic("market.monthly_average")
           : diagnostic("market.dated_reference")) +
-        key,
+        (monthly ? key : isolate(localDateLabel(key))),
     ];
     if (metals?.unit === "usd-ounce") {
       const eur = dollarsToEur(ratio(price, SCALE, OUNCE), day);

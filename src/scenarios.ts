@@ -896,20 +896,31 @@ export function compareAnnual(
           label: eligible[eligible.length - 1].label,
         }
       : undefined;
-  impacts.sort((a, b) =>
-    a.impact === undefined
-      ? b.impact === undefined
-        ? a.label.localeCompare(b.label)
-        : 1
-      : b.impact === undefined
-        ? -1
-        : a.impact === b.impact
-          ? a.label.localeCompare(b.label)
-          : a.impact > b.impact
-            ? -1
-            : 1,
-  );
-  return { confirmed, central, lower, higher, custom, impacts, schedules };
+  const rankedImpacts = impacts
+    .map((entry, index) => ({ entry, index }))
+    .sort((a, b) =>
+      a.entry.impact === undefined
+        ? b.entry.impact === undefined
+          ? a.index - b.index
+          : 1
+        : b.entry.impact === undefined
+          ? -1
+          : a.entry.impact === b.entry.impact
+            ? a.index - b.index
+            : a.entry.impact > b.entry.impact
+              ? -1
+              : 1,
+    )
+    .map(({ entry }) => entry);
+  return {
+    confirmed,
+    central,
+    lower,
+    higher,
+    custom,
+    impacts: rankedImpacts,
+    schedules,
+  };
 }
 
 export function differences(base: AnnualScenario, alternative: AnnualScenario) {

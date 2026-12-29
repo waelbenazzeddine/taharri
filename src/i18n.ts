@@ -49,12 +49,11 @@ export function decimalInput(value: string, locale = current) {
 }
 
 export function localDecimal(value: string, group = false, locale = current) {
-  if (locale === "en") return value;
   const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(value);
   if (!match) return value;
   const [, sign, whole, fraction] = match;
-  const separator = locale === "fr" ? "," : "٫";
-  const grouping = locale === "fr" ? "\u202f" : "٬";
+  const separator = locale === "fr" ? "," : locale === "ar" ? "٫" : ".";
+  const grouping = locale === "fr" ? "\u202f" : locale === "ar" ? "٬" : ",";
   const digits = group
     ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, grouping)
     : whole;
@@ -69,19 +68,22 @@ export function isolate(text: string) {
 }
 
 export function money(value: string, currency: string, prefixInEnglish = true) {
-  if (current === "en")
-    return prefixInEnglish ? currency + " " + value : value + " " + currency;
-  return (
-    isolate(localDecimal(value.replaceAll(",", ""), true)) +
-    "\u00a0" +
-    isolate(currency)
-  );
+  const clean = value.replaceAll(",", "");
+  if (current === "en") {
+    const formatted = localDecimal(clean, true, "en");
+    return prefixInEnglish
+      ? currency + " " + formatted
+      : formatted + " " + currency;
+  }
+  return isolate(localDecimal(clean, true)) + "\u00a0" + isolate(currency);
 }
+
+const dateFormatters: Partial<Record<Language, Intl.DateTimeFormat>> = {};
+const pluralRuleCache: Partial<Record<Language, Intl.PluralRules>> = {};
 
 export function localDateLabel(value: string) {
   if (current === "en" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
-  const date = new Date(value + "T00:00:00Z");
-  const formatter = new Intl.DateTimeFormat(
+  const formatter = (dateFormatters[current] ??= new Intl.DateTimeFormat(
     current === "ar" ? "ar-u-nu-arab" : "fr",
     {
       calendar: "gregory",
@@ -90,8 +92,8 @@ export function localDateLabel(value: string) {
       day: "numeric",
       timeZone: "UTC",
     },
-  );
-  return formatter.format(date);
+  ));
+  return formatter.format(new Date(value + "T00:00:00Z"));
 }
 
 export type MessageId = MessageKey;
@@ -112,7 +114,9 @@ export function t(id: MessageId, ...parameters: MessageParameter[]) {
     const value = parameters[Number(index)];
     if (typeof value === "number" || typeof value === "bigint")
       return localDecimal(String(value));
-    if (value && /^\d{4}-\d{2}(?:-\d{2})?$/.test(value)) return isolate(value);
+    if (value && /^\d{4}-\d{2}-\d{2}$/.test(value))
+      return isolate(localDateLabel(value));
+    if (value && /^\d{4}-\d{2}$/.test(value)) return isolate(value);
     return value ?? "";
   });
 }
@@ -124,7 +128,8 @@ type PluralForms = Record<
 
 export function pluralText(count: number, templates: PluralForms) {
   const forms = templates[current];
-  const category = new Intl.PluralRules(current).select(count);
+  const rules = (pluralRuleCache[current] ??= new Intl.PluralRules(current));
+  const category = rules.select(count);
   return (forms[category] ?? forms.other).replace(
     "{0}",
     localDecimal(String(count)),
