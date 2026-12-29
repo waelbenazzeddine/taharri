@@ -1,33 +1,28 @@
-# V2.2 performance
+# Performance and bundle footprint
 
-Measured with `npm run benchmark` on Windows x64, Node 24.16.0 and an AMD Ryzen 7 5825U. The script runs the production domain modules with 7,151 ECB and 9,567 NBU records. Measurements exclude browser rendering, file import and worker startup. Each case warms up before taking its median.
+## Domain computation benchmarks
 
-| Case                                                                             |    Median | Samples |
-| -------------------------------------------------------------------------------- | --------: | ------: |
-| Reconstruct 5 years                                                              |   0.29 ms |       5 |
-| Reconstruct 10 years                                                             |   0.13 ms |       5 |
-| Reconstruct 20 years                                                             |   0.17 ms |       5 |
-| Reconstruct 30 years                                                             |   0.51 ms |       5 |
-| Compare 366 candidate starts over 30 years                                       | 330.98 ms |       5 |
-| Compare 30 years of scenarios with 72 event uncertainties and an uncertain start | 764.18 ms |       3 |
-| Index both market snapshots                                                      |  14.53 ms |       5 |
-| Advanced bounds over 10 years with sparse evidence                               | 874.28 ms |       3 |
+Measured with `npm run benchmark` on Windows x64, Node.js 24.16.0, against the committed snapshots of **7,166 ECB** business-day records (`1999-01-04` to `2026-12-28`) and **9,590 NBU** effective-date records (`2000-09-08` to `2026-12-29`). Measurements exclude browser rendering and worker startup; each case warms up before recording its median.
 
-Of the 366 candidate starts, 347 produced complete estimates. The remaining candidates encounter a missing historical valuation. The stress case ranked 73 input dimensions, including the first-date window. The early stress-case measurement was about 1.1 seconds. Reusing the central projection for compatible variants and caching date valuations brought that measured case under 0.8 seconds. These results describe the tested inputs and machine. A browser worker keeps both calculation workflows off the UI thread.
+| Case                                                                      |    Median | Samples |
+| ------------------------------------------------------------------------- | --------: | ------: |
+| Reconstruct 5 years                                                       |   0.26 ms |       5 |
+| Reconstruct 10 years                                                      |   0.35 ms |       5 |
+| Reconstruct 20 years                                                      |   0.23 ms |       5 |
+| Reconstruct 30 years                                                      |   0.59 ms |       5 |
+| Date schedules over 30 years (366 candidate starts, 347 complete)         | 303.80 ms |       5 |
+| Scenarios and 72 event uncertainties over 30 years (73 ranked dimensions) | 593.01 ms |       3 |
+| Build indexes over both market datasets                                   |   1.39 ms |       5 |
+| Cold index and lookup for one additional FX series (GBP)                  |   5.71 ms |       5 |
+| GBP scenario comparison over 20 years                                     | 191.52 ms |       5 |
 
-## Taharri V3 verification
+Calculations execute off the main thread in a persistent Web Worker (`src/worker-client.ts`) that caches indexed market datasets by content version across incremental recalculations. FX series are indexed lazily on first lookup via a `WeakMap` cache.
 
-Rebuilt commit `2bfd538` and V3 locally with Node 24.16.0 on Windows x64. These are medians from consecutive benchmark runs on the same machine.
+## Dual build footprint
 
-| Case                                               |      V2.2 |        V3 |
-| -------------------------------------------------- | --------: | --------: |
-| Compare 366 candidate starts over 30 years         | 151.43 ms | 158.32 ms |
-| Scenarios and 72 event uncertainties               | 305.68 ms | 318.65 ms |
-| Prepare market indexes                             |   4.82 ms |   0.69 ms |
-| Advanced bounds over 10 years                      | 313.91 ms | 317.71 ms |
-| Cold index and lookup for one additional FX series |         — |   3.71 ms |
-| GBP scenario comparison over 20 years              |         — | 160.65 ms |
+Taharri builds two CSP-sealed artifacts (`connect-src 'none'` on both):
 
-V3 indexes FX lazily on the first relevant lookup. The standalone file grew from 1,090,022 bytes to 2,161,213 bytes with the new FX snapshots, languages, inlined branding and fonts. The worker receives only the supplementary FX snapshot selected by the annual calculation.
-
-In Chromium on the same machine, seven alternating offline file opens per release measured median first contentful paint of 108 ms for V2.2 (104–144 ms) and 136 ms for V3 (128–144 ms). These timings describe the tested machine and browser.
+| Build target                                                       | Purpose                                                                                           |                                      Initial load (English) |                                                                                                                                                                                Full footprint |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| **Web build (`npm run build:web` → `dist-web/`)**                  | Hosted on GitHub Pages; lazy-loads locales, fonts, worker, and market snapshots on demand         | `~289 kB` JS/CSS/HTML (`~88 kB` gzip) + `98 kB` Latin WOFF2 | Deferred chunks: `nbu-metals` (`127 kB` gz), `ecb-usd` (`35 kB` gz), `ecb-gbp/cad/chf` (`33–35 kB` gz each), `fr`/`ar` locales (`16–17 kB` gz each), Arabic WOFF2 (`89 kB`), Worker (`37 kB`) |
+| **Standalone offline build (`npm run build` → `dist/index.html`)** | Self-contained HTML file usable offline from `file://` (also published at `taharri-offline.html`) |                                  `2,250 kB` (`638 kB` gzip) |                                                                             Single sealed HTML containing all 3 locales, all 5 market snapshots, all 5 WOFF2 fonts, and an inline Blob worker |

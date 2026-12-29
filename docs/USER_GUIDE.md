@@ -1,49 +1,45 @@
 # Taharri: technical user guide
 
 > [!CAUTION]
-> Taharri's calculation policy has not been independently reviewed by a qualified scholar. This guide describes a research prototype, not a basis for establishing or discharging a religious obligation.
+> Taharri's calculation policy has not been independently reviewed by a qualified scholar. This guide describes a technical worksheet, not a basis for establishing or discharging a religious obligation.
 
 ## Run locally
 
-Requires Node.js 22.13 or newer. Python 3.11 or newer is used for the optional data tooling.
+Requires Node.js 22.13 or newer. Python 3.11 or newer is used for the optional market-data tooling.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local address printed by Vite. Build and preview the production file with the following commands.
+Build and preview either target locally:
 
 ```sh
+# Standalone offline single-file HTML (dist/index.html)
 npm run build
 npm run preview
+
+# Code-split web bundle (dist-web/, includes taharri-offline.html)
+npm run build:web
+npm run preview:web
 ```
 
-For offline use, open `dist/index.html` directly in a modern browser. It includes the daily NBU gold and silver reference snapshot and ECB exchange rates. The hosted and standalone builds use the same file.
+For offline use, open `dist/index.html` (or the downloaded `taharri-offline.html`) directly in a modern browser. It embeds all three locales, local WOFF2 fonts, the daily NBU gold/silver snapshot, and all four ECB FX snapshots with `connect-src 'none'`.
 
 ## Use the calculator
 
-1. Choose one calculation currency, then enter when savings first reached Nisab. Use an exact Gregorian or civil Hijri date, a month, a year, or a date range. An optional preferred date replaces the working midpoint. Choose known due dates if you can identify the obligations in the review period.
-2. Enter known savings and any relevant drops or recoveries. Open **Reconstruct missing balances** to add remembered amounts, periodic savings, major events, or period ranges. Review the proposed annual values and accept, edit, or leave them unknown. A separate acquisition generally has its own Hawl.
-3. Record confirmed and possible Zakat payments separately from voluntary charity. Use an approximate amount or date range where needed. Review the historical price source or supply a dated quote.
-4. Review the amount by assessment date, compare scenarios, and check the sensitivity ranking for useful follow-up questions. A partial result contains only assessed dates. Use **Print report** or **Export save** to keep a copy.
+1. **Period:** Choose one calculation currency (`EUR`, `USD`, `GBP`, `CAD`, or `CHF`), then enter when savings first reached Nisab (exact Gregorian or civil Hijri date, month, year, or date range). An optional preferred date replaces the working midpoint. Choose _known due dates_ if you already know each obligation date. You can also click **Try an example** on the home card to inspect a realistic multi-year walkthrough immediately.
+2. **Savings:** Enter known savings and any drops below Nisab with recovery dates. Open **Reconstruct missing balances** to add remembered balances, periodic savings, major financial events, or period ranges, then accept, edit, or leave proposals unknown. When entering younger independent savings (_mal mustafad_), choose the applicable rule (**Exclude ambiguous dates for review** by default, **Test Nisab on matured savings only**, or **Include younger additions in the active Hawl**).
+3. **Payments & Nisab:** Record confirmed and possible Zakat payments separately from voluntary charity. Select the Nisab benchmark (`lower`, `gold`, or `silver`), adjust the younger-savings rule if needed, review the active currency's ECB/NBU coverage, or load a local CBAR XML / World Bank XLSX / custom manual quote.
+4. **Estimate:** Review the date-by-date audit table, compare scenarios (_Confirmed_, _Central_, _Lower_, _Higher_, and _Custom_), and inspect the sensitivity ranking to see which missing details affect the estimate most. Use **Print report** or **Export save** to keep a private copy.
 
-Open **Advanced calculation** for classified assets and fine grams, independent pools, detailed evidence, historical payment allocation, and conditional bounds. An unavailable upper limit means the model did not establish a finite ceiling. [Fiqh](FIQH.md) · [Mathematics](MATHEMATICS.md) · [Limitations](LIMITATIONS.md)
-
-Annual estimates support EUR, USD, GBP, CAD and CHF where historical valuation is available. Start a new calculation to change the currency of an existing ledger. Advanced calculation uses EUR and fine metal grams. SAR, AED and MAD have no validated bundled series. [Coverage and source details](../data/SOURCES.md)
-
-Transaction CSV tools are available in Advanced calculation. Comprehensive bank statement import is deferred to a future release.
-
-### Local CSV inputs
-
-- **Transactions** use comma-separated rows with an ISO date, a signed EUR amount, and a confirmed category. Map the three headers in the UI. Categories are `income`, `expense`, `transfer`, `acquisition`, `sale`, `debt-repayment`, `zakat-paid`, and `net`. Enter the previous close's aggregate eligible wealth and confirm the ledger covers every movement for the full selected window. Both legs of a transfer must balance on the same civil date. Record the change in eligible wealth for an acquisition, since a purchase inside the same pool can have zero net effect.
-- **Historical prices** use `date,benchmark,value` with optional `upper`. Benchmarks are `gold` or `silver` in EUR per pure gram or `usd` in USD per EUR. Enter the source and retrieval date if known. Transactions and prices are imported locally and validated before the current session changes. [Data sources and an optional CBAR converter](../data/SOURCES.md)
+Annual estimates support `EUR`, `USD`, `GBP`, `CAD`, and `CHF` where historical valuation is available. Start a new session to change currency after amounts are entered. `SAR`, `AED`, and `MAD` have no validated bundled series. [Fiqh](FIQH.md) · [Mathematics](MATHEMATICS.md) · [Limitations](LIMITATIONS.md) · [Coverage](../data/SOURCES.md)
 
 ## Privacy and reproducibility
 
-Financial inputs live in browser memory. Language, theme and motion are the locally retained preferences. **Clear session** deletes live financial data. Downloaded JSON and printed reports contain financial information and are under your control. The calculator, fonts and built-in data work offline.
+Financial inputs live only in browser memory. Language, theme, and motion pause are the only preferences stored in `localStorage`. **Clear session** erases all live financial records. Downloaded JSON saves and printed reports remain entirely under your control.
 
-V3 reads V2, V2.1 and V2.2 saves in their applicable workflows. Older annual saves retain their EUR denomination. V2.1 year-only starts keep their previous working day as an explicit preference. Keep the original standalone HTML and any separately loaded public snapshots with a save. Previous ECB and NBU snapshots can also be loaded locally from repository history. [Architecture and persistence](ARCHITECTURE.md) · [Snapshot retention](../data/SOURCES.md)
+Taharri reads current V2 annual saves as well as legacy V1.0 and older V2 advanced-mode saves (emitting a localized migration notice if retired non-annual records were omitted). Keep the standalone offline HTML and any separately imported snapshots alongside archived saves for long-term reproducibility. [Architecture](ARCHITECTURE.md) · [Security](../SECURITY.md)
 
 ## Validate
 
@@ -56,13 +52,10 @@ npm run test:data
 npm test
 npm audit
 npm run build
-npx playwright install chromium
+npm run build:web
+npx playwright install chromium firefox
 npm run test:e2e
 npm run benchmark
 ```
 
-Stage validated public observations with `python -m scripts.refresh_market --out market-candidate`. Use a new candidate directory. The optional Chromium test for the original World Bank file reads its path from `ZAKAT_PINK_WORKBOOK`. [Market update workflow](../data/SOURCES.md) · [Performance measurements](PERFORMANCE.md)
-
-The application policies await independent review by a qualified scholar. [Scholarly review questions](SCHOLARLY_REVIEW.md)
-
-The code is released under the MIT License. The ECB and NBU datasets retain their separate terms. [Code license](../LICENSE) · [Data attribution](../data/SOURCES.md)
+Stage validated public observations with `python -m scripts.refresh_market --out market-candidate`. The optional World Bank workbook browser test reads its file path from `ZAKAT_PINK_WORKBOOK`. [Market update workflow](../data/SOURCES.md) · [Performance](PERFORMANCE.md)

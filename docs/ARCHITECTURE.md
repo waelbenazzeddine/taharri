@@ -1,17 +1,37 @@
 # Architecture
 
-The browser workflow uses typed DOM construction rather than HTML interpolation. `src/schema.ts` defines the validated versioned save. `src/storage.ts` handles local files and migration, while `src/csv.ts` handles recognized local transaction and price CSV formats. Imported text is rendered as text nodes. A four-megabyte file limit and schema checks apply before an import changes the session.
+The browser workflow uses typed DOM construction (`src/dom.ts`) rather than HTML interpolation. `src/schema.ts` defines the strict version-2 save format. `src/storage.ts` manages session initialization, 4 MB import guards, and transparent normalization of legacy V1.0 saves and retired V2 advanced-mode saves into the unified annual model.
 
-`src/approximate-date.ts` parses and normalizes the date representation. `src/reconstruction.ts` builds traceable balance proposals from observations and events. `src/scenarios.ts` evaluates those assumptions using `src/annual.ts`, the existing estimator. `src/annual-ui.ts` and `src/assistant-ui.ts` provide the ordinary workflow and report. The bundled worker runs either scenario comparison or `src/engine.ts` for advanced evidence. Both paths use `src/market.ts` for Nisab, `src/payments.ts` for credit and capping, `src/calendar.ts` for lunar years, and `src/quantity.ts` for bigint arithmetic.
+## Domain modules
 
-The worker indexes both market snapshots once per comparison and memoizes thresholds by date and valuation convention. It reuses the central projections when only the schedule or payment allocation changes. Changing wealth settings or date evidence uses a new projection. These caches live only for the calculation. The browser requests a new scenario comparison when inputs change and the user is reviewing results.
+- `src/quantity.ts`: Exact fixed-point `bigint` arithmetic (`SCALE = 10^8`, `COST_SCALE = 40n * SCALE`) and outward-rounded interval operations.
+- `src/calendar.ts` & `src/approximate-date.ts`: Tabular civil Hijri calendar conversion, leap-day anniversary anchoring, and date-window parsing (`YYYY`, `YYYY-MM`, Gregorian ranges, and `AH YYYY-MM-DD`).
+- `src/market.ts`: Historical Nisab evaluation, lazy `WeakMap`-cached FX rate lookups, weekend/closure reference lookup, and manual quote overrides.
+- `src/payments.ts`: Confirmed payment credit capping (`min(assessed, paid * 40)`) and bounded USD-to-EUR outward-rounded conversion.
+- `src/annual.ts`: Schedule generation, Hawl interruption handling, explicit younger-savings (_mal mustafad_) conventions (`review`, `mature-only`, `include-in-hawl`), and row-by-row assessment.
+- `src/reconstruction.ts`: Balance proposal engine (`none`, `linear`, `stable`, `events`, `flows`) checked against period limits and user reviews.
+- `src/scenarios.ts`: Scenario comparison (`confirmed`, `central`, `lower`, `higher`, `custom`), hypothetical payment allocation, and single-dimension sensitivity ranking.
 
-`prepare_data.py` and `scripts/nbu_metals.py` retrieve public data using verified HTTPS and compare it with the previous snapshot. `scripts/refresh_market.py` stages both sources before exposing a candidate. The workflow tests and builds changed snapshots before offering them through a dedicated review pull request. Vite includes the committed snapshots through `src/dataset.ts`. `src/metal-files.ts` and `src/fx-files.ts` validate local bulk data and compare normalized content against version identifiers. Market files remain separate from personal records.
+## UI and worker architecture
 
-The production build inlines CSS, JavaScript, the selected identity, fonts and data in one HTML file. The content security policy hashes its CSS and JavaScript and forbids network connections. Local preferences cover language, theme and motion. Financial records stay in memory until a deliberate save or print action.
+- `src/app.ts`: Top-level coordinator managing session state, explicit typed calculation state (`idle` | `running` | `ready` | `error`), language switching with form-draft preservation, and file import/export.
+- `src/header-ui.ts`: Masthead, utility bar (language, theme, motion controls), and editorial hero/interior headers with settled-state entrance control.
+- `src/annual-ui.ts` & `src/assistant-ui.ts`: Four-step annual workflow (Period, Savings, Payments, Estimate), reconstruction assistant, scenario table, and sensitivity report.
+- `src/market-panel.ts`, `src/records-ui.ts`, & `src/editors.ts`: Nisab and younger-savings policy controls, active-currency FX freshness reporting, and paginated payment/price record editors.
+- `src/scholarly-notice.ts` & `src/example-case.ts`: Permanent in-app and print scholarly disclaimer and aligned localized example case.
+- `src/worker-client.ts` & `src/calculation-worker.ts`: Persistent Web Worker that caches market snapshots by content version across recalculations so only the session model is reposted on incremental changes. The calculation worker resolves diagnostics in the request language while keeping saved data canonical.
 
-V2.2 adds optional fields to the version-2 save for date precision, financial events, proposals and review decisions, and custom scenarios. Imports preserve V2 and V2.1 assumptions, including the earlier working date for an annual year-only record. A different market snapshot requires explicit selection. Historical snapshots can be obtained from repository history and loaded locally by version. [Calculation and bound proof](MATHEMATICS.md) · [Input limitations](LIMITATIONS.md)
+## Internationalization
 
-Changing the Advanced calculation period preserves the ordinary annual review period separately. For EUR work, the two workflows share the selected policy and ledger. A non-EUR annual session has an explicit `annual.currency` and, for GBP, CAD or CHF, an explicit `annual.currencyDataset`. USD uses the existing versioned EUR/USD snapshot. V2-family saves without these fields retain EUR. Amounts and payments retain their denomination, and changing the currency is available only before amounts are recorded.
+`src/locales/en.ts`, `src/locales/fr.ts`, and `src/locales/ar.ts` provide the single unified translation catalog (verified statically for identical interpolation placeholders, zero dead keys, and zero inline `tr()` calls). `src/i18n.ts` handles locale selection, digit/decimal normalization, localized formatting, and RTL isolation. Exact date fields use native `<input type="date">` controls across all three languages while approximate date-window fields accept flexible text input (including Arabic-Indic digits).
 
-`src/messages.ts` holds stable message keys with en, fr and ar templates. The worker resolves diagnostics with the request language while the save, dates, numeric outcomes and policy stay canonical. Localized inputs normalize before validation. French and Arabic exact date fields use an explicit ISO format independent of browser date-picker display conventions. The document `lang` and `dir` follow the selected language. Localized formatting uses exact decimal strings for report values.
+## Data pipeline and dual build targets
+
+`prepare_data.py` (ECB `USD`, `GBP`, `CAD`, `CHF`) and `scripts/nbu_metals.py` (NBU daily gold/silver) retrieve public data over verified HTTPS and validate content hashes fail-closed against silent historical revisions. `scripts/refresh_market.py` stages all five snapshots atomically before opening a dedicated review pull request. `src/metal-files.ts` and `src/fx-files.ts` validate locally imported XLSX/XML/JSON snapshots (with ZIP bounds checks, decompression caps, XXE guards, and pure-`bigint` decimal normalization).
+
+Two Vite build configurations share the same source tree via three swappable adapters (`locale-store`, `dataset-store`, `worker-factory`):
+
+- **Offline standalone build (`vite.config.ts` + `scripts/seal.mjs` → `dist/index.html`):** Inlines CSS, JS, fonts, all three locales, all five market snapshots, and an inline Blob worker into one file sealed with SHA-256 CSP hashes and `connect-src 'none'`.
+- **Code-split web build (`vite.web.config.ts` + `scripts/seal-web.mjs` → `dist-web/`):** Uses a build-time virtual metadata module (`virtual:market-meta`) so initial page load downloads only the active locale and core UI, deferring `nbu-metals`, `ecb-usd`, secondary FX (`GBP`/`CAD`/`CHF`), unused locales, and non-Latin fonts until needed. Sealed with `default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; worker-src 'self' blob:`, alongside a downloadable copy of `taharri-offline.html`.
+
+[Calculation methods](MATHEMATICS.md) · [Limitations](LIMITATIONS.md) · [Performance](PERFORMANCE.md)
