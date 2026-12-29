@@ -1,7 +1,7 @@
 import { diagnostic, language } from "./i18n";
 import { z } from "zod";
 import { civil, ordinal } from "./calendar";
-import { bundled, bundledMetals } from "./dataset";
+import { marketMeta } from "./dataset-store";
 import { parseDateWindow } from "./approximate-date";
 import { defaultAssistance } from "./reconstruction";
 import { date, saveSchema, type Range, type Save } from "./schema";
@@ -64,8 +64,8 @@ export function newSave(
     },
     prices: [],
     payments: [],
-    dataset: bundled.metadata.version,
-    metalDataset: bundledMetals.version,
+    dataset: marketMeta.usd.version,
+    metalDataset: marketMeta.metals.version,
     migrationNotes: [],
     annual: {
       started: false,

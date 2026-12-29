@@ -311,6 +311,7 @@ export const fr: Record<MessageKey, string> = {
   "app.national_bank_of_ukraine_open_data_and":
     "Banque nationale d’Ukraine · données ouvertes et licence",
   "app.no_records_entered": "Aucun élément saisi ({0}).",
+  "app.offline_file": "Version hors ligne",
   "app.original_ecb_snapshot_restored": "Données BCE d’origine restaurées.",
   "app.original_exchange_rate_snapshot_unavailable":
     "Historique de change d’origine indisponible",

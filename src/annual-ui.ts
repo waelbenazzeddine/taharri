@@ -44,7 +44,7 @@ type View = {
   prices: HTMLElement;
   detailedPayments: HTMLElement;
   metals?: MetalDataset;
-  fx: FxDataset;
+  fx?: FxDataset;
   exchange?: FxDataset;
   currencyVersions: Readonly<Partial<Record<CalculationCurrency, string>>>;
   currencyControl: HTMLElement | null;
@@ -765,12 +765,14 @@ function results(view: View, section: HTMLElement) {
   }
   const report =
     view.comparison?.central.report ??
-    estimateAnnual(
-      view.model,
-      view.fx,
-      view.metals,
-      prepareAnnual(view.model, view.fx, view.metals, view.exchange),
-    );
+    (view.fx
+      ? estimateAnnual(
+          view.model,
+          view.fx,
+          view.metals,
+          prepareAnnual(view.model, view.fx, view.metals, view.exchange),
+        )
+      : { status: "insufficient" as const, rows: [], issues: [] });
   const lower = view.comparison?.lower?.report.total;
   const higher = view.comparison?.higher?.report.total;
   const estimateRange = view.comparison

@@ -10,7 +10,9 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build && node scripts/seal.mjs",
+    "build:web": "npm run typecheck && vite build --config vite.web.config.ts && node scripts/seal-web.mjs",
     "preview": "vite preview",
+    "preview:web": "vite preview --config vite.web.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",

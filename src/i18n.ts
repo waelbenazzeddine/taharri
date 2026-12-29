@@ -1,11 +1,11 @@
-import { z } from "zod";
-import { ar, en, fr } from "zod/locales";
-import { messages } from "./messages";
+import { applyZodLocale, ensureLocale, getCatalog } from "./locale-store";
+import type { MessageKey } from "./locales/en";
 
 export const languages = ["en", "fr", "ar"] as const;
 export type Language = (typeof languages)[number];
 let current: Language = "en";
 
+export { ensureLocale };
 export const language = () => current;
 
 export function chooseLanguage(preferences: readonly string[]): Language {
@@ -18,7 +18,7 @@ export function chooseLanguage(preferences: readonly string[]): Language {
 
 export function setLanguage(next: Language) {
   current = next;
-  z.config({ ar, en, fr }[next]());
+  applyZodLocale(next);
 }
 
 const arabic = "٠١٢٣٤٥٦٧٨٩";
@@ -94,13 +94,15 @@ export function localDateLabel(value: string) {
   return formatter.format(date);
 }
 
-export type MessageId = keyof typeof messages;
+export type MessageId = MessageKey;
 export type MessageParameter = string | number | bigint | undefined;
 
+export function hasMessage(id: string): id is MessageId {
+  return id in getCatalog(current);
+}
+
 export function t(id: MessageId, ...parameters: MessageParameter[]) {
-  const entry = messages[id];
-  const pattern =
-    current === "fr" ? entry[1] : current === "ar" ? entry[2] : entry[0];
+  const pattern = getCatalog(current)[id];
   if (!parameters.length) return pattern;
   return pattern.replace(/\{(\d+)\}/g, (_match, index: string) => {
     const value = parameters[Number(index)];

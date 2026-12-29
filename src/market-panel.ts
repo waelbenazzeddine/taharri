@@ -1,6 +1,11 @@
 import { currencyLocked } from "./annual";
 import { ordinal } from "./calendar";
-import { annualExchangeData, bundled, bundledMetals } from "./dataset";
+import {
+  getBundledAnnualExchange,
+  getBundledMetals,
+  getBundledUsd,
+  marketMeta,
+} from "./dataset-store";
 import { button, el, field, link, select } from "./dom";
 import { readFxFile } from "./fx-files";
 import { language, localDateLabel, localDecimal, t } from "./i18n";
@@ -74,9 +79,9 @@ export function currencyControl(ctx: MarketContext) {
         "ul",
         {},
         ...Object.entries({
-          USD: ctx.activeFx() ?? bundled,
-          ...annualExchangeData,
-        }).map(([code, dataset]) =>
+          USD: ctx.activeFx()?.metadata ?? marketMeta.usd,
+          ...marketMeta.currencies,
+        }).map(([code, metadata]) =>
           el(
             "li",
             {},
@@ -84,8 +89,8 @@ export function currencyControl(ctx: MarketContext) {
             " · ",
             t(
               "common.date_to",
-              localDateLabel(dataset.metadata.first),
-              localDateLabel(dataset.metadata.last),
+              localDateLabel(metadata.first),
+              localDateLabel(metadata.last),
             ),
           ),
         ),
@@ -211,12 +216,18 @@ export function marketPanel(ctx: MarketContext) {
   const currency = model.annual.currency ?? "EUR";
   const fxSeries =
     currency === "GBP" || currency === "CAD" || currency === "CHF"
-      ? (ctx.annualFx() ?? annualExchangeData[currency])
-      : (ctx.activeFx() ?? bundled);
+      ? (ctx.annualFx() ?? getBundledAnnualExchange(currency))
+      : (ctx.activeFx() ?? getBundledUsd());
+  const fxMeta =
+    fxSeries?.metadata ??
+    (currency === "GBP" || currency === "CAD" || currency === "CHF"
+      ? marketMeta.currencies[currency]
+      : marketMeta.usd);
   const fxPair =
     currency === "GBP" || currency === "CAD" || currency === "CHF"
       ? `${currency}/EUR`
       : "USD/EUR";
+  const bundledMetalsRef = getBundledMetals();
 
   return el(
     "section",
@@ -251,14 +262,14 @@ export function marketPanel(ctx: MarketContext) {
           { class: "muted" },
           t("app.choose_market_dataset_for_automatic_nisab_or"),
         ),
-    active === bundledMetals
+    active && active === bundledMetalsRef
       ? el(
           "p",
           { class: "muted" },
           t(
             "app.retrieved",
-            localDateLabel(bundledMetals.metadata.retrieved),
-            marketFreshness(bundledMetals.metadata.last),
+            localDateLabel(marketMeta.metals.retrieved),
+            marketFreshness(marketMeta.metals.last),
           ),
         )
       : null,
@@ -268,14 +279,17 @@ export function marketPanel(ctx: MarketContext) {
       t(
         "app.ecb_pair_exchange_rates_latest_available_retrieved",
         fxPair,
-        localDateLabel(fxSeries.metadata.last),
-        localDateLabel(fxSeries.metadata.retrieved),
-        marketFreshness(fxSeries.metadata.last, fxSeries),
+        localDateLabel(fxMeta.last),
+        localDateLabel(fxMeta.retrieved),
+        marketFreshness(fxMeta.last, fxSeries),
       ),
     ),
-    model.metalDataset !== bundledMetals.version
+    model.metalDataset !== marketMeta.metals.version
       ? button(t("app.use_bundled_daily_prices"), () => {
-          ctx.update({ ...ctx.model(), metalDataset: bundledMetals.version });
+          ctx.update({
+            ...ctx.model(),
+            metalDataset: marketMeta.metals.version,
+          });
           ctx.feedback(t("app.bundled_daily_metal_prices_are_active"));
           ctx.render(false);
         })
@@ -318,7 +332,7 @@ export function marketPanel(ctx: MarketContext) {
         {},
         link(
           t("app.national_bank_of_ukraine_open_data_and"),
-          bundledMetals.metadata.catalog,
+          marketMeta.metals.catalog,
         ),
         " · ",
         link(t("app.world_bank_pink_sheet"), PINK_PAGE),

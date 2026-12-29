@@ -1,7 +1,7 @@
 import type { FxDataset, MetalDataset } from "./market";
 import type { Save } from "./schema";
 import { compareAnnual, type Comparison } from "./scenarios";
-import { setLanguage, t, type Language } from "./i18n";
+import { ensureLocale, setLanguage, t, type Language } from "./i18n";
 
 export type WorkerRequest = {
   id: number;
@@ -18,9 +18,11 @@ let cachedDataset: FxDataset | undefined;
 let cachedMetals: MetalDataset | undefined;
 let cachedExchange: FxDataset | undefined;
 
-self.addEventListener("message", (event: MessageEvent<WorkerRequest>) => {
+self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
   const { id, model, dataset, metals, exchange, language } = event.data;
-  setLanguage(language ?? "en");
+  const lang = language ?? "en";
+  await ensureLocale(lang);
+  setLanguage(lang);
   if (dataset !== undefined) cachedDataset = dataset;
   if (metals !== undefined) cachedMetals = metals ?? undefined;
   if (exchange !== undefined) cachedExchange = exchange ?? undefined;

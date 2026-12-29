@@ -1,5 +1,5 @@
 import { parseDateWindow, reviewStart } from "./approximate-date";
-import { bundledMetals } from "./dataset";
+import { marketMeta } from "./dataset-store";
 import { t } from "./i18n";
 import { defaultAssistance } from "./reconstruction";
 import { saveSchema, type Save } from "./schema";
@@ -12,7 +12,7 @@ export function exampleSave(): Save {
   const base = newSave(to, from);
   return saveSchema.parse({
     ...base,
-    metalDataset: bundledMetals.version,
+    metalDataset: marketMeta.metals.version,
     payments: [
       {
         id: "example-payment-1",

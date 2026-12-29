@@ -2,20 +2,28 @@ import "./style.css";
 import "./taharri.css";
 import blossom from "./assets/identity/blossom.svg?inline";
 import { annualView } from "./annual-ui";
-import { annualExchangeData, bundled, bundledMetals } from "./dataset";
+import {
+  ensureAnnualExchange,
+  ensurePrimaryMarket,
+  getBundledAnnualExchange,
+  getBundledMetals,
+  getBundledUsd,
+  marketMeta,
+} from "./dataset-store";
 import { button, el, link } from "./dom";
 import { exampleSave } from "./example-case";
 import { headerIcon, iconLabel, renderMasthead } from "./header-ui";
 import {
   chooseLanguage,
   decimalInput,
+  ensureLocale,
+  hasMessage,
   language,
   localDateLabel,
   localDecimal,
   setLanguage,
   t,
   type Language,
-  type MessageId,
 } from "./i18n";
 import type { FxDataset, MetalDataset } from "./market";
 import {
@@ -24,7 +32,6 @@ import {
   marketPanel as makeMarketPanel,
   type MarketContext,
 } from "./market-panel";
-import { messages } from "./messages";
 import { recordsPanel, type RecordsContext } from "./records-ui";
 import type { Comparison } from "./scenarios";
 import { saveSchema, type RowKey } from "./schema";
@@ -53,6 +60,7 @@ let archivedFx: FxDataset | undefined;
 let archivedAnnualFx: FxDataset | undefined;
 let calc: CalcState = { status: "idle" };
 let epoch = 0;
+let languageSeq = 0;
 let dirty = false;
 let notice = "";
 let error = false;
@@ -61,36 +69,54 @@ let headerSettled = false;
 const recordPages: Partial<Record<RowKey, number>> = {};
 const workerClient = new WorkerClient();
 
+const hasValidFx = () =>
+  model.dataset === marketMeta.usd.version ||
+  archivedFx?.metadata.version === model.dataset;
+
 const activeFx = () =>
-  model.dataset === bundled.metadata.version
-    ? bundled
+  model.dataset === marketMeta.usd.version
+    ? getBundledUsd()
     : archivedFx?.metadata.version === model.dataset
       ? archivedFx
       : undefined;
 
+const hasValidMetals = () =>
+  !model.metalDataset ||
+  model.metalDataset === marketMeta.metals.version ||
+  metals?.version === model.metalDataset;
+
 const activeMetals = () =>
-  model.metalDataset === bundledMetals.version
-    ? bundledMetals
+  model.metalDataset === marketMeta.metals.version
+    ? getBundledMetals()
     : metals?.version === model.metalDataset
       ? metals
       : undefined;
+
+const hasValidAnnualFx = () => {
+  const currency = model.annual.currency;
+  const version = model.annual.currencyDataset;
+  if (!currency || currency === "EUR" || currency === "USD") return true;
+  return (
+    marketMeta.currencies[currency].version === version ||
+    archivedAnnualFx?.metadata.version === version
+  );
+};
 
 const annualFx = () => {
   const currency = model.annual.currency;
   const version = model.annual.currencyDataset;
   if (!currency || currency === "EUR" || currency === "USD") return undefined;
-  const current = annualExchangeData[currency];
-  return current.metadata.version === version
-    ? current
+  return marketMeta.currencies[currency].version === version
+    ? getBundledAnnualExchange(currency)
     : archivedAnnualFx?.metadata.version === version
       ? archivedAnnualFx
       : undefined;
 };
 
 const currencyVersions = Object.fromEntries(
-  Object.entries(annualExchangeData).map(([code, value]) => [
+  Object.entries(marketMeta.currencies).map(([code, meta]) => [
     code,
-    value.metadata.version,
+    meta.version,
   ]),
 );
 
@@ -225,8 +251,9 @@ function draftKey(control: DraftControl) {
   return `${formIndex}:${control.name}`;
 }
 
-function changeLanguage(next: Language) {
+async function changeLanguage(next: Language) {
   if (next === language()) return;
+  const seq = ++languageSeq;
   const selector = 'input:not([type="file"]), select, textarea';
   const drafts = new Map<string, { value: string; checked: boolean }>();
   const controls = root.querySelectorAll<DraftControl>(`main ${selector}`);
@@ -243,6 +270,9 @@ function changeLanguage(next: Language) {
   const disclosed = [
     ...root.querySelectorAll<HTMLDetailsElement>("main details"),
   ].map((element) => element.open);
+
+  await ensureLocale(next);
+  if (seq !== languageSeq) return;
 
   const shouldRecalculate =
     annualStep === 3 &&
@@ -290,7 +320,7 @@ function changeLanguage(next: Language) {
     .querySelector<HTMLElement>("#language-control")
     ?.focus({ preventScroll: true });
 
-  if (shouldRecalculate) startCalculation(false);
+  if (shouldRecalculate) void startCalculation(false);
 }
 
 function update(next: unknown, markDirty = true) {
@@ -304,6 +334,22 @@ function update(next: unknown, markDirty = true) {
 function feedback(message: string, isError = false) {
   notice = message;
   error = isError;
+}
+
+async function ensureMarketForSession() {
+  const rev = epoch;
+  const hadPrimary = Boolean(getBundledUsd() && getBundledMetals());
+  await ensurePrimaryMarket();
+  const cur = model.annual.currency;
+  const hadExchange =
+    !cur ||
+    cur === "EUR" ||
+    cur === "USD" ||
+    Boolean(getBundledAnnualExchange(cur));
+  if (cur === "GBP" || cur === "CAD" || cur === "CHF") {
+    await ensureAnnualExchange(cur);
+  }
+  if (rev === epoch && (!hadPrimary || !hadExchange)) render(false);
 }
 
 function download() {
@@ -339,6 +385,7 @@ async function openSaveFile(input: HTMLInputElement) {
     annualEdit = undefined;
     edit = undefined;
     feedback(t("app.save_imported_review_the_evidence_and_policy"));
+    void ensureMarketForSession();
   } catch (issue) {
     feedback(validationMessage(issue), true);
   } finally {
@@ -378,6 +425,7 @@ function goAnnual(position: number) {
   edit = undefined;
   feedback("");
   render(true);
+  if (position >= 2) void ensureMarketForSession();
 }
 
 function loadExample() {
@@ -391,18 +439,27 @@ function loadExample() {
 }
 
 function migrationText(entry: string) {
-  return entry in messages ? t(entry as MessageId) : entry;
+  return hasMessage(entry) ? t(entry) : entry;
 }
 
-function startCalculation(focusResult = true) {
+async function startCalculation(focusResult = true) {
   const requestEpoch = epoch;
   calc = { status: "running", epoch: requestEpoch };
+  render(false);
   try {
+    await ensurePrimaryMarket();
+    const cur = model.annual.currency;
+    if (cur === "GBP" || cur === "CAD" || cur === "CHF") {
+      await ensureAnnualExchange(cur);
+    }
+    if (requestEpoch !== epoch) return;
+    const dataset = activeFx() ?? getBundledUsd();
+    if (!dataset) throw new Error(t("worker.exchange_rate_snapshot_missing"));
     feedback("");
     workerClient.run(
       {
         model,
-        dataset: activeFx() ?? bundled,
+        dataset,
         metals: activeMetals(),
         exchange: annualFx(),
         language: language(),
@@ -426,11 +483,12 @@ function startCalculation(focusResult = true) {
       t("app.the_calculation_worker_could_not_start_in"),
     );
   } catch (issue) {
+    if (requestEpoch !== epoch) return;
     workerClient.reset();
     calc = { status: "error", epoch: requestEpoch };
     feedback(validationMessage(issue), true);
+    render(false);
   }
-  render(false);
 }
 
 function render(focus: boolean) {
@@ -458,7 +516,9 @@ function render(focus: boolean) {
       isHome,
       settled: headerSettled,
       dark,
-      onLanguage: changeLanguage,
+      onLanguage: (next) => {
+        void changeLanguage(next);
+      },
       onToggleTheme: () => {
         dark = !dark;
         setTheme();
@@ -533,7 +593,7 @@ function render(focus: boolean) {
   if (!notice) feedbackNode.hidden = true;
   body.append(scholarlyNotice(), feedbackNode);
 
-  if (!activeFx()) {
+  if (!hasValidFx()) {
     body.append(
       el(
         "aside",
@@ -542,7 +602,7 @@ function render(focus: boolean) {
         el("p", {}, t("app.load_the_original_exchange_rate_snapshot_to")),
         makeFxPicker(marketCtx),
         button(t("app.use_bundled_snapshot"), () => {
-          update({ ...model, dataset: bundled.metadata.version });
+          update({ ...model, dataset: marketMeta.usd.version });
           feedback(t("app.market_snapshot_updated_for_the_next_calculation"));
           render(false);
         }),
@@ -551,7 +611,12 @@ function render(focus: boolean) {
   }
 
   const currency = model.annual.currency;
-  if (currency && currency !== "EUR" && currency !== "USD" && !annualFx()) {
+  if (
+    currency &&
+    currency !== "EUR" &&
+    currency !== "USD" &&
+    !hasValidAnnualFx()
+  ) {
     body.append(
       el(
         "aside",
@@ -589,7 +654,7 @@ function render(focus: boolean) {
     );
   }
 
-  if (model.metalDataset && !activeMetals() && annualStep !== 2) {
+  if (!hasValidMetals() && annualStep !== 2) {
     body.append(
       el(
         "aside",
@@ -637,6 +702,8 @@ function render(focus: boolean) {
         if (position !== undefined) annualStep = position;
         feedback(message);
         render(position !== undefined);
+        if (position !== undefined && position >= 2)
+          void ensureMarketForSession();
       },
       prices: annualStep === 2 ? makeMarketPanel(marketCtx) : el("div", {}),
       detailedPayments:
@@ -644,14 +711,16 @@ function render(focus: boolean) {
           ? recordsPanel(recordsCtx, "payments", true)
           : el("div", {}),
       metals: activeMetals(),
-      fx: activeFx() ?? bundled,
+      fx: activeFx() ?? getBundledUsd(),
       exchange: annualFx(),
       currencyVersions,
       currencyControl: annualStep === 0 ? makeCurrencyControl(marketCtx) : null,
       comparison,
       comparing,
       comparisonFailed,
-      retryComparison: () => startCalculation(),
+      retryComparison: () => {
+        void startCalculation();
+      },
     }),
   );
 
@@ -659,7 +728,7 @@ function render(focus: boolean) {
     const current = epoch;
     queueMicrotask(() => {
       if (annualStep === 3 && current === epoch && calc.status === "idle")
-        startCalculation();
+        void startCalculation();
     });
   }
 
@@ -705,6 +774,18 @@ function render(focus: boolean) {
     ),
   );
 
+  const offlineLink =
+    import.meta.env.VITE_BUILD_TARGET === "web"
+      ? el(
+          "a",
+          {
+            href: "./taharri-offline.html",
+            download: "taharri-offline.html",
+          },
+          t("app.offline_file"),
+        )
+      : null;
+
   const footer = el(
     "footer",
     { class: "shell foot" },
@@ -723,6 +804,7 @@ function render(focus: boolean) {
           "https://github.com/waelbenazzeddine/taharri/blob/main/data/SOURCES.md",
         ),
         link(t("app.github"), "https://github.com/waelbenazzeddine/taharri"),
+        offlineLink,
       ),
       button(
         t("app.clear_session"),
@@ -778,9 +860,15 @@ function render(focus: boolean) {
   }
 }
 
-const savedLanguage = readPreference(languageKey);
-applyLanguage(
-  chooseLanguage(savedLanguage ? [savedLanguage] : navigator.languages),
-);
-setTheme();
-render(false);
+async function boot() {
+  const savedLanguage = readPreference(languageKey);
+  const initialLang = chooseLanguage(
+    savedLanguage ? [savedLanguage] : navigator.languages,
+  );
+  await ensureLocale(initialLang);
+  applyLanguage(initialLang);
+  setTheme();
+  render(false);
+}
+
+void boot();

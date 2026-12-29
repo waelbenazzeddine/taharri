@@ -296,6 +296,7 @@ export const ar: Record<MessageKey, string> = {
   "app.national_bank_of_ukraine_open_data_and":
     "البنك الوطني الأوكراني · البيانات المفتوحة والترخيص",
   "app.no_records_entered": "لم يُدخل أي سجل ({0}).",
+  "app.offline_file": "نسخة بلا إنترنت",
   "app.original_ecb_snapshot_restored":
     "استُعيدت بيانات البنك المركزي الأوروبي الأصلية.",
   "app.original_exchange_rate_snapshot_unavailable":

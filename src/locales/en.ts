@@ -298,6 +298,7 @@ export const en = {
   "app.national_bank_of_ukraine_open_data_and":
     "National Bank of Ukraine · open data and license",
   "app.no_records_entered": "No {0} entered.",
+  "app.offline_file": "Offline HTML",
   "app.original_ecb_snapshot_restored": "Original ECB snapshot restored.",
   "app.original_exchange_rate_snapshot_unavailable":
     "Original exchange-rate snapshot unavailable",

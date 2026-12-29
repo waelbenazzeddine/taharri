@@ -1,4 +1,4 @@
-import CalculationWorker from "./calculation-worker?worker&inline";
+import { createCalculationWorker } from "./worker-factory";
 import type { WorkerReply, WorkerRequest } from "./calculation-worker";
 import type { FxDataset, MetalDataset } from "./market";
 import type { Save } from "./schema";
@@ -47,7 +47,7 @@ export class WorkerClient {
     if (this.busy) this.reset();
     const id = ++this.nextId;
     this.activeId = id;
-    if (!this.instance) this.instance = new CalculationWorker();
+    if (!this.instance) this.instance = createCalculationWorker();
     const worker = this.instance;
     this.busy = true;
 

@@ -4,6 +4,7 @@ export default tseslint.config(
   {
     ignores: [
       "dist/**",
+      "dist-web/**",
       "node_modules/**",
       "playwright-report/**",
       "test-results/**",
