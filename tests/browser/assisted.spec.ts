@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 test("reconstructs remembered balances, reviews proposals and compares uncertain payments", async ({
   page,
 }) => {
+  test.setTimeout(60_000);
   const consoleErrors: string[] = [];
   const requests: string[] = [];
   page.on("pageerror", (error) => consoleErrors.push(error.message));

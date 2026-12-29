@@ -181,6 +181,12 @@
   }
 }
 
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
 :root[data-motion-paused] .atmosphere::before,
 :root[data-motion-paused] .petals i {
   animation-play-state: paused;
@@ -792,6 +798,28 @@ input[dir="ltr"] {
   }
   .category-scroll {
     padding-inline: var(--edge);
+    mask-image: linear-gradient(
+      90deg,
+      #000 0,
+      #000 calc(100% - 14px),
+      transparent
+    );
+  }
+  :root[dir="rtl"] .category-scroll {
+    mask-image: linear-gradient(
+      270deg,
+      #000 0,
+      #000 calc(100% - 14px),
+      transparent
+    );
+  }
+  .steps.category-list {
+    gap: 6px;
+  }
+  .step.category {
+    padding: 0 11px 0 7px;
+    gap: 6px;
+    font-size: 0.82rem;
   }
   .workspace {
     padding-block-start: 18px;

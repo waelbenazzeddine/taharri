@@ -222,18 +222,19 @@ test("runs the actual standalone build with embedded identity, local fonts and p
       "href",
       /^data:image\/svg\+xml/,
     );
-    const header = page.locator(".masthead");
+    const atmosphere = page.locator(".atmosphere");
+    await expect(page.locator(".petals i")).toHaveCount(10);
     await expect
       .poll(() =>
-        header.evaluate(
+        atmosphere.evaluate(
           (node) => getComputedStyle(node, "::before").animationDuration,
         ),
       )
-      .toBe("22s");
+      .toBe("28s");
     await page.locator("#motion-control").click();
     await expect
       .poll(() =>
-        header.evaluate(
+        atmosphere.evaluate(
           (node) => getComputedStyle(node, "::before").animationPlayState,
         ),
       )
@@ -246,21 +247,25 @@ test("runs the actual standalone build with embedded identity, local fonts and p
     await expect(page.locator("#motion-control")).toBeDisabled();
     await expect
       .poll(() =>
-        header.evaluate(
+        atmosphere.evaluate(
           (node) => getComputedStyle(node, "::before").animationName,
         ),
       )
       .toBe("none");
     await language(page).selectOption("ar");
     const loaded = await page.evaluate(async () => {
-      const latin = await document.fonts.load('400 16px "Inter"', "Taharri");
+      const sans = await document.fonts.load('400 16px "DM Sans"', "Taharri");
+      const serif = await document.fonts.load(
+        '500 28px "Playfair Display"',
+        "Taharri",
+      );
       const arabic = await document.fonts.load(
         '400 16px "IBM Plex Sans Arabic"',
         "الزكاة",
       );
-      return [latin.length, arabic.length];
+      return [sans.length, serif.length, arabic.length];
     });
-    expect(loaded).toEqual([1, 1]);
+    expect(loaded).toEqual([1, 1, 1]);
     expect(requests).toEqual([]);
     expect(consoleErrors).toEqual([]);
     await page.screenshot({
@@ -269,5 +274,90 @@ test("runs the actual standalone build with embedded identity, local fonts and p
   } finally {
     await context.close();
   }
+});
+
+test("shows in-app and printed scholarly notice, loads example, and prevents EUR/English leaks in FR/AR GBP sessions", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.goto("/");
+  await expect(page.locator(".scholarly-notice")).toBeVisible();
+  await expect(page.locator(".scholarly-notice")).toContainText(
+    "Not validated for religious use",
+  );
+  await page.screenshot({
+    path: "test-results/capri-sun-home-1440-light.png",
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBe(390);
+  await page.screenshot({
+    path: "test-results/capri-sun-home-390-light.png",
+  });
+  await page.setViewportSize({ width: 1440, height: 960 });
+  await page.getByRole("button", { name: "Try an example" }).click();
+  await expect(page.locator(".total")).toBeVisible();
+  await expect(page.locator(".scenario-table")).toBeVisible();
+  await expect(page.locator(".sensitivity-list")).toBeVisible();
+  await page.screenshot({
+    path: "test-results/capri-sun-estimate-1440-light.png",
+  });
+  await page.locator("#theme-control").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await page.screenshot({
+    path: "test-results/capri-sun-estimate-1440-dark.png",
+  });
+  await page.locator("#theme-control").click();
+  await page.emulateMedia({ media: "print" });
+  await expect(page.locator(".scholarly-notice")).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+
+  // Verify zero EUR or English leaks in French/Arabic GBP sessions.
+  page.once("dialog", (dialog) => dialog.accept());
+  await page.getByRole("button", { name: "Clear session" }).click();
+  await language(page).selectOption("fr");
+  await expect(page.locator(".scholarly-notice")).toContainText(
+    "Non validé pour un usage religieux",
+  );
+  await page.getByLabel("Devise du calcul").selectOption("GBP");
+  await page.getByLabel("Date ou année de début").fill("2024-07-08");
+  await page.getByLabel("Examiner jusqu’au").fill("2025-06-27");
+  await page.getByRole("button", { name: "Passer à l’épargne" }).click();
+  await page
+    .getByText("Reconstituer les soldes manquants", { exact: true })
+    .click();
+  await page
+    .getByText("Soldes dont vous vous souvenez", { exact: true })
+    .click();
+  const memory = page.getByRole("form", { name: "Solde de mémoire" });
+  await memory.getByLabel("Quand vous déteniez ce solde").fill("2024-07-08");
+  await memory.getByLabel("Montant ou minimum (GBP)").fill("8000");
+  await memory.getByRole("button", { name: "Ajouter le solde" }).click();
+  await expect(page.locator("main")).not.toContainText("EUR 8000");
+  await expect(page.locator("main")).toContainText("GBP");
+  await page.getByRole("button", { name: /Modifier l’épargne/ }).click();
+  await page.getByLabel("Éligibilité").selectOption("none");
+  await page.getByRole("button", { name: "Enregistrer l’épargne" }).click();
+  await page.getByRole("button", { name: "Passer aux paiements" }).click();
+  await expect(page.locator("main")).not.toContainText("records.");
+  await expect(page.locator("main")).not.toContainText("entered.");
+  await page.getByRole("button", { name: "Voir l’estimation" }).click();
+  await expect(page.locator(".assessment-table")).toContainText(
+    "Aucune obligation déclarée",
+  );
+  await expect(page.locator("main")).not.toContainText(
+    "No obligation reported",
+  );
+  await language(page).selectOption("ar");
+  await expect(page.locator(".scholarly-notice")).toContainText(
+    "غير مُعتمد للاستخدام الشرعي",
+  );
+  await expect(page.locator(".assessment-table")).toContainText(
+    "لا يوجد التزام مُبلّغ عنه",
+  );
+  await expect(page.locator("main")).not.toContainText(
+    "No obligation reported",
+  );
 });
 import { Buffer } from "node:buffer";

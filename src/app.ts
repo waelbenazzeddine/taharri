@@ -320,11 +320,14 @@ let dark =
   readTheme() === "dark" ||
   (readTheme() === null && matchMedia("(prefers-color-scheme: dark)").matches);
 function setTheme() {
+  document.documentElement.setAttribute("data-theme-switching", "");
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   const meta = document.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"]',
   );
   if (meta) meta.content = dark ? "#191216" : "#fffaf7";
+  void document.documentElement.offsetHeight;
+  document.documentElement.removeAttribute("data-theme-switching");
   try {
     localStorage.setItem(theme, dark ? "dark" : "light");
   } catch {
