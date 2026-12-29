@@ -16,7 +16,7 @@ The browser workflow uses typed DOM construction (`src/dom.ts`) rather than HTML
 
 - `src/app.ts`: Top-level coordinator managing session state, explicit typed calculation state (`idle` | `running` | `ready` | `error`), language switching with form-draft preservation, and file import/export.
 - `src/header-ui.ts`: Masthead, utility bar (language, theme, motion controls), and editorial hero/interior headers with settled-state entrance control.
-- `src/annual-ui.ts` & `src/assistant-ui.ts`: Four-step annual workflow (Period, Savings, Payments, Estimate), reconstruction assistant, scenario table, and sensitivity report.
+- `src/annual-ui.ts`, `src/annual-report-ui.ts`, & `src/assistant-ui.ts`: Four-step annual workflow (Period with optional ±2-day Hijri offset, Savings, Payments, Estimate), audit report renderer, reconstruction assistant, scenario table, and sensitivity report.
 - `src/market-panel.ts`, `src/records-ui.ts`, & `src/editors.ts`: Nisab and younger-savings policy controls, active-currency FX freshness reporting, and paginated payment/price record editors.
 - `src/scholarly-notice.ts` & `src/example-case.ts`: Permanent in-app and print scholarly disclaimer and aligned localized example case.
 - `src/worker-client.ts` & `src/calculation-worker.ts`: Persistent Web Worker that caches market snapshots by content version across recalculations so only the session model is reposted on incremental changes. The calculation worker resolves diagnostics in the request language while keeping saved data canonical.

@@ -48,4 +48,4 @@ Two production build targets are supported:
 - [Questions awaiting scholarly review](docs/SCHOLARLY_REVIEW.md)
 - [Limitations](docs/LIMITATIONS.md) and [historical data sources](data/SOURCES.md)
 - [Architecture](docs/ARCHITECTURE.md), [performance](docs/PERFORMANCE.md), [verification](docs/V3-VERIFICATION.md), and [design](DESIGN.md)
-- [Security policy](SECURITY.md)
+- [Security policy](SECURITY.md), [contributing](CONTRIBUTING.md), and [changelog](CHANGELOG.md)

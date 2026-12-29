@@ -40,7 +40,7 @@ Past snapshots remain in Git history after a refresh is merged. Match the ECB an
 
 ## Availability and valuation
 
-Advanced mode defaults to the exact ECB observation date. The annual workflow uses the labelled closure convention if it needs ECB conversion. This uses the most recent rate within four days only when every later day through the requested date is a weekend or an ECB-marked closure. An unmarked business-day gap remains missing. The observed exchange date appears in the audit. The data panel separates recorded closures, likely publication delay, missing coverage and stale snapshots. An offline build cannot check refresh jobs, so the public workflow history shows failed runs. Recent coverage is flagged stale after ten days.
+The annual workflow uses the labelled ECB closure convention whenever ECB conversion is needed. This uses the most recent rate within four days only when every later day through the requested date is a weekend or an ECB-marked closure. An unmarked business-day gap remains missing. The observed exchange date appears in the audit. The data panel separates recorded closures, likely publication delay, missing coverage and stale snapshots. An offline build cannot check refresh jobs, so the public workflow history shows failed runs. Recent coverage is flagged stale after ten days.
 
 Manual price records take precedence over bundled values on the dates they cover. A dated record applies to one valuation date. A whole-period record must bound prices throughout the interval. Its point intersection with a dated quote cannot narrow continuity evidence. For estimates only, the World Bank workbook supplies USD per troy ounce averaged over each month. The app converts using ECB FX on the assessment date or its labelled closure reference. This calculation is a EUR approximation, not the average of daily EUR values. The workbook is downloaded by the user from the publisher and processed locally without sending financial inputs. The tested December 2026 workbook includes 803 monthly gold and silver records from January 1960 through November 2026. EUR estimates also need matching FX. Advance beyond the final observation is unsupported.
 
@@ -63,13 +63,7 @@ Manual price records take precedence over bundled values on the dates they cover
 
 ### CBAR archive checks
 
-Samples in January, June and December 2004 had empty XAU/XAG values despite EUR coverage. Both metals were present in early January 2005 and in sampled months from mid-January 2006 through December 2026. The 2006-01-03 request returned 2005-12-30 in the pre-redenomination manat and 2006-01-06 had missing metal values. The published denomination conversion is 5,000 old manat per new manat. Taking the ratio within one source date cancels a common currency denomination. Several ordinary weekday queries also returned the preceding effective date, such as a 2020-03-20 request returning 2020-03-19. These probes establish sampled dates and missing observations, not the archive's exact earliest metal date or complete coverage. The browser and optional converter use the XML's effective day and deduplicate matching records. [CBAR archive and quotation conventions](https://www.cbar.az/currency/rates?language=en)
-
-```sh
-python scripts/cbar_quotes.py reference-1.xml reference-2.xml > quotes.csv
-```
-
-On Windows PowerShell 5, use `| Set-Content -Encoding UTF8 quotes.csv` in place of `> quotes.csv` to avoid its default UTF-16 redirection.
+Samples in January, June and December 2004 had empty XAU/XAG values despite EUR coverage. Both metals were present in early January 2005 and in sampled months from mid-January 2006 through December 2026. The 2006-01-03 request returned 2005-12-30 in the pre-redenomination manat and 2006-01-06 had missing metal values. The published denomination conversion is 5,000 old manat per new manat. Taking the ratio within one source date cancels a common currency denomination. Several ordinary weekday queries also returned the preceding effective date, such as a 2020-03-20 request returning 2020-03-19. These probes establish sampled dates and missing observations, not the archive's exact earliest metal date or complete coverage. Load downloaded CBAR `.xml` files directly in the app's **Other price sources** panel; the browser parser uses the XML's effective day and deduplicates matching records automatically. [CBAR archive and quotation conventions](https://www.cbar.az/currency/rates?language=en)
 
 ### Date and frequency comparison
 

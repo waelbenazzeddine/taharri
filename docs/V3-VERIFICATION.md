@@ -6,14 +6,14 @@ Every change is validated by the reusable workflow (`.github/workflows/validate.
 
 1. `npm audit` — zero known vulnerabilities (`zod` is the sole runtime dependency).
 2. `npm run format:check`, `npm run lint`, and `npm run typecheck` — Prettier, ESLint, and strict TypeScript checks.
-3. `npm run data:validate` and `npm run test:data` — SHA-256 content-hash integrity, monotonicity, gap checks, and 15 Python data pipeline tests.
-4. `npm test` — 69 Vitest domain tests across 6 suites covering `bigint` outward-rounded interval arithmetic, ICU civil Hijri cross-checks, all three younger-savings (_mal mustafad_) conventions, reconstruction and scenario sensitivity, legacy V1.0 and V2 save migration, hardened ZIP/XLSX parsing, `fast-check` property invariants, and static i18n integrity (zero inline `tr()` calls, zero dead locale keys, matching placeholders across EN/FR/AR).
+3. `npm run data:validate` and `npm run test:data` — SHA-256 content-hash integrity, monotonicity, gap checks, and 13 Python data pipeline tests.
+4. `npm test` — 69 Vitest domain tests across 6 suites covering `bigint` outward-rounded interval arithmetic, ICU civil Hijri cross-checks, Hijri calendar offsets (`-2..+2` days), all three younger-savings (_mal mustafad_) conventions plus sensitivity impact ranking, reconstruction and scenario sensitivity, legacy V1.0 and V2 save migration, hardened ZIP/XLSX parsing, `fast-check` property invariants, and static i18n integrity (zero inline `tr()` calls, zero dead locale keys, matching placeholders across EN/FR/AR).
 5. `npm run build` and `npm run build:web` — standalone CSP-sealed offline file (`dist/index.html`) and code-split CSP-sealed web bundle (`dist-web/`).
-6. `npm run test:e2e` — Playwright end-to-end suite executed on both **Chromium** and **Firefox** covering:
+6. `npm run test:e2e` — Playwright end-to-end suite executed on **Chromium**, **Firefox**, and **WebKit** covering:
    - Annual estimation, known due dates, Hawl interruptions, CBAR XML import, and version-pinned ECB snapshot restoration.
-   - Explicit _mal mustafad_ rule switching (`review`, `mature-only`, `include-in-hawl`).
-   - Example case loading, aligned schedule dates, 2-decimal rounded proposals, and language switching directly on the Estimate step without worker races.
-   - Multi-viewport (`375`–`1440 px`), light/dark theme, EN/FR/AR + RTL layouts, native `<input type="date">` pickers, keyboard navigation, reduced-motion / pause controls, and print layout with persistent scholarly notice.
+   - Explicit _mal mustafad_ rule switching (`review`, `mature-only`, `include-in-hawl`), sensitivity impact quantification, and Hijri calendar offset control.
+   - Example case loading with dynamic re-localization of example notes on language switch, aligned schedule dates, 2-decimal rounded proposals, and language switching directly on the Estimate step without worker races.
+   - Multi-viewport (`375`–`1440 px`), auto-scrolled mobile step bar visibility, light/dark theme, EN/FR/AR + RTL layouts, native `<input type="date">` pickers, keyboard navigation, reduced-motion / pause controls with `aria-pressed`, and print layout with persistent scholarly notice.
    - Both the offline standalone file (`dist/index.html` under `offline: true`) and the code-split web build (`dist-web/`, verifying deferred loading of market/locale chunks, strict CSP with zero console errors, and the downloadable `taharri-offline.html` link).
    - Optional World Bank Pink Sheet workbook import test when `ZAKAT_PINK_WORKBOOK` is provided.
 
