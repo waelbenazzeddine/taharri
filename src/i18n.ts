@@ -80,6 +80,25 @@ export function money(value: string, currency: string, prefixInEnglish = true) {
 
 const dateFormatters: Partial<Record<Language, Intl.DateTimeFormat>> = {};
 const pluralRuleCache: Partial<Record<Language, Intl.PluralRules>> = {};
+const currencyNameCache: Partial<Record<Language, Intl.DisplayNames>> = {};
+
+export function currencyLabel(code: string): string {
+  try {
+    const names = (currencyNameCache[current] ??= new Intl.DisplayNames(
+      [current],
+      { type: "currency" },
+    ));
+    const display = names.of(code);
+    if (!display || display.toUpperCase() === code.toUpperCase()) return code;
+    const formatted =
+      current === "ar"
+        ? display
+        : display.charAt(0).toUpperCase() + display.slice(1);
+    return `${isolate(code)} — ${formatted}`;
+  } catch {
+    return code;
+  }
+}
 
 export function localDateLabel(value: string) {
   if (current === "en" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;

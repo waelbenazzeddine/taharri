@@ -12,9 +12,11 @@ import {
   marketMeta,
 } from "./dataset-store";
 import { button, el, link } from "./dom";
+import { renderGuidePanel } from "./guide-ui";
 import { headerIcon, iconLabel, renderMasthead } from "./header-ui";
 import {
   chooseLanguage,
+  currencyLabel,
   decimalInput,
   displayNote,
   ensureLocale,
@@ -30,12 +32,18 @@ import {
   currencyControl as makeCurrencyControl,
   fxPicker as makeFxPicker,
   marketPanel as makeMarketPanel,
+  openMarketPanel,
   resetMarketPanel,
   type MarketContext,
 } from "./market-panel";
 import { recordsPanel, type RecordsContext } from "./records-ui";
 import type { Comparison } from "./scenarios";
-import { saveSchema, type RowKey, type Save } from "./schema";
+import {
+  isSecondaryCurrency,
+  saveSchema,
+  type RowKey,
+  type Save,
+} from "./schema";
 import { scholarlyNotice } from "./scholarly-notice";
 import { FILE_LIMIT, newSave, readSave, validationMessage } from "./storage";
 import { WorkerClient } from "./worker-client";
@@ -65,6 +73,7 @@ let error = false;
 let importing = false;
 let headerSettled = false;
 let confirmingClear = false;
+let guideOpen = false;
 const recordPages: Partial<Record<RowKey, number>> = {};
 const workerClient = new WorkerClient();
 
@@ -94,7 +103,7 @@ const activeMetals = () =>
 const hasValidAnnualFx = () => {
   const currency = model.annual.currency;
   const version = model.annual.currencyDataset;
-  if (!currency || currency === "EUR" || currency === "USD") return true;
+  if (!currency || !isSecondaryCurrency(currency)) return true;
   return (
     marketMeta.currencies[currency].version === version ||
     archivedAnnualFx?.metadata.version === version
@@ -104,7 +113,7 @@ const hasValidAnnualFx = () => {
 const annualFx = () => {
   const currency = model.annual.currency;
   const version = model.annual.currencyDataset;
-  if (!currency || currency === "EUR" || currency === "USD") return undefined;
+  if (!currency || !isSecondaryCurrency(currency)) return undefined;
   return marketMeta.currencies[currency].version === version
     ? getBundledAnnualExchange(currency)
     : archivedAnnualFx?.metadata.version === version
@@ -305,6 +314,12 @@ reducedMotion.addEventListener("change", syncMotion);
 document.addEventListener("visibilitychange", syncMotion);
 document.addEventListener("keydown", (event) => {
   if (event.key !== "Escape") return;
+  if (guideOpen) {
+    guideOpen = false;
+    render(false);
+    document.querySelector<HTMLElement>("#guide-control")?.focus();
+    return;
+  }
   if (confirmingClear) {
     confirmingClear = false;
     render(false);
@@ -430,11 +445,8 @@ async function ensureMarketForSession() {
   await ensurePrimaryMarket();
   const cur = model.annual.currency;
   const hadExchange =
-    !cur ||
-    cur === "EUR" ||
-    cur === "USD" ||
-    Boolean(getBundledAnnualExchange(cur));
-  if (cur === "GBP" || cur === "CAD" || cur === "CHF") {
+    !cur || !isSecondaryCurrency(cur) || Boolean(getBundledAnnualExchange(cur));
+  if (cur && isSecondaryCurrency(cur)) {
     await ensureAnnualExchange(cur);
   }
   if (rev === epoch && (!hadPrimary || !hadExchange)) render(false);
@@ -529,7 +541,24 @@ function goAnnual(position: number) {
   feedback("");
   persistDraft();
   render(true);
-  if (position >= 2) void ensureMarketForSession();
+  if (position >= 1) void ensureMarketForSession();
+}
+
+function openGuidePanel() {
+  guideOpen = true;
+  render(false);
+  const panel = document.querySelector<HTMLElement>("#taharri-guide");
+  panel?.setAttribute("tabindex", "-1");
+  panel?.focus({ preventScroll: true });
+  panel?.scrollIntoView({ block: "nearest" });
+}
+
+function openMarketOnPayments() {
+  openMarketPanel();
+  goAnnual(2);
+  document
+    .querySelector<HTMLElement>(".market-panel input, .market-panel select")
+    ?.focus({ preventScroll: true });
 }
 
 function openDateOnSavings(date: string) {
@@ -556,7 +585,7 @@ async function startCalculation(focusResult = true) {
   try {
     await ensurePrimaryMarket();
     const cur = model.annual.currency;
-    if (cur === "GBP" || cur === "CAD" || cur === "CHF") {
+    if (cur && isSecondaryCurrency(cur)) {
       await ensureAnnualExchange(cur);
     }
     if (requestEpoch !== epoch) return;
@@ -627,8 +656,18 @@ function render(focus: boolean) {
       isHome,
       settled: headerSettled,
       dark,
+      guideOpen,
       onLanguage: (next) => {
         void changeLanguage(next);
+      },
+      onToggleGuide: () => {
+        guideOpen = !guideOpen;
+        render(false);
+        if (guideOpen) {
+          const panel = document.querySelector<HTMLElement>("#taharri-guide");
+          panel?.setAttribute("tabindex", "-1");
+          panel?.focus({ preventScroll: true });
+        }
       },
       onToggleTheme: () => {
         dark = !dark;
@@ -650,6 +689,9 @@ function render(focus: boolean) {
     else root.append(top);
     headerSettled = true;
     syncMotion();
+  } else {
+    const guideBtn = oldTop.querySelector<HTMLButtonElement>("#guide-control");
+    guideBtn?.setAttribute("aria-expanded", String(guideOpen));
   }
 
   const navList = el("div", { class: "steps category-list" });
@@ -705,6 +747,22 @@ function render(focus: boolean) {
   if (!notice) feedbackNode.hidden = true;
   body.append(
     scholarlyNotice(annualStep === 1 || annualStep === 2),
+    ...(guideOpen
+      ? [
+          renderGuidePanel({
+            step: annualStep,
+            onClose: () => {
+              guideOpen = false;
+              render(false);
+              document.querySelector<HTMLElement>("#guide-control")?.focus();
+            },
+            onGoStep: (step) => {
+              guideOpen = false;
+              goAnnual(step);
+            },
+          }),
+        ]
+      : []),
     feedbackNode,
   );
 
@@ -726,12 +784,7 @@ function render(focus: boolean) {
   }
 
   const currency = model.annual.currency;
-  if (
-    currency &&
-    currency !== "EUR" &&
-    currency !== "USD" &&
-    !hasValidAnnualFx()
-  ) {
+  if (currency && isSecondaryCurrency(currency) && !hasValidAnnualFx()) {
     body.append(
       el(
         "aside",
@@ -805,6 +858,9 @@ function render(focus: boolean) {
       editDate: annualEdit,
       go: goAnnual,
       openDate: openDateOnSavings,
+      openGuide: openGuidePanel,
+      openMarket: openMarketOnPayments,
+      guideOpen,
       edit(date) {
         annualEdit = date;
         render(false);
@@ -835,7 +891,7 @@ function render(focus: boolean) {
             )
             ?.focus({ preventScroll: true });
         }
-        if (position !== undefined && position >= 2)
+        if (position !== undefined && position >= 1)
           void ensureMarketForSession();
       },
       prices: annualStep === 2 ? makeMarketPanel(marketCtx) : el("div", {}),
@@ -878,7 +934,7 @@ function render(focus: boolean) {
             el(
               "dd",
               {},
-              el("bdi", { dir: "ltr" }, model.annual.currency ?? "EUR"),
+              el("bdi", {}, currencyLabel(model.annual.currency ?? "EUR")),
             ),
             el("dt", {}, t("app.working_first_date")),
             el("dd", {}, el("bdi", {}, localDateLabel(model.period.from))),
@@ -1050,7 +1106,7 @@ async function boot() {
   restoreDraft();
   setTheme();
   render(false);
-  if (annualStep >= 2) void ensureMarketForSession();
+  if (annualStep >= 1) void ensureMarketForSession();
 }
 
 void boot();

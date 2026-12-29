@@ -1,4 +1,4 @@
-import { annualDates, newAnnualRow } from "./annual";
+import { annualDates, newAnnualRow, prepareAnnual } from "./annual";
 import {
   annualForm as form,
   dateHelp,
@@ -15,9 +15,22 @@ import {
 } from "./approximate-date";
 import { displayHijri, ordinal } from "./calendar";
 import { button, el, field, select, toggle, valueInput } from "./dom";
-import { displayNote, isolate, localDateLabel, localDecimal, t } from "./i18n";
+import {
+  displayNote,
+  isolate,
+  localDateLabel,
+  localDecimal,
+  money,
+  t,
+} from "./i18n";
+import { displayAmount, SCALE } from "./quantity";
 import { reconstructionPanel } from "./reconstruction-ui";
-import { recentSavingsPolicy, type AnnualRow, type Save } from "./schema";
+import {
+  isBundledCurrency,
+  recentSavingsPolicy,
+  type AnnualRow,
+  type Save,
+} from "./schema";
 
 function nextUnfilledDate(model: Save, afterDate: string) {
   const filled = new Set(
@@ -34,9 +47,14 @@ function nextUnfilledDate(model: Save, afterDate: string) {
   );
 }
 
-function balanceForm(view: AnnualViewModel, row: AnnualRow) {
+function balanceForm(
+  view: AnnualViewModel,
+  row: AnnualRow,
+  nisabHintText?: string,
+) {
   const { model, save, edit } = view;
   const plan = model.annual;
+  const denomination = plan.currency ?? "EUR";
   const known = plan.schedule === "known";
   const wasUnfilled = !row.wealth && row.eligibility !== "none";
   const defaultKind = row.wealth?.kind ?? (known ? "exact" : "estimate");
@@ -48,20 +66,14 @@ function balanceForm(view: AnnualViewModel, row: AnnualRow) {
   ]);
   const lower = valueInput("wealthMin", row.wealth?.value.min ?? "");
   const upper = field(
-    t("annual-ui.highest_amount_eur").replace(
-      "EUR",
-      isolate(view.model.annual.currency ?? "EUR"),
-    ),
+    t("annual-ui.highest_amount", isolate(denomination)),
     valueInput(
       "wealthMax",
       row.wealth?.kind === "range" ? row.wealth.value.max! : "",
     ),
   );
   const recent = field(
-    t("annual-ui.recent_savings_included_above_eur").replace(
-      "EUR",
-      isolate(view.model.annual.currency ?? "EUR"),
-    ),
+    t("annual-ui.recent_savings_included_above", isolate(denomination)),
     valueInput("recentMin", row.recent ?? ""),
   );
   const recentRule = select(
@@ -81,10 +93,7 @@ function balanceForm(view: AnnualViewModel, row: AnnualRow) {
     ["review", t("annual-ui.unsure_after_major_change")],
   ]);
   const lowField = field(
-    t("annual-ui.savings_or_lower_amount_eur").replace(
-      "EUR",
-      isolate(view.model.annual.currency ?? "EUR"),
-    ),
+    t("annual-ui.savings_or_lower_amount", isolate(denomination)),
     lower,
   );
   function showFields() {
@@ -148,6 +157,9 @@ function balanceForm(view: AnnualViewModel, row: AnnualRow) {
   return form(
     t("annual-ui.savings_for", row.date),
     [
+      ...(nisabHintText
+        ? [el("p", { class: "nisab-hint" }, nisabHintText)]
+        : []),
       el(
         "div",
         { class: "fields two" },
@@ -414,6 +426,40 @@ export function savingsStage(view: AnnualViewModel, section: HTMLElement) {
         ),
       ),
     );
+  const prepared = view.fx
+    ? prepareAnnual(model, view.fx, view.metals, view.exchange)
+    : undefined;
+  const nisabBenchmarkName =
+    model.policy.nisab === "lower"
+      ? t("annual-ui.nisab_lower_label")
+      : model.policy.nisab === "gold"
+        ? t("app.gold")
+        : t("app.silver");
+  const hintForDate = (date: string): string | undefined => {
+    const threshold = prepared?.threshold(date, false);
+    if (
+      threshold &&
+      !threshold.missing &&
+      threshold.band.hi !== null &&
+      threshold.band.hi >= threshold.band.lo
+    ) {
+      const mid = (threshold.band.lo + threshold.band.hi) / 2n;
+      const formatted = money(
+        displayAmount(mid + SCALE / 200n, SCALE, 2),
+        denomination,
+      );
+      return t(
+        "annual-ui.nisab_reference_hint",
+        date,
+        formatted,
+        nisabBenchmarkName,
+      );
+    }
+    if (!isBundledCurrency(denomination)) {
+      return t("annual-ui.nisab_local_missing_hint", isolate(denomination));
+    }
+    return undefined;
+  };
   for (const date of dates) {
     const row = entries.get(date);
     const wealth = row?.wealth;
@@ -457,7 +503,7 @@ export function savingsStage(view: AnnualViewModel, section: HTMLElement) {
     section.append(
       el(
         "div",
-        { class: "annual-row" },
+        { class: isFilled ? "annual-row is-filled" : "annual-row" },
         el(
           "div",
           { class: "annual-line" },
@@ -473,12 +519,22 @@ export function savingsStage(view: AnnualViewModel, section: HTMLElement) {
                   displayHijri(ordinal(date), model.policy.offsets[0]),
                 ),
           ),
-          el("span", {}, summary),
+          el(
+            "span",
+            { class: isFilled ? "row-summary is-done" : "row-summary" },
+            summary,
+          ),
           action || known
             ? el("div", { class: "actions" }, action, known ? remove : null)
             : null,
         ),
-        isEditing ? balanceForm(view, row ?? newAnnualRow(date, known)) : null,
+        isEditing
+          ? balanceForm(
+              view,
+              row ?? newAnnualRow(date, known),
+              hintForDate(date),
+            )
+          : null,
       ),
     );
   }

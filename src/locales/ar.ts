@@ -13,7 +13,7 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.add_due_date": "إضافة الموعد",
   "annual-ui.add_interruption": "إضافة الانقطاع",
   "annual-ui.add_savings_interruption": "إضافة انقطاع للحول",
-  "annual-ui.amount_paid_eur": "المبلغ المدفوع (EUR)",
+  "annual-ui.amount_paid": "المبلغ المدفوع ({0})",
   "annual-ui.amounts_shown_are_the_smallest_and_largest":
     "يتراوح التقدير الكامل بين هذين المبلغين، ويمكنك الأخذ بالأعلى احتياطًا.",
   "annual-ui.approximate": "تقريبي",
@@ -52,6 +52,9 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.eligibility": "حالة الوجوب",
   "annual-ui.enter_interruption_dates_within_this_review_period":
     "أدخل تواريخ الانقطاع ضمن فترة المراجعة.",
+  "annual-ui.enter_local_metal_price_cta": "إدخال سعر الذهب أو الفضة ({0})",
+  "annual-ui.enter_local_metal_price_hint":
+    "أدخل سعر غرام الذهب أو الفضة بعملة {0} ليحسب الموقع النصاب تلقائيًا.",
   "annual-ui.enter_the_eligible_savings_you_had_at":
     "أدخل مدخراتك الخاضعة للزكاة في كل موعد استحقاق. وأضف تاريخًا منفصلًا لأي مال مستقل تمّ حوله في يوم آخر.",
   "annual-ui.enter_the_eligible_savings_you_had_near":
@@ -77,7 +80,7 @@ export const ar: Record<MessageKey, string> = {
     "عند نقص السجلات، اعمل بغلبة ظنّك الصادقة. والمال المستقل الذي وصلك لاحقًا، كراتب متأخّر أو هبة، له حول مستقل في الغالب.",
   "annual-ui.have_accounted_for_all_past_payments_or":
     "أدخلت كل دفعاتي السابقة (أو لم أدفع شيئًا)",
-  "annual-ui.highest_amount_eur": "الحدّ الأعلى (EUR)",
+  "annual-ui.highest_amount": "الحدّ الأعلى ({0})",
   "annual-ui.hijri_calendar_offset": "إزاحة التقويم الهجري (اختياري)",
   "annual-ui.hijri_offset_0": "٠ أيام · التقويم الهجري المدني القياسي",
   "annual-ui.hijri_offset_m1": "−١ يوم (رؤية هلال أبكر)",
@@ -101,10 +104,13 @@ export const ar: Record<MessageKey, string> = {
     "لم تجب زكاة في هذا التاريخ",
   "annual-ui.mark_no_zakat": "لا زكاة هذه السنة",
   "annual-ui.more_date_options":
-    "خيارات إضافية للتواريخ (المواعيد الدقيقة، إزاحة الهجري، الصيغ)",
+    "خيارات إضافية (المواعيد الدقيقة، إزاحة الهجري، معيار النصاب)",
   "annual-ui.more_information_is_needed": "تنقص بعض المعلومات بعد",
   "annual-ui.more_payment_options": "خيارات إضافية (نطاق، مبلغ تقريبي أو صدقة)",
+  "annual-ui.nisab_local_missing_hint":
+    "لم يُدخل سعر محلي للذهب أو الفضة بعملة {0} بعد. أضفه في الخطوة ٣، أو حدّد حالة الوجوب مباشرة أدناه.",
   "annual-ui.nisab_lower_label": "الأدنى من الذهب والفضة",
+  "annual-ui.nisab_reference_hint": "النصاب المقدّر قرب {0}: نحو {1} ({2}).",
   "annual-ui.no_payments_fast_path_hint":
     "لم تدفع أي زكاة عن هذه السنوات؟ انتقل مباشرة إلى النتيجة.",
   "annual-ui.no_payments_skip_to_estimate": "لم أدفع شيئًا، اعرض التقدير",
@@ -132,8 +138,8 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.quick_start_years": "اختيار سريع:",
   "annual-ui.range": "نطاق",
   "annual-ui.reached_nisab_again_if_known": "بلوغ النصاب مجددًا (إن عُرف)",
-  "annual-ui.recent_savings_included_above_eur":
-    "مال حديث داخل ضمن المبلغ أعلاه (EUR)",
+  "annual-ui.recent_savings_included_above":
+    "مال حديث داخل ضمن المبلغ أعلاه ({0})",
   "annual-ui.recent_savings_or_major_change":
     "خيارات إضافية (مال حديث، حالة الوجوب، ملاحظة)",
   "annual-ui.record_each_earlier_payment_once_confirm_which":
@@ -152,7 +158,7 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.save_savings": "حفظ المدخرات",
   "annual-ui.saved_balance_removed": "حُذف الرصيد المحفوظ.",
   "annual-ui.savings_for": "المدخرات بتاريخ {0}",
-  "annual-ui.savings_or_lower_amount_eur": "قيمة المدخرات (EUR)",
+  "annual-ui.savings_or_lower_amount": "قيمة المدخرات ({0})",
   "annual-ui.savings_saved": "حُفظت المدخرات.",
   "annual-ui.savings_stayed_below_nisab_through":
     "ظلّت المدخرات دون النصاب حتى {0}",
@@ -200,6 +206,8 @@ export const ar: Record<MessageKey, string> = {
   "annual.completed_hawl_reported": "ذُكر اكتمال الحول",
   "annual.confirm_recovery_or_due_date":
     "أكّد تاريخ بلوغ النصاب مجددًا أو أدخل موعد استحقاق معلومًا.",
+  "annual.enter_local_metal_price":
+    "أدخل سعر غرام الذهب أو الفضة بعملة {0} في الخطوة ٣ لحساب النصاب، أو حدّد حالة هذه السنة مباشرة.",
   "annual.enter_remembered_savings":
     "أدخل ما تتذكّره من مدخراتك أو راجع كشف حساب قريبًا من هذا التاريخ.",
   "annual.enter_the_period_you_want_to_review":
@@ -212,7 +220,7 @@ export const ar: Record<MessageKey, string> = {
   "annual.load_historical_metal_prices":
     "حمّل أسعار المعادن التاريخية أو أدخل سعرًا لهذا التاريخ.",
   "annual.load_the_market_data_saved_with_this":
-    "حمّل بيانات السوق المحفوظة مع الحساب أو اختر بيانات أخرى صراحةً.",
+    "حمّل ملف الأسعار المحفوظ مع هذا الحساب، أو اختر مصدرًا آخر.",
   "annual.matured_savings_below_nisab":
     "المدخرات التي حال عليها الحول دون النصاب التقديري",
   "annual.no_eligible_amount_remaining":
@@ -388,7 +396,7 @@ export const ar: Record<MessageKey, string> = {
   "assistant-ui.add_surrounding_balances_period_range_or_documented":
     "أضف رصيدًا تتذكّره أو نطاقًا أو ادخارًا شهريًا أعلاه لتظهر لك الاقتراحات.",
   "assistant-ui.alternatives_evaluated": "تم فحص {0} من الخيارات{1}",
-  "assistant-ui.amount_or_lower_amount_eur": "المبلغ (EUR)",
+  "assistant-ui.amount_or_lower_amount": "المبلغ ({0})",
   "assistant-ui.annual_reconstruction_proposals": "الأرصدة السنوية المقترحة",
   "assistant-ui.balance_evidence": "دقّة الرصيد",
   "assistant-ui.balance_note_optional": "ملاحظة حول الرصيد (اختياري)",
@@ -436,8 +444,8 @@ export const ar: Record<MessageKey, string> = {
     "هبة مستلَمة · مبلغ زكوي متاح ضمن هذه الأموال",
   "assistant-ui.higher": "أعلى",
   "assistant-ui.higher_estimated_scenario": "التقدير الأعلى",
-  "assistant-ui.highest_wealth_throughout_eur":
-    "الحدّ الأعلى للمال طوال الفترة (EUR)",
+  "assistant-ui.highest_wealth_throughout":
+    "الحدّ الأعلى للمال طوال الفترة ({0})",
   "assistant-ui.historical_nisab_range": "نطاق النصاب التاريخي",
   "assistant-ui.historical_valuation_basis": "نوع الأسعار المستخدمة",
   "assistant-ui.impact_difference": "فرق {0}",
@@ -456,8 +464,8 @@ export const ar: Record<MessageKey, string> = {
   "assistant-ui.leave_unknown": "تركها فارغة",
   "assistant-ui.lower": "أدنى",
   "assistant-ui.lower_estimated_scenario": "التقدير الأدنى",
-  "assistant-ui.lowest_wealth_throughout_eur":
-    "الحدّ الأدنى للمال طوال الفترة (EUR)",
+  "assistant-ui.lowest_wealth_throughout":
+    "الحدّ الأدنى للمال طوال الفترة ({0})",
   "assistant-ui.major_expense_or_extra_living_cost":
     "نفقة كبيرة أو تكاليف معيشة إضافية",
   "assistant-ui.monthly_income_or_allowance_with_percentage_saved":
@@ -578,7 +586,7 @@ export const ar: Record<MessageKey, string> = {
   "editors.enter_the_same_amount_twice_for_an":
     "أدخل المبلغ نفسه مرتين إن كان معلومًا بدقة. اترك الأعلى فارغًا إن كان مجهولًا.",
   "editors.evidence_type": "نوع السعر",
-  "editors.gold_eur_per_pure_gram": "الذهب · EUR للغرام الخالص",
+  "editors.gold_per_pure_gram": "الذهب · {0} للغرام الخالص",
   "editors.gold_or_silver_monthly_average_estimates_only":
     "متوسط الذهب أو الفضة الشهري · للتقدير فقط",
   "editors.historical_price_evidence": "الأسعار المدخلة يدويًا",
@@ -598,7 +606,7 @@ export const ar: Record<MessageKey, string> = {
   "editors.quote_for_one_date": "سعر في تاريخ معيّن",
   "editors.range_verified_throughout_the_period": "نطاق موثّق على امتداد الفترة",
   "editors.save": "حفظ {0}",
-  "editors.silver_eur_per_pure_gram": "الفضة · EUR للغرام الخالص",
+  "editors.silver_per_pure_gram": "الفضة · {0} للغرام الخالص",
   "editors.source_retrieval_date_optional": "تاريخ جلب المصدر (اختياري)",
   "editors.upper_amount": "الحدّ الأعلى",
   "editors.zakat_allocation_unknown": "زكاة · السنة غير محدّدة",
@@ -613,19 +621,70 @@ export const ar: Record<MessageKey, string> = {
     "يحتوي ملف البنك المركزي الأوروبي على أسعار صرف متعارضة.",
   "fx-files.the_ecb_snapshot_checksum_does_not_match":
     "فشل التحقّق من سلامة ملف البنك المركزي الأوروبي.",
+  "guide.close": "إغلاق الدليل",
+  "guide.current_step_heading": "الخطوة {0} — {1}",
+  "guide.how_it_works_heading": "كيف تعمل الحاسبة",
+  "guide.open_full_guide": "دليل سريع: النصاب والحول والخصوصية",
+  "guide.step1_short": "حدّد تقريبًا متى بلغت مدخراتك النصاب واختر عملتك.",
+  "guide.step1_title": "الفترة والعملة",
+  "guide.step2_short":
+    "أدخل ما كان لديك في كل سنة هجرية ولو تقريبًا، أو استعن بالتقدير.",
+  "guide.step2_title": "المدخرات السنوية",
+  "guide.step3_short":
+    "تجاوزها بنقرة إن لم تدفع شيئًا، أو سجّل الدفعات وأسعار المعادن المحلية.",
+  "guide.step3_title": "المدفوعات والنصاب",
+  "guide.step4_short":
+    "اعرض المجموع ونطاق السيناريوهات وأهم التواريخ التي تستحق المراجعة.",
+  "guide.step4_title": "التقدير والمراجعة",
+  "guide.term_currencies_body":
+    "تحسب الحاسبة نصاب EUR وUSD وGBP وCAD وCHF تلقائيًا بأسعار يومية تاريخية. ولأي عملة أخرى (مثل SAR وAED وMAD وDZD وTND وEGP وTRY وMYR وPKR وXOF) أدخل سعر غرام الذهب أو الفضة محليًا في الخطوة ٣ أو حدّد حالة كل سنة مباشرة.",
+  "guide.term_currencies_title": "جميع العملات",
+  "guide.term_gaps_body":
+    "لا يلزم وجود كل كشوف الحساب. يمكنك إدخال مبلغ تقريبي أو نطاق، أو فتح «لا تذكر رصيدًا؟» في الخطوة ٢ للتقدير من دخلك وادخارك الشهري.",
+  "guide.term_gaps_title": "نقص الكشوف البنكية",
+  "guide.term_hawl_body":
+    "سنة هجرية كاملة (نحو ٣٥٤ يومًا) تبقى فيها المدخرات فوق النصاب. وإذا نزلت دونه فأضف انقطاعًا في الخطوة ٢ ليبدأ حول جديد عند العودة إليه.",
+  "guide.term_hawl_title": "الحول (سنة قمرية)",
+  "guide.term_nisab_body":
+    "الحد الأدنى لوجوب الزكاة: قيمة ٨٥ غرامًا من الذهب أو ٥٩٥ غرامًا من الفضة. يعتمد الموقع الأدنى منهما افتراضيًا، ويمكنك اختيار الذهب أو الفضة في الخطوة ١ أو ٣.",
+  "guide.term_nisab_title": "النصاب",
+  "guide.term_privacy_body":
+    "كل الحسابات تجري داخل متصفحك دون إرسال أي بيانات للخارج. وتُحفظ مسوّدتك في هذا التبويب فقط أثناء مراجعة كشوفك، وتمسح عند إغلاقه أو بالضغط على البدء من جديد.",
+  "guide.term_privacy_title": "الخصوصية والعمل بلا إنترنت",
+  "guide.tip_step1":
+    "يكفي إدخال سنة واحدة مثل ٢٠٢٢ دون الحاجة ليوم دقيق. اختر عملتك من القائمة، أو اختر «عملة أخرى» لإدخال أي رمز عملة دولي من ٣ أحرف.",
+  "guide.tip_step2":
+    "يعرض كل تاريخ النصاب التقديري قرب ذلك اليوم. أدخل ما تتذكّره، أو اضغط «لا زكاة هذه السنة» إذا كنت دون النصاب، أو اترك السنة فارغة إن لم تتذكّرها.",
+  "guide.tip_step3":
+    "إذا لم تدفع زكاة عن هذه السنوات فاضغط «لم أدفع شيئًا، اعرض التقدير». وإن كنت تستخدم عملة محلية فافتح قسم النصاب وأسعار المعادن لإدخال سعر الغرام.",
+  "guide.tip_step4":
+    "يقع التقدير الأساسي بين التقدير الأدنى والأعلى. راجع «أهم التفاصيل التي تستحق المراجعة» لتعرف أي كشف بنكي واحد يؤثّر أكثر في النتيجة.",
+  "guide.title": "كيف تستخدم تحرّي",
+  "guide.toggle": "دليل سريع",
   "market-panel.calculation_currency": "عملة الحساب",
-  "market-panel.currency_cad": "CAD — الدولار الكندي",
-  "market-panel.currency_chf": "CHF — الفرنك السويسري",
   "market-panel.currency_coverage": "تغطية العملات",
   "market-panel.currency_coverage_explanation":
-    "اليورو يستخدم أسعار المعادن اليومية مباشرة. أما الدولار والجنيه والدولار الكندي والفرنك فتُحوَّل بأسعار البنك المركزي الأوروبي.",
-  "market-panel.currency_eur": "EUR — اليورو",
-  "market-panel.currency_gbp": "GBP — الجنيه الإسترليني",
-  "market-panel.currency_usd": "USD — الدولار الأمريكي",
+    "يستخدم اليورو أسعار المعادن اليومية مباشرة، وتُحوّل عملات USD وGBP وCAD وCHF بأسعار البنك المركزي الأوروبي اليومية.",
+  "market-panel.currency_group_automatic": "نصاب تاريخي تلقائي",
+  "market-panel.currency_group_local": "عملة محلية (بإدخال سعر الذهب أو الفضة)",
+  "market-panel.currency_other_code": "عملة أخرى (رمز ISO من ٣ أحرف)…",
+  "market-panel.custom_currency_code": "رمز العملة (٣ أحرف)",
+  "market-panel.default_local_gold_source": "سعر الذهب المحلي ({0})",
+  "market-panel.default_local_silver_source": "سعر الفضة المحلي ({0})",
+  "market-panel.local_currency_inline_note":
+    "ستُدخل مدخراتك ومدفوعاتك بعملة {0}. أضف سعر غرام الذهب أو الفضة المحلي في الخطوة ٣ لحساب النصاب تلقائيًا، أو حدّد حالة كل سنة مباشرة.",
+  "market-panel.local_price_form_help":
+    "أدخل سعر الغرام الخالص من الذهب (نصاب ٨٥ غ) أو الفضة (نصاب ٥٩٥ غ) بعملة {0} لهذه الفترة. يمكنك أيضًا إضافة أسعار لتواريخ محدّدة في القائمة أدناه.",
+  "market-panel.local_price_form_title": "سعر الذهب أو الفضة المحلي ({0})",
+  "market-panel.local_price_per_gram": "سعر الغرام الخالص ({0})",
+  "market-panel.local_price_saved": "حُفظ السعر المحلي بعملة {0}.",
+  "market-panel.local_price_source_optional": "مصدر السعر (اختياري)",
+  "market-panel.save_local_price": "حفظ السعر المحلي",
   "market-panel.start_new_calculation_to_change_currency":
     "ابدأ حسابًا جديدًا لتغيير العملة.",
   "market-panel.unsupported_currencies_note":
-    "لا تتوفّر أسعار مدمجة للريال السعودي أو الدرهم الإماراتي أو الدرهم المغربي. للعملات الأخرى، استشر أهل العلم حول اعتماد سعر نصاب محلي لكل تاريخ (أو الدولار كمرجع تقريبي للعملات المرتبطة به).",
+    "تعمل أي عملة دولية أخرى (مثل SAR وAED وMAD وDZD وTND وEGP وTRY وMYR وPKR وXOF) مباشرةً عند إدخال سعر محلي لغرام الذهب أو الفضة في الخطوة ٣، أو تحديد حالة كل سنة بنفسك.",
+  "market-panel.your_currency": "عملتك",
   "market.attested_range_to": " · نطاق موثّق من {0} إلى {1}",
   "market.dated_reference": "سعر مرجعي مؤرخ ",
   "market.ecb_closure_reference": "آخر سعر مرجعي عند إغلاق السوق · ",
@@ -880,9 +939,13 @@ export const ar: Record<MessageKey, string> = {
   "schema.enter_valid_date_or_date_window": "أدخل تاريخًا أو نطاقًا زمنيًا صالحًا.",
   "schema.enter_valid_gregorian_date_from_to":
     "أدخل تاريخًا ميلاديًا صالحًا بين ١٩٠٠ و٢١٩٩.",
+  "schema.invalid_currency_code":
+    "أدخل رمز عملة ISO صالحًا من ٣ أحرف لاتينية كبيرة (مثل EUR أو SAR أو MAD).",
   "schema.invalid_identifier": "معرّف غير صالح.",
   "schema.linked_payment_needs_due_date_use_unallocated":
     "تتطلّب الدفعة المخصّصة استحقاقًا. اختر «دون تخصيص» إذا جهلت الموعد.",
+  "schema.local_currency_cannot_use_bundled_metals":
+    "لا يمكن استخدام أسعار المعادن المضمّنة باليورو مع عملة محلية.",
   "schema.monthly_records_need_an_end_date_gross":
     "تحتاج السجلات الشهرية إلى تاريخ نهاية، ويحتاج الدخل الإجمالي أيضًا إلى النسبة المدّخرة.",
   "schema.payment_dates_must_match_the_saved_date":

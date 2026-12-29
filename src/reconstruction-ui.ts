@@ -53,10 +53,7 @@ function amounts(currency: string, low = "", upper = "") {
     "div",
     { class: "fields two" },
     field(
-      t("assistant-ui.amount_or_lower_amount_eur").replace(
-        "EUR",
-        isolate(currency),
-      ),
+      t("assistant-ui.amount_or_lower_amount", isolate(currency)),
       valueInput("low", low),
     ),
     field(t("assistant-ui.upper_amount_optional"), valueInput("high", upper)),
@@ -323,17 +320,11 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
           field(t("assistant-ui.range_ends"), date("through")),
         ),
         field(
-          t("assistant-ui.lowest_wealth_throughout_eur").replace(
-            "EUR",
-            isolate(currency),
-          ),
+          t("assistant-ui.lowest_wealth_throughout", isolate(currency)),
           valueInput("low", "", "text", true),
         ),
         field(
-          t("assistant-ui.highest_wealth_throughout_eur").replace(
-            "EUR",
-            isolate(currency),
-          ),
+          t("assistant-ui.highest_wealth_throughout", isolate(currency)),
           valueInput("high", "", "text", true),
         ),
       ],

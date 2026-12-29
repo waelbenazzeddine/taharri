@@ -3,6 +3,8 @@ import { button, el, select } from "./dom";
 import { language, t, type Language } from "./i18n";
 
 const iconPaths = {
+  guide:
+    "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.3 6.6a2.4 2.4 0 1 1 3.7 2c-.9.5-1.4 1-1.4 2v.4m0 3v.1",
   theme: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0v18m0-16 7 11m-7-7 5 8",
   pause: "M9 5v14m6-14v14",
   play: "m8 5 11 7-11 7Z",
@@ -48,7 +50,9 @@ export type MastheadOptions = {
   isHome: boolean;
   settled: boolean;
   dark: boolean;
+  guideOpen: boolean;
   onLanguage: (next: Language) => void;
+  onToggleGuide: () => void;
   onToggleTheme: () => void;
   onToggleMotion: () => void;
   saveControls: () => HTMLElement;
@@ -71,6 +75,13 @@ export function renderMasthead(opts: MastheadOptions): HTMLElement {
   );
 
   const brandName = t("app.brand_name");
+  const guideBtn = button(t("guide.toggle"), opts.onToggleGuide, "text-button");
+  guideBtn.id = "guide-control";
+  guideBtn.setAttribute("aria-expanded", String(opts.guideOpen));
+  guideBtn.setAttribute("aria-controls", "taharri-guide");
+  iconLabel(guideBtn, t("guide.toggle"));
+  guideBtn.replaceChildren(headerIcon("guide"));
+
   const themeBtn = button(
     opts.dark ? t("app.light_theme") : t("app.dark_theme"),
     opts.onToggleTheme,
@@ -109,6 +120,7 @@ export function renderMasthead(opts: MastheadOptions): HTMLElement {
       "div",
       { class: "actions top-actions" },
       localeControl,
+      guideBtn,
       themeBtn,
       motionBtn,
     ),

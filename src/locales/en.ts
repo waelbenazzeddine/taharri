@@ -11,7 +11,7 @@ export const en = {
   "annual-ui.add_due_date": "Add due date",
   "annual-ui.add_interruption": "Add interruption",
   "annual-ui.add_savings_interruption": "Add a savings interruption",
-  "annual-ui.amount_paid_eur": "Amount paid (EUR)",
+  "annual-ui.amount_paid": "Amount paid ({0})",
   "annual-ui.amounts_shown_are_the_smallest_and_largest":
     "This range spans the lowest and highest complete estimates. If you want a safety margin, pay closer to the higher amount.",
   "annual-ui.approximate": "Approximate",
@@ -50,6 +50,9 @@ export const en = {
   "annual-ui.eligibility": "Zakat status",
   "annual-ui.enter_interruption_dates_within_this_review_period":
     "Enter interruption dates within this review period.",
+  "annual-ui.enter_local_metal_price_cta": "Enter {0} gold or silver price",
+  "annual-ui.enter_local_metal_price_hint":
+    "Enter a gold or silver price per pure gram in {0} so Taharri can calculate your Nisab.",
   "annual-ui.enter_the_eligible_savings_you_had_at":
     "Enter your eligible savings on each due date. Add a separate date if independent funds completed their own lunar year on another day.",
   "annual-ui.enter_the_eligible_savings_you_had_near":
@@ -75,7 +78,7 @@ export const en = {
     "When records are missing, go with your best honest estimate. Separate money received later, like a late salary or a gift, usually has its own lunar year.",
   "annual-ui.have_accounted_for_all_past_payments_or":
     "I’ve listed all past Zakat payments (or didn’t make any)",
-  "annual-ui.highest_amount_eur": "Upper amount (EUR)",
+  "annual-ui.highest_amount": "Upper amount ({0})",
   "annual-ui.hijri_calendar_offset": "Hijri calendar offset (optional)",
   "annual-ui.hijri_offset_0": "0 days · standard civil tabular calendar",
   "annual-ui.hijri_offset_m1": "−1 day (earlier moon sighting)",
@@ -99,11 +102,15 @@ export const en = {
     "No Zakat was due on this date",
   "annual-ui.mark_no_zakat": "No Zakat due",
   "annual-ui.more_date_options":
-    "More date options (exact due dates, Hijri offset, formats)",
+    "More options (exact due dates, Hijri offset, Nisab standard)",
   "annual-ui.more_information_is_needed": "A few details are still missing",
   "annual-ui.more_payment_options":
     "More options (range, approximate amount, or charity)",
+  "annual-ui.nisab_local_missing_hint":
+    "No {0} gold or silver price recorded yet. Add one in Step 3, or mark this year’s status directly below.",
   "annual-ui.nisab_lower_label": "lower of gold and silver",
+  "annual-ui.nisab_reference_hint":
+    "Estimated Nisab near {0}: about {1} ({2}).",
   "annual-ui.no_payments_fast_path_hint":
     "Didn’t pay any Zakat during these years? Skip straight to your estimate.",
   "annual-ui.no_payments_skip_to_estimate": "No payments, see estimate",
@@ -133,8 +140,8 @@ export const en = {
   "annual-ui.quick_start_years": "Quick pick:",
   "annual-ui.range": "Range",
   "annual-ui.reached_nisab_again_if_known": "Reached Nisab again (if known)",
-  "annual-ui.recent_savings_included_above_eur":
-    "Recent money included above (EUR)",
+  "annual-ui.recent_savings_included_above":
+    "Recent money included above ({0})",
   "annual-ui.recent_savings_or_major_change":
     "More options (recent money, Zakat status, note)",
   "annual-ui.record_each_earlier_payment_once_confirm_which":
@@ -153,7 +160,7 @@ export const en = {
   "annual-ui.save_savings": "Save savings",
   "annual-ui.saved_balance_removed": "Saved balance removed.",
   "annual-ui.savings_for": "Savings for {0}",
-  "annual-ui.savings_or_lower_amount_eur": "Savings amount (EUR)",
+  "annual-ui.savings_or_lower_amount": "Savings amount ({0})",
   "annual-ui.savings_saved": "Savings saved.",
   "annual-ui.savings_stayed_below_nisab_through":
     "Savings stayed below Nisab through {0}",
@@ -204,6 +211,8 @@ export const en = {
   "annual.completed_hawl_reported": "Completed Hawl reported",
   "annual.confirm_recovery_or_due_date":
     "Confirm when savings reached Nisab again, or enter a known due date.",
+  "annual.enter_local_metal_price":
+    "Enter a gold or silver price per gram in {0} (Step 3) to calculate Nisab, or mark this year’s status directly.",
   "annual.enter_remembered_savings":
     "Enter the savings you remember or check a bank statement near this date.",
   "annual.enter_the_period_you_want_to_review":
@@ -216,7 +225,7 @@ export const en = {
   "annual.load_historical_metal_prices":
     "Load historical metal prices or enter a dated price for this due date.",
   "annual.load_the_market_data_saved_with_this":
-    "Load the market data saved with this calculation or explicitly use different data.",
+    "Load the price file saved with this calculation, or choose another source.",
   "annual.matured_savings_below_nisab": "Matured savings below estimated Nisab",
   "annual.no_eligible_amount_remaining":
     "Check your balance and recent savings: no eligible amount remains for this due date.",
@@ -390,7 +399,7 @@ export const en = {
   "assistant-ui.add_surrounding_balances_period_range_or_documented":
     "Add a balance you remember, a min/max range, or monthly savings above to generate suggestions.",
   "assistant-ui.alternatives_evaluated": "{0} options checked{1}",
-  "assistant-ui.amount_or_lower_amount_eur": "Amount (EUR)",
+  "assistant-ui.amount_or_lower_amount": "Amount ({0})",
   "assistant-ui.annual_reconstruction_proposals": "Suggested yearly balances",
   "assistant-ui.balance_evidence": "How exact is this?",
   "assistant-ui.balance_note_optional": "Balance note (optional)",
@@ -437,8 +446,7 @@ export const en = {
     "Gift received · eligible amount available to this pool",
   "assistant-ui.higher": "Higher",
   "assistant-ui.higher_estimated_scenario": "Higher estimate",
-  "assistant-ui.highest_wealth_throughout_eur":
-    "Highest wealth throughout (EUR)",
+  "assistant-ui.highest_wealth_throughout": "Highest wealth throughout ({0})",
   "assistant-ui.historical_nisab_range": "Historical Nisab range",
   "assistant-ui.historical_valuation_basis": "Price source to use",
   "assistant-ui.impact_difference": "{0} difference",
@@ -458,7 +466,7 @@ export const en = {
   "assistant-ui.leave_unknown": "Skip this year",
   "assistant-ui.lower": "Lower",
   "assistant-ui.lower_estimated_scenario": "Lower estimate",
-  "assistant-ui.lowest_wealth_throughout_eur": "Lowest wealth throughout (EUR)",
+  "assistant-ui.lowest_wealth_throughout": "Lowest wealth throughout ({0})",
   "assistant-ui.major_expense_or_extra_living_cost":
     "Major expense or extra living cost",
   "assistant-ui.monthly_income_or_allowance_with_percentage_saved":
@@ -579,7 +587,7 @@ export const en = {
   "editors.enter_the_same_amount_twice_for_an":
     "Enter the same amount twice for an exact value. Blank upper amount means unknown.",
   "editors.evidence_type": "Price period",
-  "editors.gold_eur_per_pure_gram": "Gold · EUR per pure gram",
+  "editors.gold_per_pure_gram": "Gold · {0} per pure gram",
   "editors.gold_or_silver_monthly_average_estimates_only":
     "Gold or silver monthly average · estimates only",
   "editors.historical_price_evidence": "Manual metal & currency prices",
@@ -601,7 +609,7 @@ export const en = {
   "editors.range_verified_throughout_the_period":
     "Range verified throughout the period",
   "editors.save": "Save {0}",
-  "editors.silver_eur_per_pure_gram": "Silver · EUR per pure gram",
+  "editors.silver_per_pure_gram": "Silver · {0} per pure gram",
   "editors.source_retrieval_date_optional": "Source retrieval date (optional)",
   "editors.upper_amount": "Upper amount",
   "editors.zakat_allocation_unknown": "Zakat · year not specified",
@@ -616,19 +624,72 @@ export const en = {
     "This ECB file contains conflicting exchange rates.",
   "fx-files.the_ecb_snapshot_checksum_does_not_match":
     "This ECB file failed its integrity check.",
+  "guide.close": "Close guide",
+  "guide.current_step_heading": "Step {0} — {1}",
+  "guide.how_it_works_heading": "How it works",
+  "guide.open_full_guide": "Quick guide: Nisab, Hawl & privacy",
+  "guide.step1_short":
+    "Pick roughly when your savings first passed Nisab and choose your currency.",
+  "guide.step1_title": "Period & currency",
+  "guide.step2_short":
+    "Enter what you held each lunar year, even roughly, or estimate missing gaps.",
+  "guide.step2_title": "Yearly savings",
+  "guide.step3_short":
+    "Skip in one click if you paid nothing, or add past Zakat and local metal prices.",
+  "guide.step3_title": "Payments & Nisab",
+  "guide.step4_short":
+    "See your estimate, compare scenarios, and find which old date matters most.",
+  "guide.step4_title": "Estimate & checks",
+  "guide.term_currencies_body":
+    "EUR, USD, GBP, CAD, and CHF look up daily gold and silver prices automatically. For any other currency (MAD, DZD, TND, SAR, AED, TRY, MYR, PKR, XOF…), enter a local price per gram in Step 3 or mark each year’s status directly.",
+  "guide.term_currencies_title": "Currencies worldwide",
+  "guide.term_gaps_body":
+    "Exact statements aren’t required. Enter an approximate amount, a range, or open “Can’t remember a balance?” in Step 2 to estimate from monthly savings or events.",
+  "guide.term_gaps_title": "Missing statements",
+  "guide.term_hawl_body":
+    "One full lunar year (~354 days) spent above Nisab. If your savings dropped below Nisab, add an interruption in Step 2 so the count restarts when you recovered.",
+  "guide.term_hawl_title": "Hawl (lunar year)",
+  "guide.term_nisab_body":
+    "The minimum savings threshold: 85 g of gold or 595 g of silver. Taharri defaults to the lower of the two, and you can switch to gold or silver in Step 1 or Step 3.",
+  "guide.term_nisab_title": "Nisab (threshold)",
+  "guide.term_privacy_body":
+    "Everything runs locally in your browser with zero network calls. Your work stays in this tab while you check bank statements and clears when you close the tab or click Start over.",
+  "guide.term_privacy_title": "Private & offline",
+  "guide.tip_step1":
+    "A single year like 2022 is enough—you don’t need an exact day. Pick your currency, or choose “Other currency code” for any 3-letter ISO currency.",
+  "guide.tip_step2":
+    "Each date shows the estimated Nisab around that day. Enter what you remember, click “No Zakat due” if you were below Nisab, or skip any year you aren’t sure about.",
+  "guide.tip_step3":
+    "If you haven’t paid Zakat for these years, click “No payments, see estimate”. Using a local currency? Expand Nisab & market prices below to enter a gold or silver price per gram.",
+  "guide.tip_step4":
+    "The main estimate sits between the lower and higher scenarios. Scroll to “What matters most to double-check” to see which single statement or date changes the total most.",
+  "guide.title": "How Taharri works",
+  "guide.toggle": "Quick guide",
   "market-panel.calculation_currency": "Calculation currency",
-  "market-panel.currency_cad": "CAD — Canadian Dollar",
-  "market-panel.currency_chf": "CHF — Swiss Franc",
   "market-panel.currency_coverage": "Currency coverage",
   "market-panel.currency_coverage_explanation":
-    "EUR uses daily metal prices directly. USD, GBP, CAD, and CHF also convert with ECB daily rates.",
-  "market-panel.currency_eur": "EUR — Euro",
-  "market-panel.currency_gbp": "GBP — British Pound",
-  "market-panel.currency_usd": "USD — US Dollar",
+    "EUR uses daily metal prices directly, and USD, GBP, CAD, and CHF convert with ECB daily rates.",
+  "market-panel.currency_group_automatic": "Automatic historical Nisab",
+  "market-panel.currency_group_local":
+    "Local currency (enter gold or silver price)",
+  "market-panel.currency_other_code": "Other currency (3-letter ISO code)…",
+  "market-panel.custom_currency_code": "3-letter currency code",
+  "market-panel.default_local_gold_source": "Local gold rate ({0})",
+  "market-panel.default_local_silver_source": "Local silver rate ({0})",
+  "market-panel.local_currency_inline_note":
+    "Your savings and payments will be recorded in {0}. Enter a local gold or silver price per gram in Step 3 for automatic Nisab checks, or mark each year’s status directly.",
+  "market-panel.local_price_form_help":
+    "Enter the price of 1 pure gram of gold (85 g Nisab) or silver (595 g Nisab) in {0} for this period. You can also add date-specific quotes in the list below.",
+  "market-panel.local_price_form_title": "Local gold or silver price ({0})",
+  "market-panel.local_price_per_gram": "Price per pure gram ({0})",
+  "market-panel.local_price_saved": "Local {0} metal price saved.",
+  "market-panel.local_price_source_optional": "Source note (optional)",
+  "market-panel.save_local_price": "Save local price",
   "market-panel.start_new_calculation_to_change_currency":
     "Start a new calculation to change currency.",
   "market-panel.unsupported_currencies_note":
-    "SAR, AED, and MAD don’t have built-in rate series. For other currencies, ask a scholar about using a local Nisab quote on each date (or USD as a rough guide for USD-pegged currencies).",
+    "Any other ISO currency (such as MAD, DZD, TND, SAR, AED, TRY, MYR, PKR, or XOF) works natively when you enter a local gold or silver price per gram in Step 3—or mark each year’s status yourself.",
+  "market-panel.your_currency": "your currency",
   "market.attested_range_to": " · attested range {0} to {1}",
   "market.dated_reference": "dated reference ",
   "market.ecb_closure_reference": "last reference on market closure ",
@@ -886,9 +947,13 @@ export const en = {
     "Enter a valid date or date window.",
   "schema.enter_valid_gregorian_date_from_to":
     "Enter a valid Gregorian date from 1900 to 2199.",
+  "schema.invalid_currency_code":
+    "Enter a valid 3-letter ISO currency code (such as EUR, MAD, or SAR).",
   "schema.invalid_identifier": "Invalid identifier.",
   "schema.linked_payment_needs_due_date_use_unallocated":
     "A linked payment needs a due date. Use unallocated if the date is unknown.",
+  "schema.local_currency_cannot_use_bundled_metals":
+    "Built-in EUR metal prices cannot be used with a local currency.",
   "schema.monthly_records_need_an_end_date_gross":
     "Monthly records need an end date. Gross income also needs the percentage saved.",
   "schema.payment_dates_must_match_the_saved_date":

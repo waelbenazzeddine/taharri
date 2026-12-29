@@ -1,8 +1,9 @@
 import { marketMeta } from "virtual:market-meta";
+import { isSecondaryCurrency, type SecondaryCurrency } from "./currency";
 import type { FxDataset, MetalDataset } from "./market";
 import type { CalculationCurrency } from "./schema";
 
-export type SecondaryCurrency = "GBP" | "CAD" | "CHF";
+export type { SecondaryCurrency };
 export type BundledMetalDataset = MetalDataset & {
   metadata: { last: string; retrieved: string; catalog: string };
 };
@@ -43,8 +44,7 @@ export async function ensurePrimaryMarket(): Promise<void> {
 export async function ensureAnnualExchange(
   currency: CalculationCurrency,
 ): Promise<FxDataset | undefined> {
-  if (currency !== "GBP" && currency !== "CAD" && currency !== "CHF")
-    return undefined;
+  if (!isSecondaryCurrency(currency)) return undefined;
   if (annualCache[currency]) return annualCache[currency];
   const mod =
     currency === "GBP"

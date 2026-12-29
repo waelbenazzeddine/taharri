@@ -10,6 +10,7 @@ import {
 } from "./market";
 import { ledger, paymentAssessment } from "./payments";
 import { band, product, ticks, UNKNOWN, ZERO } from "./quantity";
+import { isBundledCurrency } from "./currency";
 import type { AnnualRow, Payment, RecentSavingsPolicy, Save } from "./schema";
 
 export function currencyLocked(model: Save) {
@@ -115,12 +116,13 @@ export function prepareAnnual(
   exchange?: FxDataset,
 ) {
   const currency = model.annual.currency ?? "EUR";
+  const bundled = isBundledCurrency(currency);
   const mismatch =
     model.dataset !== data.metadata.version ||
     (model.metalDataset && model.metalDataset !== metals?.version) ||
     (model.annual.currencyDataset &&
       model.annual.currencyDataset !== exchange?.metadata.version);
-  const prices = market(model, data, metals, true);
+  const prices = market(model, data, bundled ? metals : undefined, true);
   const thresholds = [new Map<string, Quote>(), new Map<string, Quote>()];
   return {
     issue: mismatch
@@ -132,7 +134,7 @@ export function prepareAnnual(
       let quote = cache.get(date);
       if (!quote) {
         const base = prices.nisab(date, false, true, preferMonthly);
-        if (currency === "EUR" || base.missing) quote = base;
+        if (currency === "EUR" || !bundled || base.missing) quote = base;
         else if (currency === "USD") {
           const conversion = prices.quote("usd", date);
           quote = {
@@ -354,8 +356,14 @@ export function estimateAnnual(
       savings.hi !== 0n
     ) {
       row.missing = "valuation";
-      row.issue = diagnostic("annual.load_historical_metal_prices");
-      if (currency !== "EUR" && threshold.provenance.length)
+      row.issue = !isBundledCurrency(currency)
+        ? diagnostic("annual.enter_local_metal_price", currency)
+        : diagnostic("annual.load_historical_metal_prices");
+      if (
+        isBundledCurrency(currency) &&
+        currency !== "EUR" &&
+        threshold.provenance.length
+      )
         row.issue = threshold.provenance.join(" · ");
       continue;
     }

@@ -1,7 +1,8 @@
 import { displayNote, localDateLabel, localDecimal, t } from "./i18n";
 import { button, el, field, formData, select, toggle, valueInput } from "./dom";
 import {
-  calculationCurrency,
+  bundledCurrencies,
+  isBundledCurrency,
   type Range,
   type RowKey,
   type Save,
@@ -70,12 +71,19 @@ export function editor(
   const optionalDate = (fieldKey: string) =>
     String(row[fieldKey as keyof typeof row] ?? "");
 
+  const denomination = model.annual.currency ?? "EUR";
+  const bundled = isBundledCurrency(denomination);
+
   if (key === "prices") {
-    fieldSelect(t("editors.benchmark"), "kind", row.kind ?? "gold", [
-      ["gold", t("editors.gold_eur_per_pure_gram")],
-      ["silver", t("editors.silver_eur_per_pure_gram")],
-      ["usd", t("editors.currency_usd_per_eur")],
-    ]);
+    const quoteUnit = bundled ? "EUR" : denomination;
+    const priceKinds: [string, string][] = [
+      ["gold", t("editors.gold_per_pure_gram", quoteUnit)],
+      ["silver", t("editors.silver_per_pure_gram", quoteUnit)],
+    ];
+    if (bundled || row.kind === "usd") {
+      priceKinds.push(["usd", t("editors.currency_usd_per_eur")]);
+    }
+    fieldSelect(t("editors.benchmark"), "kind", row.kind ?? "gold", priceKinds);
     fieldSelect(t("editors.evidence_type"), "basis", row.basis ?? "dated", [
       ["dated", t("editors.quote_for_one_date")],
       ["period", t("editors.range_verified_throughout_the_period")],
@@ -118,7 +126,13 @@ export function editor(
       ),
     );
   } else {
-    const denomination = model.annual.currency ?? "EUR";
+    const units = [
+      ...new Set([
+        denomination,
+        ...bundledCurrencies,
+        ...(row.unit ? [row.unit] : []),
+      ]),
+    ];
     fieldSelect(t("editors.payment_type"), "kind", row.kind ?? "unallocated", [
       ["unallocated", t("editors.zakat_allocation_unknown")],
       ["zakat", t("editors.zakat_linked_to_due_date")],
@@ -129,7 +143,7 @@ export function editor(
       t("editors.payment_unit"),
       "unit",
       row.unit ?? denomination,
-      calculationCurrency.options.map((code) => [code, code]),
+      units.map((code) => [code, code]),
     );
     fieldInput(
       t("editors.earliest_payment_date_optional"),

@@ -1,10 +1,11 @@
 import { estimateAnnual, prepareAnnual } from "./annual";
 import { button, el, link } from "./dom";
-import { displayNote, localDateLabel, money, t } from "./i18n";
+import { displayNote, isolate, localDateLabel, money, t } from "./i18n";
 import type { FxDataset, MetalDataset } from "./market";
 import { COST_SCALE, displayAmount, exactPlaces, SCALE } from "./quantity";
 import type { Comparison } from "./scenarios";
 import { comparisonPanel } from "./scenarios-ui";
+import { isBundledCurrency } from "./currency";
 import type { Save } from "./schema";
 
 const MISSED_YEARS =
@@ -16,6 +17,7 @@ export type ReportView = {
   save: (model: Save, message: string, next?: number) => void;
   go: (step: number) => void;
   openDate: (date: string) => void;
+  openMarket: () => void;
   metals?: MetalDataset;
   fx?: FxDataset;
   exchange?: FxDataset;
@@ -185,11 +187,21 @@ export function annualResults(view: ReportView, section: HTMLElement) {
               () => view.go(0),
               "primary print-button",
             )
-          : button(
-              t("annual-ui.enter_your_past_savings"),
-              () => view.go(1),
-              "primary print-button",
-            ),
+          : !isBundledCurrency(denomination) &&
+              report.rows.some((row) => row.missing === "valuation")
+            ? button(
+                t(
+                  "annual-ui.enter_local_metal_price_cta",
+                  isolate(denomination),
+                ),
+                () => view.openMarket(),
+                "primary print-button",
+              )
+            : button(
+                t("annual-ui.enter_your_past_savings"),
+                () => view.go(1),
+                "primary print-button",
+              ),
     ),
     ...report.issues.map((issue) => el("p", { class: "notice" }, issue)),
   );
@@ -226,7 +238,20 @@ export function annualResults(view: ReportView, section: HTMLElement) {
                   "secondary",
                 ),
               )
-            : null,
+            : row.missing === "valuation" && !isBundledCurrency(denomination)
+              ? el(
+                  "p",
+                  {},
+                  button(
+                    t(
+                      "annual-ui.enter_local_metal_price_cta",
+                      isolate(denomination),
+                    ),
+                    () => view.openMarket(),
+                    "secondary",
+                  ),
+                )
+              : null,
           wealth
             ? el(
                 "small",
@@ -373,6 +398,12 @@ export function annualResults(view: ReportView, section: HTMLElement) {
   section.append(output);
   if (view.comparison)
     section.append(
-      comparisonPanel(view.model, view.comparison, view.save, view.openDate),
+      comparisonPanel(
+        view.model,
+        view.comparison,
+        view.save,
+        view.openDate,
+        view.openMarket,
+      ),
     );
 }

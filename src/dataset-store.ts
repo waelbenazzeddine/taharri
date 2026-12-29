@@ -1,8 +1,9 @@
+import { isSecondaryCurrency, type SecondaryCurrency } from "./currency";
 import { annualExchangeData, bundled, bundledMetals } from "./dataset";
 import type { FxDataset, MetalDataset } from "./market";
 import type { CalculationCurrency } from "./schema";
 
-export type SecondaryCurrency = "GBP" | "CAD" | "CHF";
+export type { SecondaryCurrency };
 export type BundledMetalDataset = MetalDataset & {
   metadata: { last: string; retrieved: string; catalog: string };
 };
@@ -43,7 +44,7 @@ export async function ensurePrimaryMarket(): Promise<void> {
 export async function ensureAnnualExchange(
   currency: CalculationCurrency,
 ): Promise<FxDataset | undefined> {
-  if (currency === "GBP" || currency === "CAD" || currency === "CHF") {
+  if (isSecondaryCurrency(currency)) {
     return annualExchangeData[currency];
   }
   return undefined;

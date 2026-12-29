@@ -1,6 +1,6 @@
 import { annualForm } from "./annual-input";
 import { button, el, field, select } from "./dom";
-import { localDateLabel, money, pluralText, t } from "./i18n";
+import { isolate, localDateLabel, money, pluralText, t } from "./i18n";
 import { COST_SCALE, displayAmount } from "./quantity";
 import {
   centralChoices,
@@ -8,6 +8,7 @@ import {
   methodNames,
 } from "./reconstruction";
 import { differences, type AnnualScenario, type Comparison } from "./scenarios";
+import { isBundledCurrency } from "./currency";
 import { methods, type Save, type ScenarioChoices } from "./schema";
 
 type SaveAction = (model: Save, message: string, next?: number) => void;
@@ -40,6 +41,7 @@ export function comparisonPanel(
   comparison: Comparison,
   save: SaveAction,
   openDate?: (date: string) => void,
+  openMarket?: () => void,
 ) {
   const currency = model.annual?.currency ?? "EUR";
   const eur = (amount: bigint) => formatAmount(currency, amount);
@@ -48,6 +50,9 @@ export function comparisonPanel(
   const firstMissing = central.report.rows.find(
     (row) => row.missing === "balance",
   );
+  const missingLocalValuation =
+    !isBundledCurrency(currency) &&
+    central.report.rows.some((row) => row.missing === "valuation");
   const section = el(
     "section",
     {
@@ -56,24 +61,39 @@ export function comparisonPanel(
     },
     el("h3", {}, t("assistant-ui.compare_estimates")),
     why(t("assistant-ui.these_scenarios_use_the_same_calculation_policy")),
-    firstMissing && schedules?.complete === 0
+    missingLocalValuation && openMarket
       ? el(
           "div",
           { class: "callout quick-path" },
           el(
             "p",
             {},
-            t("annual-ui.fill_missing_balance_hint", firstMissing.date),
+            t("annual-ui.enter_local_metal_price_hint", isolate(currency)),
           ),
-          openDate
-            ? button(
-                t("annual-ui.fill_missing_balance_cta", firstMissing.date),
-                () => openDate(firstMissing.date),
-                "secondary",
-              )
-            : null,
+          button(
+            t("annual-ui.enter_local_metal_price_cta", isolate(currency)),
+            () => openMarket(),
+            "secondary",
+          ),
         )
-      : null,
+      : firstMissing && schedules?.complete === 0
+        ? el(
+            "div",
+            { class: "callout quick-path" },
+            el(
+              "p",
+              {},
+              t("annual-ui.fill_missing_balance_hint", firstMissing.date),
+            ),
+            openDate
+              ? button(
+                  t("annual-ui.fill_missing_balance_cta", firstMissing.date),
+                  () => openDate(firstMissing.date),
+                  "secondary",
+                )
+              : null,
+          )
+        : null,
     schedules
       ? why(
           pluralText(schedules.evaluated, {
@@ -220,7 +240,7 @@ export function comparisonPanel(
     body.append(
       el(
         "tr",
-        {},
+        scenario === central ? { class: "scenario-central" } : {},
         el("th", { scope: "row" }, detail),
         el("td", {}, status(scenario, currency)),
       ),

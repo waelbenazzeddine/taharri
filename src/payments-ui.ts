@@ -27,10 +27,7 @@ function paymentForm({ model, save }: AnnualViewModel) {
         "div",
         { class: "fields two" },
         field(
-          t("annual-ui.amount_paid_eur").replace(
-            "EUR",
-            isolate(model.annual.currency ?? "EUR"),
-          ),
+          t("annual-ui.amount_paid", isolate(model.annual.currency ?? "EUR")),
           valueInput("paymentMin", ""),
         ),
         field(t("annual-ui.assessment_this_payment_covered"), dueSelect),

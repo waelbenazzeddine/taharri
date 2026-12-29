@@ -14,7 +14,7 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.add_due_date": "Ajouter l’échéance",
   "annual-ui.add_interruption": "Ajouter l’interruption",
   "annual-ui.add_savings_interruption": "Ajouter une interruption du hawl",
-  "annual-ui.amount_paid_eur": "Montant payé (EUR)",
+  "annual-ui.amount_paid": "Montant payé ({0})",
   "annual-ui.amounts_shown_are_the_smallest_and_largest":
     "Cette fourchette va de l’estimation la plus basse à la plus haute. Par prudence, vous pouvez vous rapprocher du montant supérieur.",
   "annual-ui.approximate": "Approximatif",
@@ -55,6 +55,10 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.eligibility": "Statut de cette année",
   "annual-ui.enter_interruption_dates_within_this_review_period":
     "Les dates d’interruption doivent être comprises dans la période examinée.",
+  "annual-ui.enter_local_metal_price_cta":
+    "Saisir le prix de l’or/argent ({0})",
+  "annual-ui.enter_local_metal_price_hint":
+    "Indiquez un prix de l’or ou de l’argent au gramme en {0} pour calculer votre nisab.",
   "annual-ui.enter_the_eligible_savings_you_had_at":
     "Indiquez votre épargne soumise à la zakat à chaque date exacte. Ajoutez une date à part si d’autres fonds ont fini leur année lunaire un autre jour.",
   "annual-ui.enter_the_eligible_savings_you_had_near":
@@ -80,7 +84,7 @@ export const fr: Record<MessageKey, string> = {
     "Quand des relevés manquent, partez de votre meilleure estimation honnête. De l’argent reçu à part, comme un salaire tardif ou un don, a en général sa propre année lunaire.",
   "annual-ui.have_accounted_for_all_past_payments_or":
     "J’ai indiqué tous mes paiements déjà versés (ou je n’en ai fait aucun)",
-  "annual-ui.highest_amount_eur": "Montant haut (EUR)",
+  "annual-ui.highest_amount": "Montant haut ({0})",
   "annual-ui.hijri_calendar_offset":
     "Décalage du calendrier hégirien (facultatif)",
   "annual-ui.hijri_offset_0": "0 jour · calendrier hégirien civil tabulaire",
@@ -105,12 +109,16 @@ export const fr: Record<MessageKey, string> = {
     "Aucune zakat n’était due à cette date",
   "annual-ui.mark_no_zakat": "Pas de zakat cette année",
   "annual-ui.more_date_options":
-    "Plus d’options de date (échéances exactes, décalage hégirien, formats)",
+    "Plus d’options (dates exactes, décalage hégirien, nisab)",
   "annual-ui.more_information_is_needed":
     "Il manque encore quelques informations",
   "annual-ui.more_payment_options":
     "Plus d’options (fourchette, montant approximatif ou aumône)",
+  "annual-ui.nisab_local_missing_hint":
+    "Aucun cours local en {0} n’est encore saisi. Ajoutez un prix de l’or ou de l’argent à l’étape 3, ou indiquez directement le statut ci-dessous.",
   "annual-ui.nisab_lower_label": "le plus bas de l’or et de l’argent",
+  "annual-ui.nisab_reference_hint":
+    "Nisab estimé vers le {0} : environ {1} ({2}).",
   "annual-ui.no_payments_fast_path_hint":
     "Vous n’avez pas payé de zakat sur ces années ? Passez directement à l’estimation.",
   "annual-ui.no_payments_skip_to_estimate": "Aucun paiement, voir l’estimation",
@@ -142,8 +150,8 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.quick_start_years": "Raccourci :",
   "annual-ui.range": "Fourchette",
   "annual-ui.reached_nisab_again_if_known": "Retour au nisab (si connu)",
-  "annual-ui.recent_savings_included_above_eur":
-    "Argent récent inclus ci-dessus (EUR)",
+  "annual-ui.recent_savings_included_above":
+    "Argent récent inclus ci-dessus ({0})",
   "annual-ui.recent_savings_or_major_change":
     "Plus d’options (argent récent, statut, note)",
   "annual-ui.record_each_earlier_payment_once_confirm_which":
@@ -162,7 +170,7 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.save_savings": "Enregistrer l’épargne",
   "annual-ui.saved_balance_removed": "Solde enregistré retiré.",
   "annual-ui.savings_for": "Épargne au {0}",
-  "annual-ui.savings_or_lower_amount_eur": "Montant épargné (EUR)",
+  "annual-ui.savings_or_lower_amount": "Montant épargné ({0})",
   "annual-ui.savings_saved": "Épargne enregistrée.",
   "annual-ui.savings_stayed_below_nisab_through":
     "L’épargne est restée sous le nisab jusqu’au {0}",
@@ -213,6 +221,8 @@ export const fr: Record<MessageKey, string> = {
   "annual.completed_hawl_reported": "Hawl complet déclaré",
   "annual.confirm_recovery_or_due_date":
     "Précisez quand l’épargne est revenue au nisab ou saisissez une échéance connue.",
+  "annual.enter_local_metal_price":
+    "Indiquez un prix de l’or ou de l’argent au gramme en {0} (étape 3) pour calculer le nisab, ou précisez le statut de cette année.",
   "annual.enter_remembered_savings":
     "Indiquez ce dont vous vous souvenez ou regardez un relevé proche de cette date.",
   "annual.enter_the_period_you_want_to_review":
@@ -225,7 +235,7 @@ export const fr: Record<MessageKey, string> = {
   "annual.load_historical_metal_prices":
     "Chargez des cours des métaux ou saisissez un prix pour cette date.",
   "annual.load_the_market_data_saved_with_this":
-    "Chargez les données de marché enregistrées avec le calcul ou choisissez-en explicitement d’autres.",
+    "Chargez les prix enregistrés avec ce calcul, ou choisissez une autre source.",
   "annual.matured_savings_below_nisab":
     "Épargne ayant accompli le hawl sous le nisab estimé",
   "annual.no_eligible_amount_remaining":
@@ -406,7 +416,7 @@ export const fr: Record<MessageKey, string> = {
   "assistant-ui.add_surrounding_balances_period_range_or_documented":
     "Ajoutez un solde connu, une fourchette ou votre épargne mensuelle ci-dessus pour voir des propositions.",
   "assistant-ui.alternatives_evaluated": "{0} options testées{1}",
-  "assistant-ui.amount_or_lower_amount_eur": "Montant (EUR)",
+  "assistant-ui.amount_or_lower_amount": "Montant ({0})",
   "assistant-ui.annual_reconstruction_proposals": "Soldes annuels proposés",
   "assistant-ui.balance_evidence": "Précision du solde",
   "assistant-ui.balance_note_optional": "Note sur le solde (facultatif)",
@@ -457,8 +467,8 @@ export const fr: Record<MessageKey, string> = {
     "Don reçu · montant éligible disponible dans ce patrimoine",
   "assistant-ui.higher": "Supérieur",
   "assistant-ui.higher_estimated_scenario": "Estimation haute",
-  "assistant-ui.highest_wealth_throughout_eur":
-    "Patrimoine maximal sur la période (EUR)",
+  "assistant-ui.highest_wealth_throughout":
+    "Patrimoine maximal sur la période ({0})",
   "assistant-ui.historical_nisab_range": "Fourchette de nisab historique",
   "assistant-ui.historical_valuation_basis": "Type de cours utilisé",
   "assistant-ui.impact_difference": "écart de {0}",
@@ -478,8 +488,8 @@ export const fr: Record<MessageKey, string> = {
   "assistant-ui.leave_unknown": "Laisser vide",
   "assistant-ui.lower": "Inférieur",
   "assistant-ui.lower_estimated_scenario": "Estimation basse",
-  "assistant-ui.lowest_wealth_throughout_eur":
-    "Patrimoine minimal sur la période (EUR)",
+  "assistant-ui.lowest_wealth_throughout":
+    "Patrimoine minimal sur la période ({0})",
   "assistant-ui.major_expense_or_extra_living_cost":
     "Dépense importante ou charges supplémentaires",
   "assistant-ui.monthly_income_or_allowance_with_percentage_saved":
@@ -604,7 +614,7 @@ export const fr: Record<MessageKey, string> = {
   "editors.enter_the_same_amount_twice_for_an":
     "Saisissez le même montant deux fois s’il est exact. Laissez le maximum vide s’il est inconnu.",
   "editors.evidence_type": "Type de cours",
-  "editors.gold_eur_per_pure_gram": "Or · EUR par gramme fin",
+  "editors.gold_per_pure_gram": "Or · {0} par gramme fin",
   "editors.gold_or_silver_monthly_average_estimates_only":
     "Moyenne mensuelle d’or ou d’argent · estimation uniquement",
   "editors.historical_price_evidence": "Cours saisis manuellement",
@@ -627,7 +637,7 @@ export const fr: Record<MessageKey, string> = {
   "editors.range_verified_throughout_the_period":
     "Fourchette vérifiée sur toute la période",
   "editors.save": "Enregistrer {0}",
-  "editors.silver_eur_per_pure_gram": "Argent · EUR par gramme fin",
+  "editors.silver_per_pure_gram": "Argent · {0} par gramme fin",
   "editors.source_retrieval_date_optional":
     "Date de récupération de la source (facultatif)",
   "editors.upper_amount": "Montant maximal",
@@ -643,19 +653,73 @@ export const fr: Record<MessageKey, string> = {
     "Le fichier BCE contient des taux contradictoires.",
   "fx-files.the_ecb_snapshot_checksum_does_not_match":
     "La clé de vérification du fichier BCE ne correspond pas.",
+  "guide.close": "Fermer le guide",
+  "guide.current_step_heading": "Étape {0} — {1}",
+  "guide.how_it_works_heading": "Comment ça marche",
+  "guide.open_full_guide": "Guide rapide : nisab, hawl et vie privée",
+  "guide.step1_short":
+    "Indiquez vers quand votre épargne a atteint le nisab et choisissez votre devise.",
+  "guide.step1_title": "Période et devise",
+  "guide.step2_short":
+    "Saisissez ce que vous aviez chaque année lunaire, même approximativement.",
+  "guide.step2_title": "Épargne par année",
+  "guide.step3_short":
+    "Passez en un clic si vous n’avez rien payé, ou déclarez paiements et prix locaux.",
+  "guide.step3_title": "Paiements et nisab",
+  "guide.step4_short":
+    "Consultez l’estimation, la fourchette de scénarios et les dates à vérifier en priorité.",
+  "guide.step4_title": "Estimation et suivi",
+  "guide.term_currencies_body":
+    "EUR, USD, GBP, CAD et CHF utilisent automatiquement les cours quotidiens de l’or et de l’argent. Pour toute autre devise (MAD, DZD, TND, SAR, AED, TRY, MYR, PKR, XOF…), saisissez un prix local au gramme à l’étape 3 ou indiquez le statut de chaque année.",
+  "guide.term_currencies_title": "Toutes les devises",
+  "guide.term_gaps_body":
+    "Pas besoin de relevés complets. Saisissez un montant approximatif, une fourchette, ou ouvrez « Un solde manque ? » à l’étape 2 pour estimer à partir de votre épargne mensuelle.",
+  "guide.term_gaps_title": "Relevés manquants",
+  "guide.term_hawl_body":
+    "Une année lunaire complète (~354 jours) au-dessus du nisab. Si votre épargne est repassée en dessous, signalez l’interruption à l’étape 2 pour faire repartir le compte.",
+  "guide.term_hawl_title": "Hawl (année lunaire)",
+  "guide.term_nisab_body":
+    "Le seuil minimal d’épargne : 85 g d’or ou 595 g d’argent. Par défaut Taharri retient le plus bas des deux, et vous pouvez choisir l’or ou l’argent à l’étape 1 ou 3.",
+  "guide.term_nisab_title": "Nisab (seuil minimal)",
+  "guide.term_privacy_body":
+    "Tout tourne dans votre navigateur sans rien envoyer en ligne. Votre brouillon reste dans cet onglet le temps de consulter vos relevés et s’efface à la fermeture ou avec Tout effacer.",
+  "guide.term_privacy_title": "Privé et hors ligne",
+  "guide.tip_step1":
+    "Une simple année comme 2022 suffit : inutile de connaître le jour exact. Choisissez votre devise, ou « Autre devise » pour n’importe quel code ISO à 3 lettres.",
+  "guide.tip_step2":
+    "Chaque date affiche le nisab estimé autour de ce jour. Indiquez ce dont vous vous souvenez, cliquez sur « Pas de zakat cette année » si vous étiez en dessous, ou laissez vide en cas de doute.",
+  "guide.tip_step3":
+    "Si vous n’avez rien versé sur ces années, cliquez sur « Aucun paiement, voir l’estimation ». Avec une devise locale, ouvrez Nisab et cours des métaux pour indiquer le prix local du gramme.",
+  "guide.tip_step4":
+    "L’estimation principale se situe entre l’estimation basse et haute. Regardez « Ce qui vaut la peine d’être vérifié » pour savoir quel relevé bancaire changerait le plus le résultat.",
+  "guide.title": "Comment utiliser Taharri",
+  "guide.toggle": "Guide rapide",
   "market-panel.calculation_currency": "Devise du calcul",
-  "market-panel.currency_cad": "CAD — Dollar canadien",
-  "market-panel.currency_chf": "CHF — Franc suisse",
   "market-panel.currency_coverage": "Couverture des devises",
   "market-panel.currency_coverage_explanation":
-    "L’EUR utilise directement les cours quotidiens des métaux. USD, GBP, CAD et CHF ajoutent les taux quotidiens de la BCE.",
-  "market-panel.currency_eur": "EUR — Euro",
-  "market-panel.currency_gbp": "GBP — Livre sterling",
-  "market-panel.currency_usd": "USD — Dollar américain",
+    "L’EUR utilise directement les cours quotidiens des métaux ; USD, GBP, CAD et CHF ajoutent les taux quotidiens de la BCE.",
+  "market-panel.currency_group_automatic": "Nisab historique automatique",
+  "market-panel.currency_group_local":
+    "Devise locale (prix de l’or ou de l’argent à saisir)",
+  "market-panel.currency_other_code": "Autre devise (code ISO à 3 lettres)…",
+  "market-panel.custom_currency_code": "Code devise (3 lettres)",
+  "market-panel.default_local_gold_source": "Prix local de l’or ({0})",
+  "market-panel.default_local_silver_source": "Prix local de l’argent ({0})",
+  "market-panel.local_currency_inline_note":
+    "Votre épargne et vos paiements seront saisis en {0}. Indiquez un prix local de l’or ou de l’argent au gramme à l’étape 3 pour calculer le nisab, ou précisez le statut de chaque année.",
+  "market-panel.local_price_form_help":
+    "Indiquez le prix d’un gramme fin d’or (nisab : 85 g) ou d’argent (nisab : 595 g) en {0} pour cette période. Vous pouvez aussi ajouter des cours datés ci-dessous.",
+  "market-panel.local_price_form_title":
+    "Prix local de l’or ou de l’argent ({0})",
+  "market-panel.local_price_per_gram": "Prix par gramme fin ({0})",
+  "market-panel.local_price_saved": "Prix local en {0} enregistré.",
+  "market-panel.local_price_source_optional": "Source (facultatif)",
+  "market-panel.save_local_price": "Enregistrer ce prix",
   "market-panel.start_new_calculation_to_change_currency":
     "Lancez un nouveau calcul pour changer de devise.",
   "market-panel.unsupported_currencies_note":
-    "Pas de série intégrée pour le SAR, l’AED ou le MAD. Pour une autre devise, demandez conseil sur l’usage d’un cours local du nisab (ou d’un équivalent USD à titre indicatif pour les devises liées au dollar).",
+    "Toute autre devise ISO (MAD, DZD, TND, SAR, AED, TRY, MYR, PKR, XOF…) fonctionne directement : il suffit d’indiquer un prix local au gramme d’or ou d’argent à l’étape 3, ou le statut de chaque année.",
+  "market-panel.your_currency": "votre devise",
   "market.attested_range_to": " · fourchette vérifiée du {0} au {1}",
   "market.dated_reference": "cours de référence daté ",
   "market.ecb_closure_reference": "dernier cours connu lors de la fermeture · ",
@@ -918,9 +982,13 @@ export const fr: Record<MessageKey, string> = {
     "Saisissez une date ou une période valide.",
   "schema.enter_valid_gregorian_date_from_to":
     "Saisissez une date grégorienne valide de 1900 à 2199.",
+  "schema.invalid_currency_code":
+    "Saisissez un code devise ISO valide de 3 lettres (ex. EUR, MAD ou SAR).",
   "schema.invalid_identifier": "Identifiant invalide.",
   "schema.linked_payment_needs_due_date_use_unallocated":
     "Un paiement affecté exige une échéance. Choisissez « sans affectation » si l’échéance est inconnue.",
+  "schema.local_currency_cannot_use_bundled_metals":
+    "Les cours intégrés en EUR ne peuvent pas être utilisés avec une devise locale.",
   "schema.monthly_records_need_an_end_date_gross":
     "Les entrées mensuelles nécessitent une date de fin. Pour le revenu brut, indiquez aussi la part épargnée.",
   "schema.payment_dates_must_match_the_saved_date":

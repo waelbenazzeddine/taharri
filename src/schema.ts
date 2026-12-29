@@ -1,8 +1,25 @@
+import {
+  bundledCurrencies,
+  isBundledCurrency,
+  isSecondaryCurrency,
+  secondaryCurrencies,
+  type BundledCurrency,
+  type SecondaryCurrency,
+} from "./currency";
 import { diagnostic } from "./i18n";
 import { z } from "zod";
 import { isCivil, ordinal } from "./calendar";
 import { reviewStart, validDateWindow, workingDate } from "./approximate-date";
 import { ticks } from "./quantity";
+
+export {
+  bundledCurrencies,
+  isBundledCurrency,
+  isSecondaryCurrency,
+  secondaryCurrencies,
+  type BundledCurrency,
+  type SecondaryCurrency,
+};
 
 z.config({ jitless: true });
 
@@ -36,7 +53,9 @@ const dateWindow = z
     error: () => diagnostic("schema.enter_valid_date_or_date_window"),
   });
 
-export const calculationCurrency = z.enum(["EUR", "USD", "GBP", "CAD", "CHF"]);
+export const calculationCurrency = z.string().regex(/^[A-Z]{3}$/, {
+  error: () => diagnostic("schema.invalid_currency_code"),
+});
 export type CalculationCurrency = z.infer<typeof calculationCurrency>;
 export const benchmark = z.enum(["gold", "silver", "lower"]);
 export const priceKind = z.enum(["gold", "silver", "usd"]);
@@ -256,7 +275,7 @@ export const saveSchema = saveShape.superRefine((model, ctx) => {
   const annualPlan = model.annual;
   const currency = annualPlan.currency ?? "EUR";
   if (
-    ["GBP", "CAD", "CHF"].includes(currency)
+    isSecondaryCurrency(currency)
       ? !annualPlan.currencyDataset?.startsWith(
           `ecb-${currency.toLowerCase()}-`,
         )
@@ -265,6 +284,12 @@ export const saveSchema = saveShape.superRefine((model, ctx) => {
     problem(
       ["annual", "currencyDataset"],
       diagnostic("schema.currency_dataset_mismatch"),
+    );
+
+  if (!isBundledCurrency(currency) && model.metalDataset !== undefined)
+    problem(
+      ["metalDataset"],
+      diagnostic("schema.local_currency_cannot_use_bundled_metals"),
     );
 
   if (

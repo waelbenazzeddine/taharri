@@ -1,5 +1,6 @@
 import { annualResults } from "./annual-report-ui";
 import { button, el } from "./dom";
+import { howItWorksStrip } from "./guide-ui";
 import { t } from "./i18n";
 import type { FxDataset, MetalDataset } from "./market";
 import { paymentsStage } from "./payments-ui";
@@ -19,6 +20,9 @@ export type AnnualViewModel = {
   ) => void;
   go: (step: number) => void;
   openDate: (date: string) => void;
+  openGuide: () => void;
+  openMarket: () => void;
+  guideOpen: boolean;
   editDate?: string;
   edit: (date?: string) => void;
   prices: HTMLElement;
@@ -45,6 +49,9 @@ export function annualView(view: AnnualViewModel) {
   const section = el(
     "section",
     { class: "stage annual-stage" },
+    ...(view.step === 0 && !view.model.annual.started && !view.guideOpen
+      ? [howItWorksStrip(view.openGuide)]
+      : []),
     el("h2", {}, headings()[view.step]),
   );
   if (view.step === 0) section.append(periodStage(view));

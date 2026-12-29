@@ -13,9 +13,15 @@ import {
   reviewStart,
 } from "./approximate-date";
 import { anniversary, civil, ordinal, toHijri } from "./calendar";
+import { marketMeta } from "./dataset-store";
 import { button, el, field, select } from "./dom";
 import { localDecimal, t } from "./i18n";
-import { calculationCurrency } from "./schema";
+import {
+  benchmark,
+  calculationCurrency,
+  isBundledCurrency,
+  isSecondaryCurrency,
+} from "./schema";
 import { localDate } from "./storage";
 
 /**
@@ -99,7 +105,8 @@ export function periodStage(view: AnnualViewModel) {
   const hasAdvancedPeriod =
     plan.schedule === "known" ||
     Boolean(plan.start?.preferred) ||
-    currentOffset !== "0";
+    currentOffset !== "0" ||
+    model.policy.nisab !== "lower";
   const editor = form(
     t("annual-ui.historical_period"),
     [
@@ -133,16 +140,24 @@ export function periodStage(view: AnnualViewModel) {
             t("annual-ui.preferred_first_date_optional"),
             dateInput("preferred", plan.start?.preferred ?? ""),
           ),
-        ),
-        field(
-          t("annual-ui.hijri_calendar_offset"),
-          select("calendarOffset", currentOffset, [
-            ["0", t("annual-ui.hijri_offset_0")],
-            ["-2", t("annual-ui.hijri_offset_m2")],
-            ["-1", t("annual-ui.hijri_offset_m1")],
-            ["1", t("annual-ui.hijri_offset_p1")],
-            ["2", t("annual-ui.hijri_offset_p2")],
-          ]),
+          field(
+            t("annual-ui.hijri_calendar_offset"),
+            select("calendarOffset", currentOffset, [
+              ["0", t("annual-ui.hijri_offset_0")],
+              ["-2", t("annual-ui.hijri_offset_m2")],
+              ["-1", t("annual-ui.hijri_offset_m1")],
+              ["1", t("annual-ui.hijri_offset_p1")],
+              ["2", t("annual-ui.hijri_offset_p2")],
+            ]),
+          ),
+          field(
+            t("app.monetary_nisab"),
+            select("periodNisab", model.policy.nisab, [
+              ["lower", t("app.lower_of_gold_and_silver")],
+              ["silver", t("app.silver")],
+              ["gold", t("app.gold")],
+            ]),
+          ),
         ),
         el("p", {}, dateHelp()),
         el("p", {}, t("annual-ui.approximate_date_midpoint_note")),
@@ -153,14 +168,20 @@ export function periodStage(view: AnnualViewModel) {
       const first = value(data, "from");
       const to = value(data, "to");
       const current = plan.currency ?? "EUR";
+      const rawCurrency = value(data, "currency") || current;
       const currency = calculationCurrency.parse(
-        value(data, "currency") || current,
+        rawCurrency === "CUSTOM"
+          ? value(data, "customCurrency").toUpperCase()
+          : rawCurrency,
       );
       if (currency !== current && currencyLocked(model))
         throw new Error(
           t("market-panel.start_new_calculation_to_change_currency"),
         );
       const offset = Number(value(data, "calendarOffset") || "0");
+      const nisab = benchmark.parse(
+        value(data, "periodNisab") || model.policy.nisab,
+      );
       const schedule =
         value(data, "schedule") === "known" ? "known" : "estimate";
       const startWindow = parseDateWindow(
@@ -183,12 +204,20 @@ export function periodStage(view: AnnualViewModel) {
         plan.paymentsThrough && plan.paymentsThrough >= to
           ? plan.paymentsThrough
           : undefined;
+      const currencyChanged = currency !== current;
+      const bundled = isBundledCurrency(currency);
       save(
         {
           ...model,
           period: { from, to },
+          metalDataset: currencyChanged
+            ? bundled
+              ? (model.metalDataset ?? marketMeta.metals.version)
+              : undefined
+            : model.metalDataset,
           policy: {
             ...model.policy,
+            nisab,
             offsets: [offset],
             paymentsComplete: model.policy.paymentsComplete && !periodChanged,
           },
@@ -199,12 +228,14 @@ export function periodStage(view: AnnualViewModel) {
             yearOnly: undefined,
             start: startWindow,
             paymentsThrough,
-            ...(currency === current
-              ? {}
-              : {
+            ...(currencyChanged
+              ? {
                   currency: currency === "EUR" ? undefined : currency,
-                  currencyDataset: view.currencyVersions[currency],
-                }),
+                  currencyDataset: isSecondaryCurrency(currency)
+                    ? view.currencyVersions[currency]
+                    : undefined,
+                }
+              : {}),
           },
         },
         "",
