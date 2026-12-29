@@ -9,7 +9,7 @@ import {
 import { button, el, field, link, select } from "./dom";
 import { readFxFile } from "./fx-files";
 import { language, localDateLabel, localDecimal, t } from "./i18n";
-import type { FxDataset, MetalDataset } from "./market";
+import { localizedSource, type FxDataset, type MetalDataset } from "./market";
 import { CBAR_PAGE, loadMetalFiles, PINK_FILE, PINK_PAGE } from "./metal-files";
 import {
   calculationCurrency,
@@ -246,7 +246,7 @@ export function marketPanel(ctx: MarketContext) {
           { class: "muted" },
           t(
             "app.market_records_summary",
-            active.source,
+            localizedSource(active.source),
             active.frequency === "monthly"
               ? t("app.monthly_averages_for_estimates")
               : t("app.dated_reference_quotes"),

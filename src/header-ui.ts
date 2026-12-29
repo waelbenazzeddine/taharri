@@ -78,6 +78,7 @@ export function renderMasthead(opts: MastheadOptions): HTMLElement {
     "text-button",
   );
   themeBtn.id = "theme-control";
+  themeBtn.setAttribute("aria-pressed", String(opts.dark));
   iconLabel(themeBtn, opts.dark ? t("app.light_theme") : t("app.dark_theme"));
   themeBtn.replaceChildren(headerIcon("theme"));
 

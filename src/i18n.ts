@@ -101,6 +101,10 @@ export function hasMessage(id: string): id is MessageId {
   return id in getCatalog(current);
 }
 
+export function displayNote(note: string): string {
+  return hasMessage(note) ? t(note) : note;
+}
+
 export function t(id: MessageId, ...parameters: MessageParameter[]) {
   const pattern = getCatalog(current)[id];
   if (!parameters.length) return pattern;

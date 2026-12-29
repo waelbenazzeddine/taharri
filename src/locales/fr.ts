@@ -78,6 +78,13 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.have_accounted_for_all_past_payments_or":
     "J’ai pris en compte tous les paiements antérieurs ou je n’en ai effectué aucun",
   "annual-ui.highest_amount_eur": "Montant maximal (EUR)",
+  "annual-ui.hijri_calendar_offset":
+    "Décalage du calendrier hégirien (facultatif)",
+  "annual-ui.hijri_offset_0": "0 jour · calendrier hégirien civil tabulaire",
+  "annual-ui.hijri_offset_m1": "−1 jour (observation lunaire plus tôt)",
+  "annual-ui.hijri_offset_m2": "−2 jours (observation lunaire plus tôt)",
+  "annual-ui.hijri_offset_p1": "+1 jour (observation lunaire plus tard)",
+  "annual-ui.hijri_offset_p2": "+2 jours (observation lunaire plus tard)",
   "annual-ui.historical_nisab": "Nisab historique ",
   "annual-ui.historical_period": "Période historique",
   "annual-ui.how_well_do_you_know_the_amount": "Précision du montant",
@@ -184,7 +191,7 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.you_can_leave_the_date_or_amount":
     "{0} La date et le montant peuvent rester vides.",
   "annual-ui.younger_independent_savings_excluded_eur":
-    "Épargne récente indépendante exclue · EUR {0}",
+    "Épargne récente indépendante exclue · {0}",
   "annual-ui.your_missed_zakat": "Zakat des années précédentes",
   "annual-ui.zakat_or_possible_zakat": "Zakat confirmée ou possible",
   "annual.add_the_dates_when_zakat_actually_fell":
@@ -226,7 +233,7 @@ export const fr: Record<MessageKey, string> = {
   "annual.recent_policy_review":
     "Exclure du total automatique les dates ambiguës à arbitrer",
   "annual.recent_savings_included_above_note":
-    "Épargne récente incluse dans le hawl selon la règle choisie : {0} EUR",
+    "Épargne récente incluse dans le hawl selon la règle choisie · {0}",
   "annual.recent_savings_included_under_policy":
     "Le {0}, l’épargne récente a été incluse dans le hawl selon la règle choisie ; son exclusion ferait passer le solde mature sous le nisab.",
   "annual.recent_savings_leave_below_nisab":
@@ -640,10 +647,11 @@ export const fr: Record<MessageKey, string> = {
   "market-panel.start_new_calculation_to_change_currency":
     "Lancez un nouveau calcul pour changer de devise.",
   "market-panel.unsupported_currencies_note":
-    "Aucune série intégrée validée pour le SAR, l’AED ou le MAD.",
+    "Aucune série intégrée validée pour le SAR, l’AED ou le MAD. Pour une autre devise, demandez conseil sur l’usage d’un cours local daté du nisab (ou d’un équivalent USD à titre purement indicatif pour les devises arrimées au dollar).",
   "market.attested_range_to": " · fourchette vérifiée du {0} au {1}",
   "market.dated_reference": "cours de référence daté ",
   "market.ecb_closure_reference": "dernier cours connu lors de la fermeture · ",
+  "market.ecb_pair_reference": "BCE {0}/EUR · {1}",
   "market.ecb_reference_observation": "cours de référence du ",
   "market.ecb_usd_per_eur": "BCE, USD par EUR · {0}{1}",
   "market.manual_quote": " · cours saisi au {0}",
@@ -654,6 +662,9 @@ export const fr: Record<MessageKey, string> = {
   "market.overlapping_price_evidence_is_contradictory":
     "Les cours de {0} qui se recoupent se contredisent.",
   "market.retrieved_on": " · récupération le {0}",
+  "market.source_cbar": "Banque centrale d’Azerbaïdjan",
+  "market.source_nbu": "Banque nationale d’Ukraine",
+  "market.source_world_bank": "Banque mondiale (Pink Sheet)",
   "metal-files.conflicting_cbar_reference_quotes_on":
     "Cours de référence CBAR contradictoires au {0}.",
   "metal-files.duplicate_workbook_entry": "Entrée dupliquée dans le classeur.",
@@ -772,6 +783,8 @@ export const fr: Record<MessageKey, string> = {
     "Vérifiez le retour de l’épargne au nisab ou confirmez qu’elle est restée en dessous.",
   "scenarios.check_when_total_eligible_savings_fell_below":
     "Vérifiez quand l’épargne totale éligible est passée sous le nisab.",
+  "scenarios.check_younger_savings_rule_question":
+    "Vérifiez auprès d’un avis compétent si l’épargne récente indépendante doit être exclue du test du nisab (solde mature seul) ou incluse dans le hawl en cours.",
   "scenarios.combined_early_drop_and_late_recovery":
     "Baisse précoce et retour tardif au nisab",
   "scenarios.combined_schedule_and_event_dates":
@@ -783,7 +796,18 @@ export const fr: Record<MessageKey, string> = {
     "Cours datés et moyennes mensuelles",
   "scenarios.eligibility_changed": "Éligibilité modifiée",
   "scenarios.event_dates": "Dates des événements · {0}",
-  "scenarios.event_near": "Événement ({0}) proche du {1}",
+  "scenarios.event_kind_eligible_purchase": "Achat d’actif éligible",
+  "scenarios.event_kind_expense": "Dépense importante",
+  "scenarios.event_kind_gift": "Don reçu",
+  "scenarios.event_kind_independent": "Acquisition indépendante",
+  "scenarios.event_kind_inheritance": "Héritage",
+  "scenarios.event_kind_monthly_income": "Revenu mensuel",
+  "scenarios.event_kind_monthly_savings": "Épargne mensuelle nette",
+  "scenarios.event_kind_sale": "Produit de vente",
+  "scenarios.event_kind_transfer": "Virement interne",
+  "scenarios.event_kind_valuation_fall": "Baisse de valorisation",
+  "scenarios.event_kind_valuation_rise": "Hausse de valorisation",
+  "scenarios.event_near": "{0} proche du {1}",
   "scenarios.find_receipt_or_plausible_range_for_what":
     "Cherchez un reçu ou une fourchette plausible du montant payé.",
   "scenarios.first_qualifying_date": "Date de franchissement du nisab · {0}",
@@ -846,6 +870,8 @@ export const fr: Record<MessageKey, string> = {
     "Le sous-total confirmé ne constitue pas une borne inférieure et ne couvre pas les dates, soldes ou paiements inconnus.",
   "scenarios.unknown_recovery_after": "Retour au nisab non daté après le {0}",
   "scenarios.working_values": "valeurs retenues",
+  "scenarios.younger_savings_rule_impact":
+    "Règle d’épargne récente (mal mustafad)",
   "schema.an_edited_proposal_needs_saved_amount_or":
     "Une proposition modifiée doit comporter un montant ou une fourchette enregistrés.",
   "schema.calendar_offsets_must_be_unique":

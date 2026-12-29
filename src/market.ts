@@ -51,6 +51,16 @@ export interface MetalDataset {
 
 export const NISAB_MASS = { gold: 85n, silver: 595n };
 
+export function localizedSource(source: string): string {
+  if (source === "National Bank of Ukraine")
+    return diagnostic("market.source_nbu");
+  if (source === "World Bank Pink Sheet")
+    return diagnostic("market.source_world_bank");
+  if (source === "Central Bank of Azerbaijan")
+    return diagnostic("market.source_cbar");
+  return source;
+}
+
 export function priceConflict(input: Save) {
   const entries = input.prices
     .filter((entry) => entry.basis !== "monthly-average")
@@ -226,7 +236,7 @@ export function market(
       hi: ticks(row?.[index + 2] ?? value),
     };
     const provenance = [
-      metals!.source +
+      localizedSource(metals!.source) +
         " · " +
         (monthly
           ? diagnostic("market.monthly_average")

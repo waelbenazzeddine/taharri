@@ -1,28 +1,22 @@
-import { isolate, localDateLabel, localDecimal, money, t } from "./i18n";
-import {
-  annualDates,
-  currencyLocked,
-  estimateAnnual,
-  newAnnualRow,
-  prepareAnnual,
-} from "./annual";
+import { displayNote, isolate, localDateLabel, t } from "./i18n";
+import { annualDates, currencyLocked, newAnnualRow } from "./annual";
 import {
   annualForm as form,
   dateHelp,
   dateText,
   formValue as value,
 } from "./annual-input";
+import { amountRange, annualResults } from "./annual-report-ui";
 import {
   dateWindowText,
   parseDateWindow,
   reviewStart,
   workingDate,
 } from "./approximate-date";
-import { comparisonPanel, reconstructionPanel } from "./assistant-ui";
+import { reconstructionPanel } from "./assistant-ui";
 import { displayHijri, ordinal } from "./calendar";
-import { button, el, field, link, select, toggle, valueInput } from "./dom";
+import { button, el, field, select, toggle, valueInput } from "./dom";
 import type { FxDataset, MetalDataset } from "./market";
-import { COST_SCALE, displayAmount, exactPlaces, SCALE } from "./quantity";
 import {
   calculationCurrency,
   recentSavingsPolicy,
@@ -54,9 +48,6 @@ type View = {
   retryComparison: () => void;
 };
 
-const MISSED_YEARS =
-  "https://binbaz.org.sa/fatwas/11692/كيفية-التوبة-لمن-امتنع-عن-إخراج-الزكاة-لعدة-سنوات";
-const MISSED_AMOUNTS = "https://old.binothaimeen.net/content/7920";
 const headings = () => [
   t("annual-ui.choose_the_period"),
   t("annual-ui.enter_your_past_savings"),
@@ -72,7 +63,8 @@ function dateInput(name: string, initial = "", required = false) {
 
 function period(view: View) {
   const { model, save } = view;
-  const plan = model.annual!;
+  const plan = model.annual;
+  const currentOffset = String(model.policy.offsets[0] ?? 0);
   const start = dateText(
     "from",
     plan.start
@@ -108,10 +100,23 @@ function period(view: View) {
       el("p", { class: "muted period-hint" }, t("annual-ui.period_hint")),
       el(
         "details",
-        { class: "inline-help" },
+        {
+          class: "inline-help",
+          ...(currentOffset !== "0" ? { open: "" } : {}),
+        },
         el("summary", {}, t("annual-ui.date_formats")),
         el("p", {}, dateHelp()),
         el("p", {}, t("annual-ui.approximate_date_midpoint_note")),
+        field(
+          t("annual-ui.hijri_calendar_offset"),
+          select("calendarOffset", currentOffset, [
+            ["0", t("annual-ui.hijri_offset_0")],
+            ["-2", t("annual-ui.hijri_offset_m2")],
+            ["-1", t("annual-ui.hijri_offset_m1")],
+            ["1", t("annual-ui.hijri_offset_p1")],
+            ["2", t("annual-ui.hijri_offset_p2")],
+          ]),
+        ),
       ),
     ],
     t("annual-ui.continue_to_savings"),
@@ -126,18 +131,25 @@ function period(view: View) {
         throw new Error(
           t("market-panel.start_new_calculation_to_change_currency"),
         );
+      const offset = Number(value(data, "calendarOffset") || "0");
       const schedule =
         value(data, "schedule") === "known" ? "known" : "estimate";
-      const start = parseDateWindow(
+      const startWindow = parseDateWindow(
         first,
         value(data, "preferred"),
-        model.policy.offsets[0],
+        offset,
       );
-      if (start.from > to || (start.preferred && start.preferred > to))
+      if (
+        startWindow.from > to ||
+        (startWindow.preferred && startWindow.preferred > to)
+      )
         throw new Error(t("annual-ui.the_first_date_or_preferred_date_must"));
-      const from = schedule === "known" ? start.from : reviewStart(start, to);
+      const from =
+        schedule === "known" ? startWindow.from : reviewStart(startWindow, to);
       const periodChanged =
-        from !== model.period.from || to !== model.period.to;
+        from !== model.period.from ||
+        to !== model.period.to ||
+        offset !== model.policy.offsets[0];
       const paymentsThrough =
         plan.paymentsThrough && plan.paymentsThrough >= to
           ? plan.paymentsThrough
@@ -148,6 +160,7 @@ function period(view: View) {
           period: { from, to },
           policy: {
             ...model.policy,
+            offsets: [offset],
             paymentsComplete: model.policy.paymentsComplete && !periodChanged,
           },
           annual: {
@@ -155,7 +168,7 @@ function period(view: View) {
             started: true,
             schedule,
             yearOnly: undefined,
-            start,
+            start: startWindow,
             paymentsThrough,
             ...(currency === current
               ? {}
@@ -176,7 +189,7 @@ function period(view: View) {
 
 function balances(view: View, section: HTMLElement) {
   const { model, edit, save } = view;
-  const plan = model.annual!;
+  const plan = model.annual;
   const denomination = plan.currency ?? "EUR";
   const known = plan.schedule === "known";
   const dates = annualDates(model);
@@ -354,7 +367,7 @@ function balances(view: View, section: HTMLElement) {
 
 function balanceForm(view: View, row: AnnualRow) {
   const { model, save } = view;
-  const plan = model.annual!;
+  const plan = model.annual;
   const kind = select("kind", row.wealth?.kind ?? "unknown", [
     ["unknown", t("annual-ui.unknown")],
     ["estimate", t("annual-ui.approximate")],
@@ -365,7 +378,7 @@ function balanceForm(view: View, row: AnnualRow) {
   const upper = field(
     t("annual-ui.highest_amount_eur").replace(
       "EUR",
-      isolate(view.model.annual?.currency ?? "EUR"),
+      isolate(view.model.annual.currency ?? "EUR"),
     ),
     valueInput(
       "wealthMax",
@@ -398,7 +411,7 @@ function balanceForm(view: View, row: AnnualRow) {
   const lowField = field(
     t("annual-ui.savings_or_lower_amount_eur").replace(
       "EUR",
-      isolate(view.model.annual?.currency ?? "EUR"),
+      isolate(view.model.annual.currency ?? "EUR"),
     ),
     lower,
   );
@@ -434,7 +447,10 @@ function balanceForm(view: View, row: AnnualRow) {
         ),
         recent,
         recentRuleField,
-        field(t("annual-ui.note_optional"), valueInput("note", row.note)),
+        field(
+          t("annual-ui.note_optional"),
+          valueInput("note", displayNote(row.note)),
+        ),
       ),
     ],
     t("annual-ui.save_savings"),
@@ -484,7 +500,7 @@ function balanceForm(view: View, row: AnnualRow) {
 }
 
 function interruptions({ model, save }: View) {
-  const plan = model.annual!;
+  const plan = model.annual;
   return el(
     "details",
     {
@@ -587,12 +603,12 @@ function interruptions({ model, save }: View) {
           throw new Error(
             t("annual-ui.enter_interruption_dates_within_this_review_period"),
           );
-        const interruptions = [
+        const interruptionsList = [
           ...plan.interruptions,
           { from, resumed, belowThrough, drop, recovery },
         ].sort((a, b) => a.from.localeCompare(b.from));
         save(
-          { ...model, annual: { ...plan, interruptions } },
+          { ...model, annual: { ...plan, interruptions: interruptionsList } },
           t("annual-ui.interruption_saved_check_the_revised_due_dates"),
           1,
         );
@@ -602,7 +618,7 @@ function interruptions({ model, save }: View) {
 }
 
 function paymentForm({ model, save }: View) {
-  const plan = model.annual!;
+  const plan = model.annual;
   const dates = annualDates(model);
   const dueSelect = select("due", "", [
     ["", t("annual-ui.unknown")],
@@ -631,7 +647,7 @@ function paymentForm({ model, save }: View) {
         field(
           t("annual-ui.amount_paid_eur").replace(
             "EUR",
-            isolate(model.annual?.currency ?? "EUR"),
+            isolate(model.annual.currency ?? "EUR"),
           ),
           valueInput("paymentMin", ""),
         ),
@@ -703,7 +719,7 @@ function paymentForm({ model, save }: View) {
 
 function payments(view: View, section: HTMLElement) {
   const { model, save } = view;
-  const plan = model.annual!;
+  const plan = model.annual;
   section.append(
     el(
       "p",
@@ -744,335 +760,6 @@ function payments(view: View, section: HTMLElement) {
   );
 }
 
-function amountRange(min: string, max: string | null, currency: string) {
-  if (max === null || min === max) return money(min, currency);
-  return t("common.money_range_to", money(min, currency), money(max, currency));
-}
-
-function results(view: View, section: HTMLElement) {
-  if (view.comparisonFailed) {
-    section.append(
-      el("p", {}, t("annual-ui.the_comparison_did_not_finish")),
-      button(t("annual-ui.retry_comparison"), view.retryComparison),
-    );
-    return;
-  }
-  if (view.comparing && !view.comparison) {
-    section.append(
-      el("p", { role: "status" }, t("annual-ui.evaluating_annual_scenarios")),
-    );
-    return;
-  }
-  const report =
-    view.comparison?.central.report ??
-    (view.fx
-      ? estimateAnnual(
-          view.model,
-          view.fx,
-          view.metals,
-          prepareAnnual(view.model, view.fx, view.metals, view.exchange),
-        )
-      : { status: "insufficient" as const, rows: [], issues: [] });
-  const lower = view.comparison?.lower?.report.total;
-  const higher = view.comparison?.higher?.report.total;
-  const estimateRange = view.comparison
-    ? lower !== undefined && higher !== undefined && lower !== higher
-      ? [lower, higher]
-      : undefined
-    : report.range;
-  const plan = view.model.annual!;
-  const denomination = plan.currency ?? "EUR";
-  const format = (
-    amount: bigint,
-    scale = COST_SCALE,
-    up = false,
-    exact = false,
-  ) =>
-    money(
-      displayAmount(
-        amount,
-        scale,
-        exact ? exactPlaces(amount, scale, 2) : 2,
-        up,
-      ),
-      denomination,
-    );
-  const nisabValue = (low: bigint, high: bigint) => {
-    if (low === high) return format(low, SCALE);
-    if (high - low <= SCALE / 100n)
-      return t(
-        "annual-ui.about_amount",
-        format((low + high) / 2n + SCALE / 200n, SCALE),
-      );
-    return t(
-      "common.money_range_to",
-      format(low, SCALE),
-      format(high, SCALE, true),
-    );
-  };
-  const showOutstanding = (value: bigint) =>
-    report.status === "exact"
-      ? format(value, COST_SCALE, false, true)
-      : format(value + COST_SCALE / 200n);
-  const resultLabel = {
-    exact: t("annual-ui.outstanding_zakat_for_your_confirmed_dates"),
-    estimate: t("annual-ui.estimated_outstanding_zakat"),
-    partial: t("annual-ui.partial_estimate_for_assessed_dates"),
-    insufficient: t("annual-ui.more_information_is_needed"),
-  }[report.status];
-  const output = el(
-    "section",
-    { class: "report annual-report" },
-    el(
-      "div",
-      { class: "daily-card report-hero" },
-      el("div", { class: "daily-bough", "aria-hidden": "true" }),
-      el(
-        "div",
-        { class: "daily-header" },
-        el(
-          "h3",
-          {
-            class: "result-state",
-            "data-state": report.status,
-            tabindex: "-1",
-          },
-          resultLabel,
-        ),
-      ),
-      el(
-        "div",
-        { class: "daily-content" },
-        report.total === undefined
-          ? null
-          : el("p", { class: "total" }, showOutstanding(report.total)),
-        estimateRange
-          ? el(
-              "div",
-              { class: "estimate-range" },
-              el(
-                "strong",
-                {},
-                t(
-                  "annual-ui.estimated_scenarios_to",
-                  format(estimateRange[0] + COST_SCALE / 200n),
-                  format(estimateRange[1] + COST_SCALE / 200n),
-                ),
-              ),
-              el(
-                "p",
-                { class: "muted" },
-                t("annual-ui.amounts_shown_are_the_smallest_and_largest"),
-              ),
-            )
-          : null,
-        report.status === "partial"
-          ? el(
-              "p",
-              { class: "muted" },
-              t("annual-ui.some_dates_still_need_review_and_are"),
-            )
-          : null,
-        plan.started
-          ? el(
-              "p",
-              { class: "muted" },
-              t(
-                "annual-ui.to_payments_through_nisab",
-                localDateLabel(view.model.period.from),
-                localDateLabel(view.model.period.to),
-                localDateLabel(plan.paymentsThrough ?? view.model.period.to),
-                view.model.policy.nisab === "lower"
-                  ? t("annual-ui.nisab_lower_label")
-                  : view.model.policy.nisab === "gold"
-                    ? t("app.gold")
-                    : t("app.silver"),
-              ),
-            )
-          : null,
-      ),
-      report.total !== undefined
-        ? button(
-            t("annual-ui.print_report"),
-            () => window.print(),
-            "secondary print-button",
-          )
-        : null,
-    ),
-    ...report.issues.map((issue) => el("p", { class: "notice" }, issue)),
-  );
-  const details = el(
-    "details",
-    { class: "record-section annual-audit", open: "" },
-    el("summary", {}, t("annual-ui.calculation_by_date")),
-  );
-  const dates = el("tbody", {});
-  for (const row of report.rows) {
-    const price = row.threshold;
-    const entry = plan.rows.find((entry) => entry.date === row.date);
-    const wealth = entry?.wealth;
-    const projection = view.comparison?.central.timeline.find(
-      (line) => line.date === row.date,
-    );
-    dates.append(
-      el(
-        "tr",
-        {},
-        el("th", { scope: "row" }, el("bdi", {}, localDateLabel(row.date))),
-        el(
-          "td",
-          { class: "assessment-evidence" },
-          el("p", {}, row.issue ?? row.basis),
-          wealth
-            ? el(
-                "small",
-                {},
-                (wealth.kind === "estimate"
-                  ? t("annual-ui.approximate_balance")
-                  : t("annual-ui.balance")) +
-                  amountRange(
-                    wealth.value.min,
-                    wealth.kind === "range" ? wealth.value.max : null,
-                    denomination,
-                  ),
-              )
-            : null,
-          !wealth && projection?.amount && row.assessed !== undefined
-            ? el(
-                "small",
-                {},
-                projection.source +
-                  " · " +
-                  format(
-                    (projection.amount.lo +
-                      (projection.amount.hi ?? projection.amount.lo)) /
-                      2n,
-                    SCALE,
-                  ),
-              )
-            : null,
-          entry?.recent
-            ? el(
-                "small",
-                {},
-                t(
-                  view.model.policy.recentSavings === "include-in-hawl"
-                    ? "annual.recent_savings_included_above_note"
-                    : "annual-ui.younger_independent_savings_excluded_eur",
-                  localDecimal(entry.recent, true),
-                ).replace("EUR", isolate(denomination)),
-              )
-            : null,
-          row.caution
-            ? el("small", { class: "row-caution" }, row.caution)
-            : null,
-          entry?.note ? el("small", {}, entry.note) : null,
-          price &&
-            !price.missing &&
-            price.band.hi !== null &&
-            price.band.hi >= price.band.lo
-            ? el(
-                "small",
-                {},
-                (price.approximate
-                  ? t("annual-ui.estimated_nisab")
-                  : t("annual-ui.historical_nisab")) +
-                  nisabValue(price.band.lo, price.band.hi) +
-                  " · " +
-                  price.provenance.join(" · "),
-              )
-            : null,
-          row.credit
-            ? el(
-                "small",
-                {},
-                t(
-                  "annual-ui.payment_credited",
-                  format(
-                    row.credit,
-                    COST_SCALE,
-                    false,
-                    report.status === "exact",
-                  ),
-                ),
-              )
-            : null,
-          row.sensitivity
-            ? el(
-                "small",
-                {},
-                t("annual-ui.close_to_nisab_closer_statement_balance_or"),
-              )
-            : null,
-        ),
-        el(
-          "td",
-          { class: "assessment-amount" },
-          row.outstanding === undefined
-            ? t("assistant-ui.unresolved")
-            : showOutstanding(row.outstanding),
-        ),
-      ),
-    );
-  }
-  const table = el(
-    "table",
-    {
-      class: "assessment-table",
-    },
-    el(
-      "thead",
-      {},
-      el(
-        "tr",
-        {},
-        el("th", { scope: "col" }, t("annual-ui.col_due_date")),
-        el("th", { scope: "col" }, t("annual-ui.col_assessment")),
-        el("th", { scope: "col" }, t("assistant-ui.outstanding")),
-      ),
-    ),
-    dates,
-  );
-  details.append(
-    el(
-      "div",
-      {
-        class: "assessment-scroll",
-        role: "region",
-        "aria-label": t("annual-ui.calculation_by_date"),
-      },
-      table,
-    ),
-  );
-  if (report.rows.length) output.append(details);
-  output.append(
-    el(
-      "p",
-      { class: "muted" },
-      plan.schedule === "known"
-        ? t("annual-ui.the_calculation_uses_the_dates_and_completed")
-        : t("annual-ui.dates_use_civil_hijri_calendar_the_estimate"),
-    ),
-    el(
-      "details",
-      { class: "record-section" },
-      el("summary", {}, t("annual-ui.calculation_rules_and_scholarly_sources")),
-      el("p", {}, t("annual-ui.the_calculation_uses_of_eligible_savings_at")),
-      el("p", {}, t("annual-ui.for_incomplete_records_use_the_dates_and")),
-      el(
-        "p",
-        {},
-        link(t("annual-ui.ibn_baz_on_uncertain_missed_years"), MISSED_YEARS),
-        " · ",
-        link(t("annual-ui.ibn_uthaymin_on_uncertain_balances"), MISSED_AMOUNTS),
-      ),
-    ),
-  );
-  section.append(output);
-  if (view.comparison)
-    section.append(comparisonPanel(view.model, view.comparison, view.save));
-}
-
 export function annualView(view: View) {
   const section = el(
     "section",
@@ -1082,7 +769,7 @@ export function annualView(view: View) {
   if (view.step === 0) section.append(period(view));
   if (view.step === 1) balances(view, section);
   if (view.step === 2) payments(view, section);
-  if (view.step === 3) results(view, section);
+  if (view.step === 3) annualResults(view, section);
   if (view.step > 0)
     section.append(
       el(

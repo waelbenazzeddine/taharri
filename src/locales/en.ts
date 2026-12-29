@@ -72,6 +72,12 @@ export const en = {
   "annual-ui.have_accounted_for_all_past_payments_or":
     "I have accounted for all past payments, or I made none",
   "annual-ui.highest_amount_eur": "Highest amount (EUR)",
+  "annual-ui.hijri_calendar_offset": "Hijri calendar offset (optional)",
+  "annual-ui.hijri_offset_0": "0 days · standard civil tabular calendar",
+  "annual-ui.hijri_offset_m1": "−1 day (earlier moon sighting)",
+  "annual-ui.hijri_offset_m2": "−2 days (earlier moon sighting)",
+  "annual-ui.hijri_offset_p1": "+1 day (later moon sighting)",
+  "annual-ui.hijri_offset_p2": "+2 days (later moon sighting)",
   "annual-ui.historical_nisab": "Historical Nisab ",
   "annual-ui.historical_period": "Historical period",
   "annual-ui.how_well_do_you_know_the_amount":
@@ -174,7 +180,7 @@ export const en = {
   "annual-ui.you_can_leave_the_date_or_amount":
     "{0} You can leave the date or amount blank.",
   "annual-ui.younger_independent_savings_excluded_eur":
-    "Younger independent savings excluded · EUR {0}",
+    "Younger independent savings excluded · {0}",
   "annual-ui.your_missed_zakat": "Your missed Zakat",
   "annual-ui.zakat_or_possible_zakat": "Zakat or possible Zakat",
   "annual.add_the_dates_when_zakat_actually_fell":
@@ -215,7 +221,7 @@ export const en = {
   "annual.recent_policy_review":
     "Exclude ambiguous dates from automatic total for review",
   "annual.recent_savings_included_above_note":
-    "Younger savings included in Hawl under selected rule: {0} EUR",
+    "Younger savings included in Hawl under selected rule · {0}",
   "annual.recent_savings_included_under_policy":
     "On {0}, younger savings were included in the Hawl under the selected rule; excluding them would leave the matured balance below Nisab.",
   "annual.recent_savings_leave_below_nisab":
@@ -615,10 +621,11 @@ export const en = {
   "market-panel.start_new_calculation_to_change_currency":
     "Start a new calculation to change currency.",
   "market-panel.unsupported_currencies_note":
-    "SAR, AED and MAD have no validated bundled series.",
+    "SAR, AED and MAD have no validated bundled series. For another currency, consult a scholar on using a dated local Nisab quote (or USD equivalent for USD-pegged currencies as an indicative reference only).",
   "market.attested_range_to": " · attested range {0} to {1}",
   "market.dated_reference": "dated reference ",
   "market.ecb_closure_reference": "last reference on market closure ",
+  "market.ecb_pair_reference": "ECB {0}/EUR · {1}",
   "market.ecb_reference_observation": "reference observation ",
   "market.ecb_usd_per_eur": "ECB USD per EUR · {0}{1}",
   "market.manual_quote": " · manual quote {0}",
@@ -629,6 +636,9 @@ export const en = {
   "market.overlapping_price_evidence_is_contradictory":
     "Overlapping {0} price evidence is contradictory.",
   "market.retrieved_on": " · retrieved {0}",
+  "market.source_cbar": "Central Bank of Azerbaijan",
+  "market.source_nbu": "National Bank of Ukraine",
+  "market.source_world_bank": "World Bank Pink Sheet",
   "metal-files.conflicting_cbar_reference_quotes_on":
     "Conflicting CBAR reference quotes on {0}.",
   "metal-files.duplicate_workbook_entry": "Duplicate workbook entry.",
@@ -744,6 +754,8 @@ export const en = {
     "Check when savings returned to Nisab, or confirm that they stayed below it.",
   "scenarios.check_when_total_eligible_savings_fell_below":
     "Check when total eligible savings fell below Nisab.",
+  "scenarios.check_younger_savings_rule_question":
+    "Confirm with scholarly guidance whether younger independent savings should be tested strictly on matured wealth or included in the active Hawl.",
   "scenarios.combined_early_drop_and_late_recovery":
     "Combined early drop and late recovery",
   "scenarios.combined_schedule_and_event_dates":
@@ -754,6 +766,17 @@ export const en = {
   "scenarios.dated_and_monthly_valuations": "Dated and monthly valuations",
   "scenarios.eligibility_changed": "Eligibility changed",
   "scenarios.event_dates": "Event dates · {0}",
+  "scenarios.event_kind_eligible_purchase": "Eligible asset purchase",
+  "scenarios.event_kind_expense": "Major expense",
+  "scenarios.event_kind_gift": "Gift received",
+  "scenarios.event_kind_independent": "Separate acquisition",
+  "scenarios.event_kind_inheritance": "Inheritance",
+  "scenarios.event_kind_monthly_income": "Monthly income",
+  "scenarios.event_kind_monthly_savings": "Monthly net savings",
+  "scenarios.event_kind_sale": "Sale proceeds",
+  "scenarios.event_kind_transfer": "Internal transfer",
+  "scenarios.event_kind_valuation_fall": "Valuation decrease",
+  "scenarios.event_kind_valuation_rise": "Valuation increase",
   "scenarios.event_near": "{0} near {1}",
   "scenarios.find_receipt_or_plausible_range_for_what":
     "Find a receipt or a plausible range for what you paid.",
@@ -816,6 +839,8 @@ export const en = {
     "The confirmed subtotal does not establish a lower bound or cover unknown dates, balances or payments.",
   "scenarios.unknown_recovery_after": "Unknown recovery after {0}",
   "scenarios.working_values": "working values",
+  "scenarios.younger_savings_rule_impact":
+    "Younger savings rule (mal mustafad)",
   "schema.an_edited_proposal_needs_saved_amount_or":
     "An edited proposal needs a saved amount or range.",
   "schema.calendar_offsets_must_be_unique": "Calendar offsets must be unique.",

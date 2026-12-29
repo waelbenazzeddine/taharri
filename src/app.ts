@@ -16,8 +16,8 @@ import { headerIcon, iconLabel, renderMasthead } from "./header-ui";
 import {
   chooseLanguage,
   decimalInput,
+  displayNote,
   ensureLocale,
-  hasMessage,
   language,
   localDateLabel,
   localDecimal,
@@ -217,6 +217,10 @@ function syncMotion() {
       ? t("app.resume_motion")
       : t("app.pause_motion");
   iconLabel(control, label);
+  control.setAttribute(
+    "aria-pressed",
+    String(motionPaused && !reducedMotion.matches),
+  );
   control.replaceChildren(
     headerIcon(motionPaused && !reducedMotion.matches ? "play" : "pause"),
   );
@@ -436,7 +440,7 @@ function loadExample() {
 }
 
 function migrationText(entry: string) {
-  return hasMessage(entry) ? t(entry) : entry;
+  return displayNote(entry);
 }
 
 async function startCalculation(focusResult = true) {
@@ -496,7 +500,11 @@ function render(focus: boolean) {
     root.append(
       el(
         "a",
-        { class: "visually-hidden skip-link", href: "#main-content" },
+        {
+          class: "visually-hidden skip-link",
+          href: "#main-content",
+          tabindex: "0",
+        },
         t("app.skip_to_calculator"),
       ),
       el("div", { class: "atmosphere", "aria-hidden": "true" }),
@@ -520,8 +528,10 @@ function render(focus: boolean) {
         dark = !dark;
         setTheme();
         const control = root.querySelector<HTMLButtonElement>("#theme-control");
-        if (control)
+        if (control) {
+          control.setAttribute("aria-pressed", String(dark));
           iconLabel(control, dark ? t("app.light_theme") : t("app.dark_theme"));
+        }
       },
       onToggleMotion: () => {
         motionPaused = !motionPaused;
@@ -758,6 +768,22 @@ function render(focus: boolean) {
                 silver: t("app.silver"),
               }[model.policy.nisab],
             ),
+            ...(model.policy.offsets[0] !== 0
+              ? [
+                  el("dt", {}, t("annual-ui.hijri_calendar_offset")),
+                  el(
+                    "dd",
+                    {},
+                    {
+                      "-2": t("annual-ui.hijri_offset_m2"),
+                      "-1": t("annual-ui.hijri_offset_m1"),
+                      "1": t("annual-ui.hijri_offset_p1"),
+                      "2": t("annual-ui.hijri_offset_p2"),
+                    }[String(model.policy.offsets[0])] ??
+                      t("annual-ui.hijri_offset_0"),
+                  ),
+                ]
+              : []),
           ),
         )
       : null;
@@ -848,6 +874,18 @@ function render(focus: boolean) {
   main
     .querySelectorAll(".assessment-scroll, .assessment-table")
     .forEach((item) => scrollObserver.observe(item));
+
+  const scroller = nav.querySelector<HTMLElement>(".category-scroll");
+  const activeStep = nav.querySelector<HTMLElement>(".step.active");
+  if (scroller && activeStep) {
+    const sRect = scroller.getBoundingClientRect();
+    const aRect = activeStep.getBoundingClientRect();
+    if (aRect.right > sRect.right) {
+      scroller.scrollLeft += aRect.right - sRect.right + 28;
+    } else if (aRect.left < sRect.left) {
+      scroller.scrollLeft -= sRect.left - aRect.left + 28;
+    }
+  }
 
   if (focus) {
     const heading = content.querySelector<HTMLElement>("h2");

@@ -1,4 +1,4 @@
-import { localDateLabel, localDecimal, t } from "./i18n";
+import { displayNote, localDateLabel, localDecimal, t } from "./i18n";
 import { button, el, field, formData, select, toggle, valueInput } from "./dom";
 import {
   calculationCurrency,
@@ -171,7 +171,10 @@ export function editor(
   form.append(title, recurring, body);
   if (key === "payments")
     form.append(
-      field(t("editors.notes_optional"), valueInput("note", row.note ?? "")),
+      field(
+        t("editors.notes_optional"),
+        valueInput("note", displayNote(row.note ?? "")),
+      ),
     );
   form.append(
     message,
@@ -299,7 +302,7 @@ export function rowSummary(key: RowKey, row: AnyRow): [string, string] {
           unallocated: t("editors.zakat_allocation_unknown"),
         }[row.kind],
         row.due ? t("editors.due", row.due) : "",
-        row.note,
+        row.note ? displayNote(row.note) : "",
       ]
         .filter(Boolean)
         .join(" · "),

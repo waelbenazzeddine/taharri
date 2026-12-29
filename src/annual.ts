@@ -149,7 +149,7 @@ export function prepareAnnual(
                 band: product(base.band, { lo: rate.rate, hi: rate.rate }),
                 provenance: [
                   ...base.provenance,
-                  `ECB ${currency}/EUR · ${rate.date}`,
+                  diagnostic("market.ecb_pair_reference", currency, rate.date),
                 ],
               }
             : {

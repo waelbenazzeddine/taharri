@@ -24,7 +24,13 @@ import {
   type ProjectionLine,
   type Variation,
 } from "./reconstruction";
-import type { AnnualRow, Payment, Save } from "./schema";
+import type {
+  AnnualRow,
+  Assistance,
+  Payment,
+  RecentSavingsPolicy,
+  Save,
+} from "./schema";
 
 type Allocation = { id: string; date: string; paidOn: string; amount: bigint };
 export type AnnualScenario = {
@@ -60,6 +66,23 @@ export type Comparison = {
   };
 };
 
+const eventKindLabels = (): Record<
+  Assistance["events"][number]["kind"],
+  string
+> => ({
+  "monthly-savings": diagnostic("scenarios.event_kind_monthly_savings"),
+  "monthly-income": diagnostic("scenarios.event_kind_monthly_income"),
+  gift: diagnostic("scenarios.event_kind_gift"),
+  inheritance: diagnostic("scenarios.event_kind_inheritance"),
+  sale: diagnostic("scenarios.event_kind_sale"),
+  expense: diagnostic("scenarios.event_kind_expense"),
+  "valuation-rise": diagnostic("scenarios.event_kind_valuation_rise"),
+  "valuation-fall": diagnostic("scenarios.event_kind_valuation_fall"),
+  transfer: diagnostic("scenarios.event_kind_transfer"),
+  "eligible-purchase": diagnostic("scenarios.event_kind_eligible_purchase"),
+  independent: diagnostic("scenarios.event_kind_independent"),
+});
+
 const complete = (scenario: AnnualScenario) =>
   scenario.report.status === "exact" || scenario.report.status === "estimate";
 const sideLabel = (side: string) =>
@@ -92,6 +115,7 @@ export function compareAnnual(
     label: string,
     choices = centralChoices,
     variation: Variation = {},
+    recentSavingsOverride?: RecentSavingsPolicy,
   ): AnnualScenario {
     const scheduled = scenarioSchedule(model, choices, variation);
     const start =
@@ -128,7 +152,15 @@ export function compareAnnual(
       scenario.report.issues.push(scheduled.issue!);
       return scenario;
     }
-    const input = scheduled.model;
+    const input: Save = recentSavingsOverride
+      ? {
+          ...scheduled.model,
+          policy: {
+            ...scheduled.model.policy,
+            recentSavings: recentSavingsOverride,
+          },
+        }
+      : scheduled.model;
     const dates = annualDates(input);
     const omitted = omittedObligations(model, dates);
     if (omitted.length) {
@@ -387,7 +419,7 @@ export function compareAnnual(
         review: "annual.recent_policy_review",
         "mature-only": "annual.recent_policy_mature_only",
         "include-in-hawl": "annual.recent_policy_include_in_hawl",
-      }[model.policy.recentSavings ?? "review"] as Parameters<
+      }[input.policy.recentSavings ?? "review"] as Parameters<
         typeof diagnostic
       >[0];
       scenario.assumptions.push(
@@ -609,6 +641,7 @@ export function compareAnnual(
         diagnostic("scenarios.check_statement_near_this_assessment_date"),
       );
   }
+  const kindLabels = eventKindLabels();
   for (const row of help.events.filter(
     (row) =>
       !["transfer", "eligible-purchase", "independent", "inheritance"].includes(
@@ -617,7 +650,7 @@ export function compareAnnual(
   )) {
     const label = diagnostic(
       "scenarios.event_near",
-      row.kind.replaceAll("-", " "),
+      kindLabels[row.kind],
       isolate(row.when.from),
     );
     const question = diagnostic("scenarios.check_the_timing_and_net_change_in");
@@ -763,6 +796,39 @@ export function compareAnnual(
       evaluated: 0,
       exhaustive: false,
     });
+  if (
+    plan.rows.some((row) => row.recent) &&
+    central.report.rows.some((row) => row.caution)
+  ) {
+    const matureRun = evaluate(
+      diagnostic("annual.recent_policy_mature_only"),
+      centralChoices,
+      {},
+      "mature-only",
+    );
+    const includeRun = evaluate(
+      diagnostic("annual.recent_policy_include_in_hawl"),
+      centralChoices,
+      {},
+      "include-in-hawl",
+    );
+    const totals = [matureRun, includeRun]
+      .map((run) => run.report.total)
+      .filter((value): value is bigint => value !== undefined);
+    const impact =
+      totals.length === 2
+        ? totals[0] > totals[1]
+          ? totals[0] - totals[1]
+          : totals[1] - totals[0]
+        : undefined;
+    impacts.push({
+      label: diagnostic("scenarios.younger_savings_rule_impact"),
+      question: diagnostic("scenarios.check_younger_savings_rule_question"),
+      impact,
+      evaluated: 2,
+      exhaustive: true,
+    });
+  }
   const custom = help.custom
     ? evaluate(diagnostic("assistant-ui.custom_scenario"), help.custom)
     : undefined;

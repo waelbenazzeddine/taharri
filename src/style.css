@@ -289,12 +289,6 @@ ol {
 .fields.two {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-.fields.three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.fields.four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
 .field {
   display: flex;
   flex-direction: column;
@@ -464,17 +458,13 @@ details > p {
   margin: 8px 0;
 }
 
-.editor,
-.settings {
+.editor {
   margin: 16px 0;
   padding: clamp(16px, 3vw, 26px);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 17px;
   box-shadow: var(--card-shadow);
-}
-.settings {
-  max-width: 940px;
 }
 .editor h4,
 .editor .fields,
@@ -486,8 +476,7 @@ details > p {
 .editor .fields .field {
   margin-bottom: 0;
 }
-.range,
-.asset {
+.range {
   min-width: 0;
   margin: 14px 0;
   padding: 14px;
@@ -662,29 +651,6 @@ legend {
   margin: 0.8rem 0;
 }
 
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin: 1.1rem 0;
-}
-.metrics div {
-  padding: 13px 14px;
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  background: var(--surface);
-}
-.metrics dt {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-.metrics dd {
-  margin: 4px 0 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .report {
   margin-top: 18px;
 }
@@ -746,12 +712,6 @@ legend {
   overflow-wrap: anywhere;
 }
 
-.table-wrap {
-  overflow: auto;
-  border: 1px solid var(--line);
-  border-radius: 17px;
-  background: var(--surface);
-}
 table {
   width: 100%;
   min-width: 760px;
@@ -796,19 +756,8 @@ th small {
   }
 }
 
-@media (max-width: 960px) {
-  .fields.three,
-  .fields.four,
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 620px) {
   .fields.two,
-  .fields.three,
-  .fields.four,
-  .metrics,
   .annual-line {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -875,10 +824,8 @@ th small {
   .report button,
   .stage > h2,
   .stage > .intro,
-  .stage > .metrics,
   .workspace > :not(.workgrid):not(.scholarly-notice),
-  .review-context,
-  .table-wrap {
+  .review-context {
     display: none !important;
   }
   .workspace,

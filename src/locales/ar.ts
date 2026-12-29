@@ -73,6 +73,12 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.have_accounted_for_all_past_payments_or":
     "أدرجت جميع المدفوعات السابقة أو لم أدفع شيئًا",
   "annual-ui.highest_amount_eur": "الحدّ الأعلى (EUR)",
+  "annual-ui.hijri_calendar_offset": "إزاحة التقويم الهجري (اختياري)",
+  "annual-ui.hijri_offset_0": "٠ أيام · التقويم الهجري المدني القياسي",
+  "annual-ui.hijri_offset_m1": "−١ يوم (رؤية هلال أبكر)",
+  "annual-ui.hijri_offset_m2": "−٢ يومان (رؤية هلال أبكر)",
+  "annual-ui.hijri_offset_p1": "+١ يوم (رؤية هلال متأخرة)",
+  "annual-ui.hijri_offset_p2": "+٢ يومان (رؤية هلال متأخرة)",
   "annual-ui.historical_nisab": "النصاب التاريخي ",
   "annual-ui.historical_period": "الفترة التاريخية",
   "annual-ui.how_well_do_you_know_the_amount": "مدى دقّة المبلغ",
@@ -171,7 +177,7 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.you_can_leave_the_date_or_amount":
     "{0} يمكنك ترك التاريخ أو المبلغ فارغًا.",
   "annual-ui.younger_independent_savings_excluded_eur":
-    "المدخرات المستفادة حديثًا والمستبعدة · EUR {0}",
+    "مدخرات حديثة مستقلّة مستبعدة · {0}",
   "annual-ui.your_missed_zakat": "الزكاة عن السنوات الماضية",
   "annual-ui.zakat_or_possible_zakat": "زكاة مؤكّدة أو محتملة",
   "annual.add_the_dates_when_zakat_actually_fell":
@@ -213,7 +219,7 @@ export const ar: Record<MessageKey, string> = {
   "annual.recent_policy_review":
     "استبعاد التواريخ الملتبسة من المجموع التلقائي للمراجعة",
   "annual.recent_savings_included_above_note":
-    "المدخرات الحديثة المضمومة إلى الحول وفق القاعدة المختارة: {0} EUR",
+    "مدخرات حديثة مضمومة إلى الحول وفق القاعدة المختارة · {0}",
   "annual.recent_savings_included_under_policy":
     "في {0}، ضُمّت المدخرات الحديثة إلى الحول وفق القاعدة المختارة؛ واستبعادها يترك الرصيد البالغ للحول دون النصاب.",
   "annual.recent_savings_leave_below_nisab":
@@ -608,10 +614,11 @@ export const ar: Record<MessageKey, string> = {
   "market-panel.start_new_calculation_to_change_currency":
     "ابدأ حسابًا جديدًا لتغيير العملة.",
   "market-panel.unsupported_currencies_note":
-    "لا تتوفّر سلاسل مضمّنة متحقَّق منها للريال السعودي أو الدرهم الإماراتي أو الدرهم المغربي.",
+    "لا تتوفّر سلاسل مضمّنة متحقَّق منها للريال السعودي أو الدرهم الإماراتي أو الدرهم المغربي. للعملات الأخرى، استشر أهل العلم حول اعتماد سعر نصاب محلي مؤرّخ (أو المكافئ بالدولار للعملات المرتبطة به كمرجع استرشادي فقط).",
   "market.attested_range_to": " · نطاق موثّق من {0} إلى {1}",
   "market.dated_reference": "سعر مرجعي مؤرخ ",
   "market.ecb_closure_reference": "آخر سعر مرجعي عند إغلاق السوق · ",
+  "market.ecb_pair_reference": "البنك المركزي الأوروبي {0}/EUR · {1}",
   "market.ecb_reference_observation": "السعر المرجعي في ",
   "market.ecb_usd_per_eur": "البنك المركزي الأوروبي، USD لكل EUR · {0}{1}",
   "market.manual_quote": " · سعر مدخل بتاريخ {0}",
@@ -623,6 +630,9 @@ export const ar: Record<MessageKey, string> = {
   "market.overlapping_price_evidence_is_contradictory":
     "أدلة سعر {0} المتداخلة متعارضة.",
   "market.retrieved_on": " · تاريخ الجلب {0}",
+  "market.source_cbar": "البنك المركزي الأذربيجاني",
+  "market.source_nbu": "البنك الوطني الأوكراني",
+  "market.source_world_bank": "البنك الدولي (Pink Sheet)",
   "metal-files.conflicting_cbar_reference_quotes_on":
     "أسعار مرجعية متعارضة للبنك المركزي الأذربيجاني في {0}.",
   "metal-files.duplicate_workbook_entry": "إدخال مكرّر في المصنّف.",
@@ -737,6 +747,8 @@ export const ar: Record<MessageKey, string> = {
     "راجع متى عادت المدخرات إلى النصاب أو أكّد استمرارها دونه.",
   "scenarios.check_when_total_eligible_savings_fell_below":
     "تحقّق من تاريخ انخفاض إجمالي المدخرات الزكوية عن النصاب.",
+  "scenarios.check_younger_savings_rule_question":
+    "تأكّد بعد استشارة أهل العلم إن كان يُختبر النصاب على المال البالغ للحول وحده أم تُضمّ المدخرات الحديثة إلى الحول القائم.",
   "scenarios.combined_early_drop_and_late_recovery":
     "انخفاض مبكر وبلوغ النصاب مجددًا في تاريخ متأخّر",
   "scenarios.combined_schedule_and_event_dates":
@@ -748,7 +760,18 @@ export const ar: Record<MessageKey, string> = {
     "الأسعار المؤرخة والمتوسطات الشهرية",
   "scenarios.eligibility_changed": "تغيّر تحقّق شروط الوجوب",
   "scenarios.event_dates": "تواريخ الأحداث · {0}",
-  "scenarios.event_near": "حدث ({0}) قريب من {1}",
+  "scenarios.event_kind_eligible_purchase": "شراء أصل زكوي",
+  "scenarios.event_kind_expense": "مصروف كبير",
+  "scenarios.event_kind_gift": "هبة مستلمة",
+  "scenarios.event_kind_independent": "مال مستقلّ جديد",
+  "scenarios.event_kind_inheritance": "ميراث",
+  "scenarios.event_kind_monthly_income": "دخل شهري",
+  "scenarios.event_kind_monthly_savings": "ادّخار شهري صافٍ",
+  "scenarios.event_kind_sale": "عائد بيع",
+  "scenarios.event_kind_transfer": "تحويل داخلي",
+  "scenarios.event_kind_valuation_fall": "انخفاض في القيمة",
+  "scenarios.event_kind_valuation_rise": "ارتفاع في القيمة",
+  "scenarios.event_near": "{0} قريب من {1}",
   "scenarios.find_receipt_or_plausible_range_for_what":
     "ابحث عن إيصال أو نطاق معقول للمبلغ المدفوع.",
   "scenarios.first_qualifying_date": "تاريخ بلوغ النصاب · {0}",
@@ -810,6 +833,8 @@ export const ar: Record<MessageKey, string> = {
   "scenarios.unknown_recovery_after":
     "تاريخ بلوغ النصاب مجددًا بعد {0} غير معلوم",
   "scenarios.working_values": "القيم المعتمدة",
+  "scenarios.younger_savings_rule_impact":
+    "قاعدة المدخرات الحديثة (المال المستفاد)",
   "schema.an_edited_proposal_needs_saved_amount_or":
     "يتطلّب المقترح المعدّل حفظ مبلغ أو نطاق.",
   "schema.calendar_offsets_must_be_unique":

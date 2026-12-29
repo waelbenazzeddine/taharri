@@ -1,6 +1,5 @@
 import { parseDateWindow, reviewStart } from "./approximate-date";
 import { marketMeta } from "./dataset-store";
-import { t } from "./i18n";
 import { defaultAssistance } from "./reconstruction";
 import { saveSchema, type Save } from "./schema";
 import { newSave } from "./storage";
@@ -24,7 +23,7 @@ export function exampleSave(): Save {
         value: { min: "120", max: "150" },
         confirmed: false,
         approximate: true,
-        note: t("example.payment_note"),
+        note: "example.payment_note",
       },
     ],
     annual: {
@@ -36,7 +35,7 @@ export function exampleSave(): Save {
           date: "2024-06-03",
           eligibility: "estimate",
           wealth: { kind: "exact", value: { min: "7200", max: "7200" } },
-          note: t("example.statement_note"),
+          note: "example.statement_note",
         },
       ],
       interruptions: [],
@@ -50,14 +49,14 @@ export function exampleSave(): Save {
             when: parseDateWindow("2023-06-15"),
             kind: "exact",
             value: { min: "5800", max: "5800" },
-            note: t("example.initial_balance_note"),
+            note: "example.initial_balance_note",
           },
           {
             id: "example-mem-2",
             when: parseDateWindow("2026-06-01"),
             kind: "range",
             value: { min: "11200", max: "12400" },
-            note: t("example.recent_balance_note"),
+            note: "example.recent_balance_note",
           },
         ],
         events: [
@@ -66,7 +65,7 @@ export function exampleSave(): Save {
             when: parseDateWindow("2024-11"),
             kind: "expense",
             value: { min: "1400", max: "1800" },
-            note: t("example.repair_expense_note"),
+            note: "example.repair_expense_note",
           },
         ],
         reviews: [],

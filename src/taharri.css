@@ -544,8 +544,7 @@
 }
 .workspace-content,
 .stage,
-.editor,
-.table-wrap {
+.editor {
   min-inline-size: 0;
 }
 .review-context {
@@ -679,7 +678,6 @@
   text-align: start;
 }
 .annual-report .total,
-.table-wrap,
 .scenario-table,
 .annual-line,
 .review-context dd {
@@ -688,7 +686,6 @@
 .annual-stage > .editor {
   max-width: 48rem;
 }
-.table-wrap[tabindex="0"]:focus-visible,
 .assessment-scroll[tabindex="0"]:focus-visible {
   outline-offset: -2px;
 }
