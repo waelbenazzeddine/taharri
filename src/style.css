@@ -417,7 +417,33 @@ details summary {
   min-height: 44px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  list-style: none;
+}
+.record-section summary::-webkit-details-marker,
+details summary::-webkit-details-marker {
+  display: none;
+}
+.record-section summary::before,
+details summary::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-inline-end: 1.8px solid currentColor;
+  border-bottom: 1.8px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 0.2s var(--spring);
+}
+:root[dir="rtl"] .record-section summary::before,
+:root[dir="rtl"] details summary::before {
+  transform: rotate(45deg);
+}
+details[open] > summary::before {
+  transform: rotate(45deg);
+}
+:root[dir="rtl"] details[open] > summary::before {
+  transform: rotate(-45deg);
 }
 details > .fields,
 details > .check,
@@ -547,6 +573,55 @@ legend {
 }
 .scholarly-notice p {
   margin-top: 6px;
+}
+.scholarly-notice.compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+}
+.scholarly-notice.compact .scholarly-notice-head h2 {
+  font-family: var(--sans);
+  font-size: 0.87rem;
+  font-weight: 600;
+}
+.scholarly-notice.compact .scholarly-body {
+  display: none;
+}
+.scholarly-notice.compact .links {
+  margin-top: 0;
+  font-size: 0.84rem;
+}
+.inline-confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--warn);
+  background: var(--tone-rose);
+  color: var(--ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+.inline-confirm .danger-button {
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--warn);
+  background: var(--warn);
+  color: var(--accent-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.inline-confirm .text-button {
+  min-height: 36px;
+  padding: 4px 10px;
 }
 .scholarly-notice-head {
   display: flex;
@@ -841,11 +916,15 @@ th small {
     min-height: 0;
   }
   .scholarly-notice {
+    display: block !important;
     border: 1px solid #888;
     border-radius: 8px;
     padding: 10px 14px;
     margin-bottom: 14px;
     box-shadow: none;
+  }
+  .scholarly-notice.compact .scholarly-body {
+    display: block !important;
   }
   .annual-audit .annual-row {
     break-inside: avoid;

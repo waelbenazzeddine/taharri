@@ -18,11 +18,11 @@ function infoIcon() {
   return svg;
 }
 
-export function scholarlyNotice() {
+export function scholarlyNotice(compact = false) {
   return el(
     "aside",
     {
-      class: "scholarly-notice",
+      class: compact ? "scholarly-notice compact" : "scholarly-notice",
       "aria-label": t("app.scholarly_notice_title"),
     },
     el(
@@ -31,7 +31,7 @@ export function scholarlyNotice() {
       infoIcon(),
       el("h2", {}, t("app.scholarly_notice_title")),
     ),
-    el("p", {}, t("app.scholarly_notice_body")),
+    el("p", { class: "scholarly-body" }, t("app.scholarly_notice_body")),
     el(
       "div",
       { class: "links" },
