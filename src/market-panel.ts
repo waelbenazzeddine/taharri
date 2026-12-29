@@ -36,6 +36,8 @@ export type MarketContext = {
   records: (key: RowKey, collapsed?: boolean) => HTMLElement;
 };
 
+let marketOpen: boolean | undefined;
+
 export function marketFreshness(latest: string, fx?: FxDataset) {
   const today = localDate();
   const age = ordinal(today) - ordinal(latest);
@@ -229,10 +231,30 @@ export function marketPanel(ctx: MarketContext) {
       : "USD/EUR";
   const bundledMetalsRef = getBundledMetals();
 
-  return el(
-    "section",
-    { class: "record-section market-panel" },
-    el("h3", {}, t("app.historical_nisab")),
+  const nisabLabel = {
+    lower: t("app.lower_of_gold_and_silver"),
+    silver: t("app.silver"),
+    gold: t("app.gold"),
+  }[model.policy.nisab];
+  const openMarket =
+    !active ||
+    model.metalDataset !== marketMeta.metals.version ||
+    model.policy.nisab !== "lower" ||
+    (model.policy.recentSavings ?? "review") !== "review" ||
+    model.prices.length > 0;
+
+  const summary = el(
+    "summary",
+    {},
+    t("app.nisab_and_market_summary", nisabLabel),
+  );
+  const panel = el(
+    "details",
+    {
+      class: "record-section market-panel",
+      ...((marketOpen ?? openMarket) ? { open: "" } : {}),
+    },
+    summary,
     el(
       "div",
       { class: "fields two" },
@@ -342,4 +364,13 @@ export function marketPanel(ctx: MarketContext) {
     ),
     ctx.records("prices", true),
   );
+  // Remember the user's choice across re-renders; summary clicks cover mouse and keyboard.
+  summary.addEventListener("click", () => {
+    marketOpen = !(panel as HTMLDetailsElement).open;
+  });
+  return panel;
+}
+
+export function resetMarketPanel() {
+  marketOpen = undefined;
 }

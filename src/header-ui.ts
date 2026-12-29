@@ -51,7 +51,6 @@ export type MastheadOptions = {
   onLanguage: (next: Language) => void;
   onToggleTheme: () => void;
   onToggleMotion: () => void;
-  onLoadExample: () => void;
   saveControls: () => HTMLElement;
 };
 
@@ -115,14 +114,6 @@ export function renderMasthead(opts: MastheadOptions): HTMLElement {
     ),
   );
 
-  const examplePill = el(
-    "button",
-    { type: "button", class: "reroll" },
-    el("img", { src: blossom, alt: "", width: "19", height: "19" }),
-    el("span", {}, t("app.load_example")),
-  );
-  examplePill.addEventListener("click", opts.onLoadExample);
-
   const headerBody = opts.isHome
     ? [
         el(
@@ -146,7 +137,7 @@ export function renderMasthead(opts: MastheadOptions): HTMLElement {
           { class: "daily-section shell" },
           el(
             "div",
-            { class: "daily-card" },
+            { class: "daily-card home-card" },
             el("div", { class: "daily-bough", "aria-hidden": "true" }),
             el(
               "div",
@@ -168,7 +159,6 @@ export function renderMasthead(opts: MastheadOptions): HTMLElement {
               el("p", { class: "daily-quote" }, t("app.hero_quote")),
               opts.saveControls(),
             ),
-            examplePill,
           ),
         ),
       ]

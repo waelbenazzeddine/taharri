@@ -14,6 +14,7 @@ const MISSED_AMOUNTS = "https://old.binothaimeen.net/content/7920";
 export type ReportView = {
   model: Save;
   save: (model: Save, message: string, next?: number) => void;
+  go: (step: number) => void;
   metals?: MetalDataset;
   fx?: FxDataset;
   exchange?: FxDataset;
@@ -177,7 +178,17 @@ export function annualResults(view: ReportView, section: HTMLElement) {
             () => window.print(),
             "secondary print-button",
           )
-        : null,
+        : !plan.started
+          ? button(
+              t("annual-ui.choose_the_period"),
+              () => view.go(0),
+              "primary print-button",
+            )
+          : button(
+              t("annual-ui.enter_your_past_savings"),
+              () => view.go(1),
+              "primary print-button",
+            ),
     ),
     ...report.issues.map((issue) => el("p", { class: "notice" }, issue)),
   );

@@ -7,14 +7,22 @@ export function annualForm(
   children: HTMLElement[],
   submit: string,
   apply: (data: FormData) => void,
+  secondary?: HTMLElement,
 ) {
   const alert = el("p", { class: "error", role: "alert" });
+  const submitButton = el(
+    "button",
+    { type: "submit", class: "primary" },
+    submit,
+  );
   const node = el(
     "form",
     { class: "editor", "aria-label": label },
     ...children,
     alert,
-    el("button", { type: "submit", class: "primary" }, submit),
+    secondary
+      ? el("div", { class: "actions" }, submitButton, secondary)
+      : submitButton,
   );
   node.addEventListener("submit", (event) => {
     event.preventDefault();

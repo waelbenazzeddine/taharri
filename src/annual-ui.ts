@@ -1,4 +1,4 @@
-import { displayNote, isolate, localDateLabel, t } from "./i18n";
+import { displayNote, isolate, localDateLabel, localDecimal, t } from "./i18n";
 import { annualDates, currencyLocked, newAnnualRow } from "./annual";
 import {
   annualForm as form,
@@ -31,7 +31,12 @@ import type { Comparison } from "./scenarios";
 type View = {
   model: Save;
   step: number;
-  save: (model: Save, message: string, next?: number) => void;
+  save: (
+    model: Save,
+    message: string,
+    next?: number,
+    nextEdit?: string,
+  ) => void;
   go: (step: number) => void;
   editDate?: string;
   edit: (date?: string) => void;
@@ -76,37 +81,67 @@ function period(view: View) {
         : "",
     true,
   );
+  const currentYear = Number(localDate().slice(0, 4));
+  const quickYears = [1, 2, 3, 5].map((ago) => String(currentYear - ago));
+  const quickStart = el(
+    "div",
+    { class: "quick-years" },
+    el(
+      "span",
+      { class: "quick-years-label" },
+      t("annual-ui.quick_start_years"),
+    ),
+    ...quickYears.map((year) => {
+      const chip = button(
+        localDecimal(year),
+        () => {
+          start.value = year;
+          start.focus();
+        },
+        "chip-button",
+      );
+      chip.setAttribute("aria-label", year);
+      return chip;
+    }),
+  );
+  const hasAdvancedPeriod =
+    plan.schedule === "known" ||
+    Boolean(plan.start?.preferred) ||
+    currentOffset !== "0";
   const editor = form(
     t("annual-ui.historical_period"),
     [
+      el("p", { class: "muted period-hint" }, t("annual-ui.period_hint")),
       el(
         "div",
         { class: "fields two" },
         field(t("annual-ui.first_date_or_year"), start),
         field(t("app.review_through"), dateInput("to", model.period.to, true)),
-        field(
-          t("annual-ui.preferred_first_date_optional"),
-          dateInput("preferred", plan.start?.preferred ?? ""),
-        ),
-        view.currencyControl ?? el("span", { hidden: "" }),
       ),
-      field(
-        t("annual-ui.assessment_dates"),
-        select("schedule", plan.schedule, [
-          ["estimate", t("annual-ui.estimate_lunar_anniversaries")],
-          ["known", t("annual-ui.know_all_my_actual_due_dates")],
-        ]),
-      ),
-      el("p", { class: "muted period-hint" }, t("annual-ui.period_hint")),
+      quickStart,
+      view.currencyControl ?? el("span", { hidden: "" }),
       el(
         "details",
         {
           class: "inline-help",
-          ...(currentOffset !== "0" ? { open: "" } : {}),
+          ...(hasAdvancedPeriod ? { open: "" } : {}),
         },
-        el("summary", {}, t("annual-ui.date_formats")),
-        el("p", {}, dateHelp()),
-        el("p", {}, t("annual-ui.approximate_date_midpoint_note")),
+        el("summary", {}, t("annual-ui.more_date_options")),
+        el(
+          "div",
+          { class: "fields two" },
+          field(
+            t("annual-ui.assessment_dates"),
+            select("schedule", plan.schedule, [
+              ["estimate", t("annual-ui.estimate_lunar_anniversaries")],
+              ["known", t("annual-ui.know_all_my_actual_due_dates")],
+            ]),
+          ),
+          field(
+            t("annual-ui.preferred_first_date_optional"),
+            dateInput("preferred", plan.start?.preferred ?? ""),
+          ),
+        ),
         field(
           t("annual-ui.hijri_calendar_offset"),
           select("calendarOffset", currentOffset, [
@@ -117,6 +152,8 @@ function period(view: View) {
             ["2", t("annual-ui.hijri_offset_p2")],
           ]),
         ),
+        el("p", {}, dateHelp()),
+        el("p", {}, t("annual-ui.approximate_date_midpoint_note")),
       ),
     ],
     t("annual-ui.continue_to_savings"),
@@ -202,6 +239,10 @@ function balances(view: View, section: HTMLElement) {
     );
     return;
   }
+  const filledCount = dates.filter((date) => {
+    const entry = entries.get(date);
+    return Boolean(entry?.wealth || entry?.eligibility === "none");
+  }).length;
   section.append(
     el(
       "p",
@@ -211,6 +252,19 @@ function balances(view: View, section: HTMLElement) {
         : t("annual-ui.enter_the_eligible_savings_you_had_near"),
     ),
   );
+  if (dates.length) {
+    section.append(
+      el(
+        "p",
+        { class: "progress-pill" },
+        t(
+          "annual-ui.dates_filled_progress",
+          localDecimal(String(filledCount)),
+          localDecimal(String(dates.length)),
+        ),
+      ),
+    );
+  }
   if (known)
     section.append(
       form(
@@ -270,12 +324,21 @@ function balances(view: View, section: HTMLElement) {
       : row?.eligibility === "none"
         ? t("annual-ui.no_zakat_due")
         : t("annual-ui.savings_unknown");
-    const action = button(
-      t("annual-ui.edit_savings"),
-      () => edit(date),
-      "text-button",
-    );
-    action.setAttribute("aria-label", t("annual-ui.edit_savings_for", date));
+    const isFilled = Boolean(wealth || row?.eligibility === "none");
+    const isEditing = view.editDate === date;
+    const action = isEditing
+      ? button(
+          t("annual-ui.close_editor"),
+          () => edit(undefined),
+          "text-button",
+        )
+      : button(
+          isFilled ? t("annual-ui.edit_savings") : t("annual-ui.add_balance"),
+          () => edit(date),
+          isFilled ? "text-button" : "secondary",
+        );
+    if (!isEditing)
+      action.setAttribute("aria-label", t("annual-ui.edit_savings_for", date));
     const remove = button(
       t("annual-ui.remove_date"),
       () =>
@@ -366,13 +429,16 @@ function balances(view: View, section: HTMLElement) {
 }
 
 function balanceForm(view: View, row: AnnualRow) {
-  const { model, save } = view;
+  const { model, save, edit } = view;
   const plan = model.annual;
-  const kind = select("kind", row.wealth?.kind ?? "unknown", [
-    ["unknown", t("annual-ui.unknown")],
+  const known = plan.schedule === "known";
+  const wasUnfilled = !row.wealth && row.eligibility !== "none";
+  const defaultKind = row.wealth?.kind ?? (known ? "exact" : "estimate");
+  const kind = select("kind", defaultKind, [
     ["estimate", t("annual-ui.approximate")],
     ["exact", t("annual-ui.exact")],
     ["range", t("annual-ui.range")],
+    ["unknown", t("annual-ui.unknown")],
   ]);
   const lower = valueInput("wealthMin", row.wealth?.value.min ?? "");
   const upper = field(
@@ -426,20 +492,28 @@ function balanceForm(view: View, row: AnnualRow) {
   kind.addEventListener("change", showFields);
   eligibility.addEventListener("change", showFields);
   showFields();
+  const hasMoreOptions =
+    Boolean(row.recent) ||
+    Boolean(row.note) ||
+    row.eligibility !== (known ? "established" : "estimate");
   return form(
     t("annual-ui.savings_for", row.date),
     [
       el(
         "div",
         { class: "fields two" },
+        lowField,
         field(t("annual-ui.how_well_do_you_know_the_amount"), kind),
-        field(t("annual-ui.eligibility"), eligibility),
       ),
-      el("div", { class: "fields two" }, lowField, upper),
+      upper,
       el(
         "details",
-        {},
+        {
+          class: "inline-help",
+          ...(hasMoreOptions ? { open: "" } : {}),
+        },
         el("summary", {}, t("annual-ui.recent_savings_or_major_change")),
+        field(t("annual-ui.eligibility"), eligibility),
         el(
           "p",
           { class: "muted" },
@@ -461,7 +535,7 @@ function balanceForm(view: View, row: AnnualRow) {
       const applies = status === "estimate" || status === "established";
       const low = value(data, "wealthMin");
       const wealth =
-        applies && classification !== "unknown"
+        applies && classification !== "unknown" && low !== ""
           ? {
               kind: classification,
               value: {
@@ -478,24 +552,38 @@ function balanceForm(view: View, row: AnnualRow) {
         recent: wealth ? value(data, "recentMin") || undefined : undefined,
         note: value(data, "note"),
       };
-      save(
-        {
-          ...model,
-          policy: {
-            ...model.policy,
-            recentSavings: recentSavingsPolicy.parse(recentRule.value),
-          },
-          annual: {
-            ...plan,
-            rows: [
-              ...plan.rows.filter((entry) => entry.date !== row.date),
-              saved,
-            ],
-          },
+      const nextRows = [
+        ...plan.rows.filter((entry) => entry.date !== row.date),
+        saved,
+      ];
+      const nextModel: Save = {
+        ...model,
+        policy: {
+          ...model.policy,
+          recentSavings: recentSavingsPolicy.parse(recentRule.value),
         },
-        t("annual-ui.savings_saved"),
-      );
+        annual: {
+          ...plan,
+          rows: nextRows,
+        },
+      };
+      let nextDate = "";
+      if (wasUnfilled && !known) {
+        const filled = new Set(
+          nextRows
+            .filter((entry) => entry.wealth || entry.eligibility === "none")
+            .map((entry) => entry.date),
+        );
+        const dates = annualDates(nextModel);
+        const currentIdx = dates.indexOf(row.date);
+        nextDate =
+          dates.slice(currentIdx + 1).find((d) => !filled.has(d)) ??
+          dates.find((d) => !filled.has(d)) ??
+          "";
+      }
+      save(nextModel, t("annual-ui.savings_saved"), undefined, nextDate);
     },
+    button(t("editors.cancel"), () => edit(undefined), "text-button"),
   );
 }
 
@@ -631,19 +719,6 @@ function paymentForm({ model, save }: View) {
       el(
         "div",
         { class: "fields two" },
-        field(t("annual-ui.assessment_this_payment_covered"), dueSelect),
-        field(t("annual-ui.date_paid_if_known"), paidOn),
-        field(
-          t("annual-ui.preferred_payment_date_optional"),
-          dateInput("preferred"),
-        ),
-        field(
-          t("annual-ui.payment_kind"),
-          select("kind", "zakat", [
-            ["zakat", t("annual-ui.zakat_or_possible_zakat")],
-            ["charity", t("annual-ui.voluntary_charity")],
-          ]),
-        ),
         field(
           t("annual-ui.amount_paid_eur").replace(
             "EUR",
@@ -651,25 +726,47 @@ function paymentForm({ model, save }: View) {
           ),
           valueInput("paymentMin", ""),
         ),
-        field(
-          t("annual-ui.upper_estimate_if_using_range"),
-          valueInput("paymentMax", ""),
-        ),
+        field(t("annual-ui.assessment_this_payment_covered"), dueSelect),
       ),
-      el(
-        "p",
-        { class: "muted" },
-        t("annual-ui.you_can_leave_the_date_or_amount", dateHelp()),
-      ),
-      toggle(
-        "approximate",
-        t("annual-ui.the_payment_amount_is_approximate"),
-        false,
-      ),
+      field(t("annual-ui.date_paid_if_known"), paidOn),
       toggle(
         "confirmed",
         t("annual-ui.this_was_valid_zakat_for_the_selected"),
         false,
+      ),
+      el(
+        "details",
+        { class: "inline-help" },
+        el("summary", {}, t("annual-ui.more_payment_options")),
+        el(
+          "div",
+          { class: "fields two" },
+          field(
+            t("annual-ui.upper_estimate_if_using_range"),
+            valueInput("paymentMax", ""),
+          ),
+          field(
+            t("annual-ui.preferred_payment_date_optional"),
+            dateInput("preferred"),
+          ),
+          field(
+            t("annual-ui.payment_kind"),
+            select("kind", "zakat", [
+              ["zakat", t("annual-ui.zakat_or_possible_zakat")],
+              ["charity", t("annual-ui.voluntary_charity")],
+            ]),
+          ),
+        ),
+        toggle(
+          "approximate",
+          t("annual-ui.the_payment_amount_is_approximate"),
+          false,
+        ),
+        el(
+          "p",
+          { class: "muted" },
+          t("annual-ui.you_can_leave_the_date_or_amount", dateHelp()),
+        ),
       ),
     ],
     t("annual-ui.record_payment"),
@@ -720,42 +817,83 @@ function paymentForm({ model, save }: View) {
 function payments(view: View, section: HTMLElement) {
   const { model, save } = view;
   const plan = model.annual;
+  if (plan.started && model.payments.length === 0) {
+    section.append(
+      el(
+        "div",
+        { class: "callout quick-path" },
+        el("p", {}, t("annual-ui.no_payments_fast_path_hint")),
+        button(
+          t("annual-ui.no_payments_skip_to_estimate"),
+          () => {
+            save(
+              {
+                ...model,
+                policy: { ...model.policy, paymentsComplete: true },
+                annual: {
+                  ...plan,
+                  paymentsThrough: plan.paymentsThrough ?? model.period.to,
+                },
+              },
+              "",
+              3,
+            );
+          },
+          "primary",
+        ),
+      ),
+    );
+  }
+  const openReviewSettings =
+    model.payments.length > 0 ||
+    Boolean(plan.paymentsThrough && plan.paymentsThrough !== model.period.to);
   section.append(
     el(
       "p",
       { class: "intro" },
       t("annual-ui.record_each_earlier_payment_once_confirm_which"),
     ),
-    form(
-      t("annual-ui.payment_review_settings"),
-      [
-        field(
-          t("annual-ui.count_payments_through"),
-          dateInput("through", plan.paymentsThrough ?? model.period.to, true),
-        ),
-        toggle(
-          "complete",
-          t("annual-ui.have_accounted_for_all_past_payments_or"),
-          model.policy.paymentsComplete,
-        ),
-      ],
-      t("annual-ui.save_payment_review"),
-      (data) => {
-        const through = value(data, "through");
-        if (through < model.period.to)
-          throw new Error(t("annual-ui.the_payment_cutoff_must_be_on_or"));
-        save(
-          {
-            ...model,
-            policy: { ...model.policy, paymentsComplete: data.has("complete") },
-            annual: { ...plan, paymentsThrough: through },
-          },
-          t("annual-ui.payment_review_saved"),
-        );
-      },
-    ),
     paymentForm(view),
     view.detailedPayments,
+    el(
+      "details",
+      {
+        class: "record-section",
+        ...(openReviewSettings ? { open: "" } : {}),
+      },
+      el("summary", {}, t("annual-ui.payment_review_settings")),
+      form(
+        t("annual-ui.payment_review_settings"),
+        [
+          field(
+            t("annual-ui.count_payments_through"),
+            dateInput("through", plan.paymentsThrough ?? model.period.to, true),
+          ),
+          toggle(
+            "complete",
+            t("annual-ui.have_accounted_for_all_past_payments_or"),
+            model.policy.paymentsComplete,
+          ),
+        ],
+        t("annual-ui.save_payment_review"),
+        (data) => {
+          const through = value(data, "through");
+          if (through < model.period.to)
+            throw new Error(t("annual-ui.the_payment_cutoff_must_be_on_or"));
+          save(
+            {
+              ...model,
+              policy: {
+                ...model.policy,
+                paymentsComplete: data.has("complete"),
+              },
+              annual: { ...plan, paymentsThrough: through },
+            },
+            t("annual-ui.payment_review_saved"),
+          );
+        },
+      ),
+    ),
     view.prices,
   );
 }

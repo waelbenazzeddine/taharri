@@ -1,6 +1,7 @@
 import "./style.css";
 import "./taharri.css";
 import blossom from "./assets/identity/blossom.svg?inline";
+import { annualDates } from "./annual";
 import { annualView } from "./annual-ui";
 import {
   ensureAnnualExchange,
@@ -11,7 +12,6 @@ import {
   marketMeta,
 } from "./dataset-store";
 import { button, el, link } from "./dom";
-import { exampleSave } from "./example-case";
 import { headerIcon, iconLabel, renderMasthead } from "./header-ui";
 import {
   chooseLanguage,
@@ -30,11 +30,12 @@ import {
   currencyControl as makeCurrencyControl,
   fxPicker as makeFxPicker,
   marketPanel as makeMarketPanel,
+  resetMarketPanel,
   type MarketContext,
 } from "./market-panel";
 import { recordsPanel, type RecordsContext } from "./records-ui";
 import type { Comparison } from "./scenarios";
-import { saveSchema, type RowKey } from "./schema";
+import { saveSchema, type RowKey, type Save } from "./schema";
 import { scholarlyNotice } from "./scholarly-notice";
 import { FILE_LIMIT, newSave, readSave, validationMessage } from "./storage";
 import { WorkerClient } from "./worker-client";
@@ -385,6 +386,7 @@ async function openSaveFile(input: HTMLInputElement) {
     annualStep = model.annual.started ? 1 : 0;
     annualEdit = undefined;
     edit = undefined;
+    resetMarketPanel();
     feedback(t("app.save_imported_review_the_evidence_and_policy"));
     void ensureMarketForSession();
   } catch (issue) {
@@ -420,23 +422,26 @@ function saveActionControls() {
   );
 }
 
+function firstUnfilledDate(current: Save) {
+  if (current.annual.schedule === "known") return undefined;
+  const filled = new Set(
+    current.annual.rows
+      .filter((row) => row.wealth || row.eligibility === "none")
+      .map((row) => row.date),
+  );
+  return annualDates(current).find((date) => !filled.has(date));
+}
+
 function goAnnual(position: number) {
   annualStep = position;
-  annualEdit = undefined;
+  annualEdit =
+    position === 1 && model.annual.started && model.annual.rows.length === 0
+      ? firstUnfilledDate(model)
+      : undefined;
   edit = undefined;
   feedback("");
   render(true);
   if (position >= 2) void ensureMarketForSession();
-}
-
-function loadExample() {
-  update(exampleSave(), false);
-  dirty = false;
-  annualStep = 3;
-  annualEdit = undefined;
-  edit = undefined;
-  feedback(t("app.example_loaded"));
-  render(true);
 }
 
 function migrationText(entry: string) {
@@ -538,7 +543,6 @@ function render(focus: boolean) {
         storePreference(motionKey, motionPaused ? "paused" : "playing");
         syncMotion();
       },
-      onLoadExample: loadExample,
       saveControls: saveActionControls,
     });
     if (oldTop) oldTop.replaceWith(top);
@@ -699,16 +703,32 @@ function render(focus: boolean) {
       edit(date) {
         annualEdit = date;
         render(false);
-        document
-          .querySelector<HTMLElement>(".annual-row .editor select")
-          ?.focus();
+        if (date) {
+          document
+            .querySelector<HTMLElement>(
+              '.annual-row .editor input[name="wealthMin"], .annual-row .editor select',
+            )
+            ?.focus();
+        }
       },
-      save(next, message, position) {
+      save(next, message, position, nextEdit) {
         update(next);
-        annualEdit = undefined;
+        annualEdit =
+          nextEdit !== undefined
+            ? nextEdit || undefined
+            : position === 1 && next.annual.rows.length === 0
+              ? firstUnfilledDate(next)
+              : undefined;
         if (position !== undefined) annualStep = position;
         feedback(message);
         render(position !== undefined);
+        if (annualEdit && annualStep === 1) {
+          document
+            .querySelector<HTMLElement>(
+              '.annual-row .editor input[name="wealthMin"]',
+            )
+            ?.focus({ preventScroll: true });
+        }
         if (position !== undefined && position >= 2)
           void ensureMarketForSession();
       },
@@ -844,6 +864,7 @@ function render(focus: boolean) {
           annualEdit = undefined;
           metals = undefined;
           edit = undefined;
+          resetMarketPanel();
           feedback(t("app.session_cleared"));
           render(true);
         },

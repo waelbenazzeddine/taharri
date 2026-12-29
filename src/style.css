@@ -267,7 +267,7 @@ ol {
 }
 
 .workspace {
-  padding-block: 24px 48px;
+  padding-block: 16px 44px;
 }
 .stage {
   max-width: 1010px;
@@ -542,6 +542,11 @@ legend {
 }
 .scholarly-notice {
   margin-top: 0;
+  margin-bottom: 14px;
+  padding: 14px 18px;
+}
+.scholarly-notice p {
+  margin-top: 6px;
 }
 .scholarly-notice-head {
   display: flex;
