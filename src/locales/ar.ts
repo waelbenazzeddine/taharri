@@ -19,7 +19,7 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.approximate": "تقريبي",
   "annual-ui.approximate_balance": "رصيد تقريبي ",
   "annual-ui.approximate_date_midpoint_note":
-    "إذا كتبت سنة أو شهرًا فقط، نبدأ من منتصف الفترة ما لم تحدّد تاريخًا مفضّلًا.",
+    "عند إدخال تاريخ تقريبي أو نطاق، نعتمد منتصف الفترة ما لم تحدّد تاريخًا بعينه.",
   "annual-ui.assessment_dates": "كيف نحدّد تواريخ الاستحقاق السنوية؟",
   "annual-ui.assessment_this_payment_covered": "عن أي موعد استحقاق؟",
   "annual-ui.balance": "الرصيد ",
@@ -35,7 +35,6 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.choose_the_historical_period_to_see_the":
     "ابدأ بتحديد الفترة في الخطوة الأولى لنعرض لك تواريخ كل سنة.",
   "annual-ui.choose_the_period": "من أي تاريخ نبدأ؟",
-  "annual-ui.close_editor": "إغلاق",
   "annual-ui.close_to_nisab_closer_statement_balance_or":
     "قريب جدًا من النصاب: قد يغيّر رصيد أدق أو سعر ذلك اليوم نتيجة الوجوب.",
   "annual-ui.col_assessment": "التفاصيل",
@@ -68,11 +67,14 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.evaluating_annual_scenarios": "جارٍ حساب التقدير…",
   "annual-ui.exact": "دقيق",
   "annual-ui.exclude_known_independent_savings_that_were_still":
-    "لا تحسب المال المستقل الذي وصلك حديثًا ولم يتمّ حوله بعد. والتحويل بين حساباتك الخاصة لا يغيّر مجموع مدخراتك.",
+    "لا تحسب المال المستقل الذي وصلك حديثًا ولم يتمّ حوله بعد. والتحويل بين حساباتك الخاصة لا يغيّر مجموع مدخراتك؛ احسب كل مبلغ مرة واحدة فقط.",
   "annual-ui.fell_below_nisab": "الانخفاض عن النصاب",
+  "annual-ui.fill_missing_balance_cta": "إدخال رصيد {0}",
+  "annual-ui.fill_missing_balance_hint":
+    "أضف رصيدًا لتاريخ {0} لعرض نطاق التقديرات الكامل.",
   "annual-ui.first_date_or_year": "بداية بلوغ النصاب (تاريخ أو سنة)",
   "annual-ui.for_incomplete_records_use_the_dates_and":
-    "عند نقص السجلات، اعمل بغلبة ظنّك الصادقة. والمال المستقل الذي وصلك لاحقًا، كمكافأة أو هبة، له حول مستقل في الغالب.",
+    "عند نقص السجلات، اعمل بغلبة ظنّك الصادقة. والمال المستقل الذي وصلك لاحقًا، كراتب متأخّر أو هبة، له حول مستقل في الغالب.",
   "annual-ui.have_accounted_for_all_past_payments_or":
     "أدخلت كل دفعاتي السابقة (أو لم أدفع شيئًا)",
   "annual-ui.highest_amount_eur": "الحدّ الأعلى (EUR)",
@@ -94,9 +96,10 @@ export const ar: Record<MessageKey, string> = {
     "حُفظ الانقطاع. راجع مواعيد الاستحقاق المعدّلة.",
   "annual-ui.know_all_my_actual_due_dates": "أعرف جميع تواريخ الاستحقاق بدقّة",
   "annual-ui.know_hawl_completed_while_held_nisab":
-    "أعلم أن الزكاة وجبت في هذا التاريخ",
+    "أعلم أن الحول اكتمل فوق النصاب",
   "annual-ui.know_there_was_no_obligation_for_this":
     "لم تجب زكاة في هذا التاريخ",
+  "annual-ui.mark_no_zakat": "لا زكاة هذه السنة",
   "annual-ui.more_date_options":
     "خيارات إضافية للتواريخ (المواعيد الدقيقة، إزاحة الهجري، الصيغ)",
   "annual-ui.more_information_is_needed": "تنقص بعض المعلومات بعد",
@@ -121,7 +124,7 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.periods_when_savings_fell_below_nisab":
     "هل نزلت مدخراتك عن النصاب يومًا؟",
   "annual-ui.preferred_drop_date_optional": "تاريخ الانخفاض المفضّل (اختياري)",
-  "annual-ui.preferred_first_date_optional": "تاريخ البداية المفضّل (اختياري)",
+  "annual-ui.preferred_first_date_optional": "تاريخ بداية محدّد (اختياري)",
   "annual-ui.preferred_payment_date_optional": "تاريخ الدفع المفضّل (اختياري)",
   "annual-ui.preferred_recovery_date_optional":
     "تاريخ بلوغ النصاب المفضّل (اختياري)",
@@ -169,26 +172,27 @@ export const ar: Record<MessageKey, string> = {
   "annual-ui.there_are_no_assessment_dates_on_the":
     "لا يكتمل حول هجري كامل داخل هذه الفترة بعد. إذا نزل رصيدك عن النصاب، فأضف متى عاد فوقه.",
   "annual-ui.this_was_valid_zakat_for_the_selected":
-    "احتساب هذه الدفعة زكاةً مؤكّدة عن هذا الموعد",
+    "زكاة مؤكّدة عن هذا الموعد ودُفعت في تاريخ الاحتساب أو قبله",
   "annual-ui.to_payments_through_nisab":
     "من {0} إلى {1} · المدفوعات حتى {2} · النصاب: {3}",
   "annual-ui.unknown": "لا أعرف",
   "annual-ui.unsure_after_major_change": "غير متأكد بعد تغيّر كبير",
   "annual-ui.upper_estimate_if_using_range": "الحدّ الأعلى (عند إدخال نطاق)",
   "annual-ui.use_detailed_payment_allocation_for_an_advance":
-    "استخدم التخصيص المفصّل للدفعة المقدّمة.",
+    "لتسجيل زكاة معجّلة، عدّلها من قائمة المدفوعات أدناه.",
   "annual-ui.use_the_dates_you_know_or_reasonably":
-    "أدخل تواريخ دقيقة أو تقريبية. النزول الفعلي دون النصاب يقطع الحول حتى تعود مدخراتك فوقه مجددًا.",
+    "أدخل تواريخ دقيقة أو تقريبية. النزول الفعلي دون النصاب يقطع الحول حتى تعود مدخراتك فوقه مجددًا، وقد يؤثر الشراء إذا خفّض مجموع أموالك الزكوية دون النصاب.",
   "annual-ui.use_these_records_to_update_the_new":
     "تغيّر جدول التواريخ فلم تعد هذه الأرصدة تطابق المواعيد الجديدة. يمكنك نقلها للتواريخ الجديدة أو حذفها.",
   "annual-ui.voluntary_charity": "صدقة تطوّع",
   "annual-ui.working_first_date_other_dates_in_through":
     "تاريخ البداية الرئيسي هو {0}، وتختبر المقارنة بقية التواريخ بين {1} و{2}.",
+  "annual-ui.yes_paid_some_zakat": "نعم، دفعتُ جزءًا من الزكاة سابقًا",
   "annual-ui.you_can_leave_the_date_or_amount":
     "{0} يمكنك ترك التاريخ أو المبلغ فارغًا.",
   "annual-ui.younger_independent_savings_excluded_eur":
     "مدخرات حديثة مستقلّة مستبعدة · {0}",
-  "annual-ui.your_missed_zakat": "تقدير الزكاة",
+  "annual-ui.your_missed_zakat": "زكاتك الفائتة",
   "annual-ui.zakat_or_possible_zakat": "زكاة مؤكّدة أو محتملة",
   "annual.add_the_dates_when_zakat_actually_fell":
     "أضف مواعيد وجوب الزكاة الفعلية.",
@@ -202,21 +206,21 @@ export const ar: Record<MessageKey, string> = {
     "أدخل الفترة التي تريد مراجعتها.",
   "annual.enter_when_savings_reached_nisab_again_after":
     "أدخل تاريخ بلوغ النصاب مجددًا بعد {0} أو أكّد بقاء المدخرات دونه حتى نهاية المراجعة.",
-  "annual.estimated_eligibility": "استيفاء الشروط بالتقدير",
+  "annual.estimated_eligibility": "تقدير الزكاة",
   "annual.linked_payment_needs_valuation":
-    "تحتاج الدفعة المرتبطة إلى مبلغ أو تقييم قابل للاحتساب.",
+    "تنقص إحدى الدفعات المرتبطة قيمة واضحة أو سعر صرف مناسب.",
   "annual.load_historical_metal_prices":
-    "حمّل أسعار المعادن التاريخية أو أدخل سعرًا مؤرخًا لهذا الاستحقاق.",
+    "حمّل أسعار المعادن التاريخية أو أدخل سعرًا لهذا التاريخ.",
   "annual.load_the_market_data_saved_with_this":
     "حمّل بيانات السوق المحفوظة مع الحساب أو اختر بيانات أخرى صراحةً.",
   "annual.matured_savings_below_nisab":
     "المدخرات التي حال عليها الحول دون النصاب التقديري",
   "annual.no_eligible_amount_remaining":
-    "راجع الرصيد والمدخرات الحديثة. لم يبق مبلغ زكوي للاستحقاق المدخل.",
+    "راجع الرصيد والمال الحديث: لم يبقَ مبلغ خاضع للزكاة لهذا الموعد.",
   "annual.no_historical_rate_for": "لا يوجد سعر صرف تاريخي {0}/EUR بتاريخ {1}.",
   "annual.no_matured_wealth_above_nisab":
     "لا تبقى مدخرات حال عليها الحول بعد استبعاد الأموال الحديثة",
-  "annual.no_obligation_reported": "لا يوجد التزام مُبلّغ عنه",
+  "annual.no_obligation_reported": "لا زكاة مستحقّة (بحسب إدخالك)",
   "annual.price_records_disagree":
     "تتعارض سجلات الأسعار في هذا التاريخ. راجع الأسعار المدخلة.",
   "annual.recent_policy_help":
@@ -239,15 +243,15 @@ export const ar: Record<MessageKey, string> = {
   "annual.review_saved_balances_outside_the_current_schedule":
     "راجع الأرصدة المحفوظة خارج الجدول الحالي فقد تخصّ تواريخ أخرى.",
   "annual.review_the_payment_linked_to_where_no":
-    "راجع الدفعة المرتبطة بتاريخ {0} إذ لم يُذكر فيه استحقاق.",
+    "راجع الدفعة المرتبطة بتاريخ {0}، فلم تُسجّل زكاة واجبة في ذلك اليوم.",
   "annual.review_the_schedule_it_does_not_include":
-    "راجع الجدول. فهو لا يشمل الاستحقاق الثابت بتاريخ {0}.",
+    "راجع تواريخك: الجدول الحالي لا يشمل موعدك المؤكّد في {0}.",
   "annual.some_payments_need_review_the_calculation_credits":
     "لم تُخصم بعض المدفوعات بعد؛ إذ لا يُطرح إلا ما تأكّد أنه زكاة عن موعد محدّد.",
   "annual.the_dates_you_entered_leave_no_completed":
     "لا يكتمل حول هجري ضمن التواريخ التي أدخلتها. راجع تاريخ البداية والانقطاعات إذا كنت تتوقّع سنة مستحقّة.",
   "annual.the_payment_on_exceeds_the_assessment_excess":
-    "تتجاوز دفعة {0} مقدار الزكاة المستحقّة. لا يُرحّل الفائض إلى تواريخ أخرى.",
+    "دفعة {0} أكبر من الزكاة المستحقّة، ولا يُرحّل الفائض إلى سنوات أخرى.",
   "app.add": "إضافة {0}",
   "app.back": "رجوع",
   "app.brand_name": "تحرّي",
@@ -259,9 +263,9 @@ export const ar: Record<MessageKey, string> = {
     "اختر مصدر أسعار لحساب النصاب تلقائيًا، أو أدخل أسعارًا مؤرخة بنفسك.",
   "app.choose_the_exact_ecb_version_recorded_in":
     "اختر الإصدار المحدّد في نسخة الحفظ.",
-  "app.clear_all_information_in_this_session_exported":
-    "هل تريد مسح كل ما أدخلته هنا؟ الملفات التي صدّرتها سابقًا تبقى على جهازك.",
   "app.clear_session": "البدء من جديد",
+  "app.confirm_clear_prompt": "مسح جميع الأرقام المدخلة؟",
+  "app.confirm_clear_yes": "نعم، امسح الكل",
   "app.dark_theme": "المظهر الداكن",
   "app.dated_reference_quotes": "أسعار مرجعية مؤرخة",
   "app.delete": "حذف",
@@ -280,7 +284,7 @@ export const ar: Record<MessageKey, string> = {
   "app.github": "GitHub",
   "app.gold": "الذهب",
   "app.hero_quote":
-    "احسب زكاتك عن السنوات الماضية سنةً بسنة، حتى لو فُقدت بعض كشوفك القديمة.",
+    "احسب زكاتك الفائتة سنةً بسنة، حتى لو فُقدت بعض كشوفك القديمة.",
   "app.historical_metal_data_loaded": "حُمّلت أسعار المعادن التاريخية.",
   "app.import_save": "استيراد نسخة حفظ",
   "app.language": "اللغة",
@@ -336,7 +340,7 @@ export const ar: Record<MessageKey, string> = {
     "حُفظ الملف على جهازك. احتفظ به في مكان خاص لأنه يضم أرقامك المالية.",
   "app.save_imported_review_the_evidence_and_policy":
     "فُتح الملف. راجع التواريخ والإعدادات قبل الحساب.",
-  "app.saved": "حُفظت {0}.",
+  "app.saved": "حُفظ السجل ({0}).",
   "app.saved_currency_data_unavailable": "أسعار الصرف المحفوظة غير متاحة",
   "app.saved_metal_data_unavailable": "أسعار المعادن المحفوظة غير متاحة",
   "app.savings": "المدخرات",
@@ -378,12 +382,12 @@ export const ar: Record<MessageKey, string> = {
     "أضف أي رصيد تتذكّره حتى لو عرفت الشهر أو السنة فقط. تبقى الأرصدة الدقيقة في مواعيد الاستحقاق هي الأولى.",
   "assistant-ui.add_financial_event": "إضافة حدث مالي",
   "assistant-ui.add_one_monthly_savings_or_income_record":
-    "أضف سجل ادخار أو دخل شهري واحد لكل فترة. ولا تُضف النفقات الكبيرة على حدة إلا إذا لم تكن محسوبة أصلًا ضمن ادخارك الشهري المعتاد.",
+    "أضف سجل ادخار أو دخل شهري واحد لكل فترة. ولا تُضف النفقات الكبيرة على حدة إلا إذا لم تكن محسوبة أصلًا ضمن ادخارك الشهري المعتاد. وإن كان للهبة حول مستقل فسجّلها ضمن المال المستفاد استقلالًا.",
   "assistant-ui.add_period_range": "إضافة نطاق لفترة",
   "assistant-ui.add_remembered_balance": "إضافة الرصيد المتذكّر",
   "assistant-ui.add_surrounding_balances_period_range_or_documented":
     "أضف رصيدًا تتذكّره أو نطاقًا أو ادخارًا شهريًا أعلاه لتظهر لك الاقتراحات.",
-  "assistant-ui.alternatives_evaluated": "{0} من البدائل المدروسة{1}",
+  "assistant-ui.alternatives_evaluated": "تم فحص {0} من الخيارات{1}",
   "assistant-ui.amount_or_lower_amount_eur": "المبلغ (EUR)",
   "assistant-ui.annual_reconstruction_proposals": "الأرصدة السنوية المقترحة",
   "assistant-ui.balance_evidence": "دقّة الرصيد",
@@ -415,7 +419,7 @@ export const ar: Record<MessageKey, string> = {
   "assistant-ui.each_row_compares_evaluated_changes_from_the":
     "يبيّن كل سطر مقدار تغيّر التقدير الأساسي بسبب نقطة غير مؤكّدة. قد تتداخل هذه الفروق فلا تجمعها معًا.",
   "assistant-ui.earlier": "أبكر",
-  "assistant-ui.earliest_compatible_assessment": "أول استحقاق متوافق",
+  "assistant-ui.earliest_compatible_assessment": "أقرب موعد مناسب",
   "assistant-ui.edit_estimate_or_enter_range": "تعديل المبلغ أو إدخال نطاق",
   "assistant-ui.edit_proposal_for": "تعديل المقترح بتاريخ {0}",
   "assistant-ui.enter_the_percentage_you_typically_saved":
@@ -437,7 +441,7 @@ export const ar: Record<MessageKey, string> = {
   "assistant-ui.historical_nisab_range": "نطاق النصاب التاريخي",
   "assistant-ui.historical_valuation_basis": "نوع الأسعار المستخدمة",
   "assistant-ui.impact_difference": "فرق {0}",
-  "assistant-ui.impact_unresolved": "الأثر غير محسوم",
+  "assistant-ui.impact_unresolved": "بانتظار البيانات الناقصة",
   "assistant-ui.income_savings_and_significant_events":
     "الادخار الشهري والدخل والتغيّرات الكبيرة",
   "assistant-ui.increase_in_value_of_existing_eligible_investments":
@@ -448,7 +452,7 @@ export const ar: Record<MessageKey, string> = {
     "تحويل داخلي · دون تغيّر صافٍ",
   "assistant-ui.last_date_of_the_monthly_period": "آخر تاريخ للفترة الشهرية",
   "assistant-ui.later": "لاحقًا",
-  "assistant-ui.latest_compatible_assessment": "آخر استحقاق متوافق",
+  "assistant-ui.latest_compatible_assessment": "أحدث موعد مناسب",
   "assistant-ui.leave_unknown": "تركها فارغة",
   "assistant-ui.lower": "أدنى",
   "assistant-ui.lower_estimated_scenario": "التقدير الأدنى",
@@ -471,7 +475,7 @@ export const ar: Record<MessageKey, string> = {
     "حدود الفترة الدنيا والعليا والتغطية الكاملة",
   "assistant-ui.period_wealth_range": "نطاق الأموال خلال الفترة",
   "assistant-ui.possible_credit_for_assumes_payment_on_and":
-    "دفعة محتملة قدرها {0} لاستحقاق {1} · بافتراض الدفع في {2} وصحّة التخصيص.",
+    "خصم محتمل قدره {0} لسنة {1} (بافتراض دفعه في {2} عن تلك السنة).",
   "assistant-ui.possible_payment_allocation": "توزيع الدفعات المحتملة",
   "assistant-ui.prefer_dated_references": "تفضيل الأسعار المؤرخة",
   "assistant-ui.prefer_supplied_monthly_averages":
@@ -504,7 +508,7 @@ export const ar: Record<MessageKey, string> = {
   "assistant-ui.save_proposal_amount": "حفظ المبلغ المقترح",
   "assistant-ui.scenario": "السيناريو",
   "assistant-ui.scenario_comparison": "مقارنة السيناريوهات",
-  "assistant-ui.scheduled_assessments_range": "من {0} إلى {1} من الاستحقاقات",
+  "assistant-ui.scheduled_assessments_range": "من {0} إلى {1} سنوات",
   "assistant-ui.scheduled_dates": "{0} · {1} من الاستحقاقات",
   "assistant-ui.sensitivity_analysis": "تحليل الحساسية",
   "assistant-ui.separate_acquisition_recorded_for_review":
@@ -518,13 +522,13 @@ export const ar: Record<MessageKey, string> = {
   "assistant-ui.these_scenarios_use_the_same_calculation_policy":
     "تعتمد كل السيناريوهات القواعد نفسها وما أدخلته من بيانات، ويبقى ما بين التواريخ تقديريًا.",
   "assistant-ui.typical_monthly_net_savings": "صافي الادخار الشهري المعتاد",
-  "assistant-ui.unresolved": "غير محسوم",
+  "assistant-ui.unresolved": "ناقص",
   "assistant-ui.update_reconstruction": "تطبيق الطريقة",
   "assistant-ui.upper_amount_optional": "الحدّ الأعلى (اختياري)",
   "assistant-ui.use_range_only_if_it_applies_throughout":
     "لا تدخل نطاقًا إلا إذا بقيت مدخراتك داخله طوال الفترة. وحدّد التغطية الكاملة فقط إذا فسّرت الحركات التي أدخلتها كل تغيّر صافٍ خلالها.",
   "assistant-ui.use_selected_reconstruction_method":
-    "استخدام طريقة إعادة التقدير المختارة",
+    "استخدام الطريقة المختارة في الخطوة ٢",
   "assistant-ui.use_unreviewed_proposals_in_estimated_scenarios":
     "إدخال المقترحات غير المراجعة في التقدير",
   "assistant-ui.wealth_and_event_amounts": "مبالغ الأرصدة والأحداث",
@@ -550,7 +554,8 @@ export const ar: Record<MessageKey, string> = {
   "common.money_range_to": "{0} إلى {1}",
   "common.range_to": "{0} إلى {1}",
   "editors.add": "إضافة ",
-  "editors.advance_zakat_linked_to_due_date": "زكاة معجّلة · مرتبطة باستحقاق",
+  "editors.advance_zakat_linked_to_due_date":
+    "زكاة معجّلة · مرتبطة بموعد استحقاق",
   "editors.amount_paid": "المبلغ المدفوع",
   "editors.amount_unknown": " · المبلغ غير معلوم",
   "editors.associated_due_date_if_linked": "موعد الاستحقاق المرتبط (إن عُرف)",
@@ -572,11 +577,11 @@ export const ar: Record<MessageKey, string> = {
     "أدخل متوسطًا للذهب أو الفضة لتواريخ ضمن شهر ميلادي واحد.",
   "editors.enter_the_same_amount_twice_for_an":
     "أدخل المبلغ نفسه مرتين إن كان معلومًا بدقة. اترك الأعلى فارغًا إن كان مجهولًا.",
-  "editors.evidence_type": "نوع الدليل",
+  "editors.evidence_type": "نوع السعر",
   "editors.gold_eur_per_pure_gram": "الذهب · EUR للغرام الخالص",
   "editors.gold_or_silver_monthly_average_estimates_only":
     "متوسط الذهب أو الفضة الشهري · للتقدير فقط",
-  "editors.historical_price_evidence": "أدلة الأسعار التاريخية",
+  "editors.historical_price_evidence": "الأسعار المدخلة يدويًا",
   "editors.historical_price_or_conversion_rate": "السعر التاريخي أو سعر الصرف",
   "editors.latest_payment_date_optional": "آخر تاريخ محتمل للدفع (اختياري)",
   "editors.lower_amount": "الحدّ الأدنى",
@@ -596,22 +601,27 @@ export const ar: Record<MessageKey, string> = {
   "editors.silver_eur_per_pure_gram": "الفضة · EUR للغرام الخالص",
   "editors.source_retrieval_date_optional": "تاريخ جلب المصدر (اختياري)",
   "editors.upper_amount": "الحدّ الأعلى",
-  "editors.zakat_allocation_unknown": "زكاة · الاستحقاق غير معلوم",
-  "editors.zakat_linked_to_due_date": "زكاة · مرتبطة باستحقاق",
+  "editors.zakat_allocation_unknown": "زكاة · السنة غير محدّدة",
+  "editors.zakat_linked_to_due_date": "زكاة · مرتبطة بموعد استحقاق",
   "fx-files.select_an_ecb_snapshot_under_mb":
     "اختر ملف بيانات للبنك المركزي الأوروبي يقلّ عن ٤ ميغابايت.",
   "fx-files.the_ecb_coverage_metadata_and_dates_do":
     "لا تتوافق التواريخ مع بيانات التغطية للبنك المركزي الأوروبي.",
   "fx-files.the_ecb_file_includes_an_invalid_reference":
-    "يتضمّن ملف البنك المركزي الأوروبي سعرًا مرجعيًا غير صالح.",
+    "يحتوي ملف البنك المركزي الأوروبي على سعر صرف غير صالح.",
   "fx-files.the_ecb_file_includes_conflicting_observations":
-    "يتضمّن ملف البنك المركزي الأوروبي بيانات متعارضة.",
+    "يحتوي ملف البنك المركزي الأوروبي على أسعار صرف متعارضة.",
   "fx-files.the_ecb_snapshot_checksum_does_not_match":
-    "بصمة التحقّق لبيانات البنك المركزي الأوروبي غير مطابقة.",
+    "فشل التحقّق من سلامة ملف البنك المركزي الأوروبي.",
   "market-panel.calculation_currency": "عملة الحساب",
+  "market-panel.currency_cad": "CAD — الدولار الكندي",
+  "market-panel.currency_chf": "CHF — الفرنك السويسري",
   "market-panel.currency_coverage": "تغطية العملات",
   "market-panel.currency_coverage_explanation":
     "اليورو يستخدم أسعار المعادن اليومية مباشرة. أما الدولار والجنيه والدولار الكندي والفرنك فتُحوَّل بأسعار البنك المركزي الأوروبي.",
+  "market-panel.currency_eur": "EUR — اليورو",
+  "market-panel.currency_gbp": "GBP — الجنيه الإسترليني",
+  "market-panel.currency_usd": "USD — الدولار الأمريكي",
   "market-panel.start_new_calculation_to_change_currency":
     "ابدأ حسابًا جديدًا لتغيير العملة.",
   "market-panel.unsupported_currencies_note":
@@ -636,20 +646,20 @@ export const ar: Record<MessageKey, string> = {
   "market.source_world_bank": "البنك الدولي (Pink Sheet)",
   "metal-files.conflicting_cbar_reference_quotes_on":
     "أسعار مرجعية متعارضة للبنك المركزي الأذربيجاني في {0}.",
-  "metal-files.duplicate_workbook_entry": "إدخال مكرّر في المصنّف.",
+  "metal-files.duplicate_workbook_entry": "عنصر مكرّر داخل ملف الجدول.",
   "metal-files.expected_an_official_cbar_daily_xml_file":
     "اختر ملف XML يوميًا رسميًا للبنك المركزي الأذربيجاني.",
   "metal-files.expected_world_bank_gold_and_silver_prices":
     "يجب أن تكون أسعار الذهب والفضة بالدولار لكل أونصة تروي.",
   "metal-files.expected_world_bank_xlsx_workbook":
     "اختر مصنّف XLSX للبنك الدولي.",
-  "metal-files.incomplete_workbook_entry": "إدخال غير مكتمل في المصنّف.",
+  "metal-files.incomplete_workbook_entry": "عنصر غير مكتمل داخل ملف الجدول.",
   "metal-files.invalid_or_conflicting_market_observation_for":
     "سجل السوق غير صالح أو متعارض بتاريخ {0}.",
   "metal-files.invalid_price_in_the_world_bank_workbook":
     "سعر غير صالح في مصنّف البنك الدولي.",
   "metal-files.invalid_source_xml": "مصدر XML غير صالح.",
-  "metal-files.invalid_workbook_index": "فهرس المصنّف غير صالح.",
+  "metal-files.invalid_workbook_index": "فهرس ملف الجدول غير صالح.",
   "metal-files.no_usable_eur_and_metal_quotations_on":
     "لا توجد أسعار صالحة لليورو والمعادن بتاريخ {0}.",
   "metal-files.select_market_files_smaller_than_mb_in":
@@ -659,21 +669,22 @@ export const ar: Record<MessageKey, string> = {
   "metal-files.the_world_bank_monthly_prices_sheet_is":
     "ورقة Monthly Prices للبنك الدولي مفقودة.",
   "metal-files.this_workbook_is_missing_the_world_bank":
-    "يفتقر المصنّف إلى ترويسة مصدر البنك الدولي.",
+    "ينقص هذا الملف عنوان مصدر البنك الدولي.",
   "metal-files.unexpected_cbar_quotation_unit_or_duplicate_currency":
     "وحدة غير متوقّعة أو تكرار عملة في بيانات البنك المركزي الأذربيجاني.",
   "metal-files.unexpected_decompressed_workbook_size":
-    "حجم المصنّف بعد فك الضغط غير متوقّع.",
-  "metal-files.unexpected_workbook_entry_size": "حجم إدخال المصنّف غير متوقّع.",
-  "metal-files.unexpected_workbook_size": "حجم مصنّف غير متوقّع.",
+    "حجم ملف الجدول بعد فك الضغط غير متوقّع.",
+  "metal-files.unexpected_workbook_entry_size":
+    "حجم أحد عناصر ملف الجدول غير متوقّع.",
+  "metal-files.unexpected_workbook_size": "حجم ملف الجدول غير متوقّع.",
   "metal-files.unexpected_xml_declaration": "إعلان XML غير متوقّع.",
-  "metal-files.unsupported_workbook_entry": "إدخال مصنّف غير مدعوم.",
+  "metal-files.unsupported_workbook_entry": "عنصر غير مدعوم داخل ملف الجدول.",
   "metal-files.use_one_xlsx_or_json_file_or":
     "اختر ملف XLSX أو JSON واحدًا، أو عدّة ملفات XML للبنك المركزي الأذربيجاني معًا.",
   "payments.an_approximate_payment_has_no_guaranteed_credit":
     "المبلغ المدفوع تقريبًا لا يضمن قيمة تُحتسب قطعًا.",
   "payments.cross_unit_payment_needs_explicit_settlement_review":
-    "تحتاج الدفعة بوحدة مختلفة إلى مراجعة صريحة لصحّة التسوية.",
+    "تحتاج الدفعة بعملة مختلفة إلى مراجعة يدوية للتأكّد من تغطيتها للزكاة.",
   "payments.no_admissible_credit_date_for_payment_linked":
     "لا يوجد تاريخ صالح لاحتساب الدفعة المرتبطة بـ{0}.",
   "payments.usd_payment_has_missing_dated_exchange_rate":
@@ -685,9 +696,9 @@ export const ar: Record<MessageKey, string> = {
   "reconstruction.exact_dated_balance": "رصيد معلوم",
   "reconstruction.exact_reported_balance": "رصيد دقيق مدخل",
   "reconstruction.interpolate_after_accounting_for_reported_events":
-    "الاستيفاء بعد احتساب الأحداث المسجّلة",
+    "التقدير التدريجي مع احتساب الأحداث المسجّلة",
   "reconstruction.interpolate_between_dated_balances":
-    "الاستيفاء بين الأرصدة المؤرخة",
+    "التقدير التدريجي بين الأرصدة المعروفة",
   "reconstruction.leave_missing_balances_unknown":
     "إبقاء الأرصدة المجهولة دون تقدير",
   "reconstruction.left_unknown_by_you": "أبقيتَه غير معلوم",
@@ -699,7 +710,7 @@ export const ar: Record<MessageKey, string> = {
     "تتداخل فترات الدخل والادخار الصافي. احتفظ بسجل ادخار دوري واحد لكل فترة.",
   "reconstruction.remembered_balance_placed_on_within_to":
     "رصيد متذكّر أُسند إلى {0} ضمن الفترة من {1} إلى {2}",
-  "reconstruction.reported_assessment_balance": "رصيد مدخل في تاريخ الاستحقاق",
+  "reconstruction.reported_assessment_balance": "الرصيد الذي أدخلته",
   "reconstruction.the_edited_amount_conflicts_with_wealth_limit":
     "المبلغ المعدّل يتعارض مع أحد حدود الأموال.",
   "reconstruction.the_evaluated_drop_and_recovery_dates_overlap":
@@ -724,20 +735,20 @@ export const ar: Record<MessageKey, string> = {
     "أضف رصيدًا تتذكّره أو راجع المبالغ المقترحة.",
   "scenarios.assessed_wealth_changed": "تغيّرت الأموال المقيّمة",
   "scenarios.assessment_and_payment_credit_changed":
-    "تغيّر الاستحقاق والدفعات المحتسَبة",
-  "scenarios.assessment_information_changed": "تغيّرت بيانات الاستحقاق",
+    "تغيّرت الزكاة المستحقّة والدفعات المخصومة",
+  "scenarios.assessment_information_changed": "تغيّرت بيانات هذه السنة",
   "scenarios.balance_on": "الرصيد في {0}",
   "scenarios.balances_and_events": "الأرصدة والأحداث · {0}",
   "scenarios.check_dated_market_evidence_when_monthly_figure":
-    "راجع سعر السوق في التاريخ المحدّد إذا غيّر المتوسط الشهري حكم الوجوب.",
+    "تحقّق من سعر ذلك اليوم إذا غيّر المتوسط الشهري وجوب الزكاة.",
   "scenarios.check_dated_quote_on_assessments_near_nisab":
-    "راجع سعرًا مؤرخًا للمواعيد التي كان الرصيد فيها قريبًا من النصاب.",
+    "تحقّق من سعر ذلك اليوم للسنوات القريبة من النصاب.",
   "scenarios.check_payment_intent_receipt_date_amount_and":
     "راجع نية الدفع وتاريخ الإيصال والمبلغ والاستحقاق الذي تغطّيه الدفعة.",
   "scenarios.check_statement_near_this_assessment_date":
-    "راجع كشفًا قريبًا من هذا الاستحقاق.",
+    "راجع كشف حساب قريبًا من هذا التاريخ.",
   "scenarios.check_the_balance_or_younger_savings_near":
-    "راجع الرصيد أو المال المستفاد حديثًا قرب هذا الاستحقاق.",
+    "راجع رصيدك أو المال الحديث قرب هذا التاريخ.",
   "scenarios.check_the_receipt_for_the_actual_amount":
     "راجع الإيصال لمعرفة المبلغ الفعلي.",
   "scenarios.check_the_timing_and_net_change_in":
@@ -751,7 +762,7 @@ export const ar: Record<MessageKey, string> = {
   "scenarios.check_younger_savings_rule_question":
     "اسأل أهل العلم إن كان يُختبر النصاب على المال البالغ للحول وحده أم يُضمّ المال الحديث إلى الحول القائم.",
   "scenarios.combined_early_drop_and_late_recovery":
-    "انخفاض مبكر وبلوغ النصاب مجددًا في تاريخ متأخّر",
+    "انخفاض أبكر وعودة متأخّرة فوق النصاب",
   "scenarios.combined_schedule_and_event_dates":
     "الجمع بين الجدول وتواريخ الأحداث · {0}",
   "scenarios.credits_use_the_recorded_confirmed_payment_links":
@@ -759,7 +770,7 @@ export const ar: Record<MessageKey, string> = {
   "scenarios.date_of_balance_near": "تاريخ رصيد قرب {0}",
   "scenarios.dated_and_monthly_valuations":
     "الأسعار المؤرخة والمتوسطات الشهرية",
-  "scenarios.eligibility_changed": "تغيّر تحقّق شروط الوجوب",
+  "scenarios.eligibility_changed": "تغيّر وجوب الزكاة في هذه السنة",
   "scenarios.event_dates": "تواريخ الأحداث · {0}",
   "scenarios.event_kind_eligible_purchase": "شراء أصل زكوي",
   "scenarios.event_kind_expense": "مصروف كبير",
@@ -780,7 +791,7 @@ export const ar: Record<MessageKey, string> = {
   "scenarios.historical_nisab_assumptions": "النصاب التاريخي · افتراضات {0}",
   "scenarios.historical_thresholds": "النصاب التاريخي · {0}",
   "scenarios.identify_the_relevant_assessment_usable_amount_and":
-    "حدّد الاستحقاق والمبلغ القابل للاحتساب وتاريخًا مناسبًا للدفع.",
+    "حدّد السنة التي تغطّيها الدفعة والمبلغ وتاريخًا مناسبًا.",
   "scenarios.includes_only_reported_due_dates_with_established":
     "يشمل فقط المواعيد المدخلة التي ثبت وجوبها وتوفّرت مبالغها الدقيقة.",
   "scenarios.label_amount": "{0} · المبلغ",
@@ -790,10 +801,10 @@ export const ar: Record<MessageKey, string> = {
     "ابحث عن رصيد قرب تاريخ بلوغ النصاب مجددًا.",
   "scenarios.look_for_statement_to_date_this_remembered":
     "ابحث عن كشف لتحديد تاريخ الرصيد المتذكّر.",
-  "scenarios.missing_assessment_balances": "أرصدة استحقاق مفقودة",
-  "scenarios.missing_historical_valuation": "تقييم تاريخي مفقود",
+  "scenarios.missing_assessment_balances": "أرصدة سنوية ناقصة",
+  "scenarios.missing_historical_valuation": "سعر تاريخي ناقص",
   "scenarios.narrow_the_amount_using_statement_or_savings":
-    "ضيّق نطاق المبلغ بكشف حساب أو سجل ادخار.",
+    "ضيّق النطاق بالرجوع إلى كشف حساب أو سجل ادخار.",
   "scenarios.only_on_the_central_schedule": "في الجدول المرجّح فقط",
   "scenarios.only_on_this_schedule": "في هذا الجدول فقط",
   "scenarios.payment_amount_unknown": "مبلغ الدفعة غير معلوم",
@@ -802,9 +813,9 @@ export const ar: Record<MessageKey, string> = {
   "scenarios.possible_payment_compatible_date":
     "دفعة محتملة · التاريخ المتوافق {0}",
   "scenarios.possible_payment_has_unknown_amount_or_needs":
-    "دفعة محتملة مجهولة المبلغ أو تحتاج إلى مراجعة تسوية بين عملتين.",
+    "إحدى الدفعات المحتملة بلا مبلغ بعد أو بعملة مختلفة.",
   "scenarios.possible_payments_assigned_once_to_the_compatible":
-    "تُخصّص كل دفعة محتملة مرة واحدة للاستحقاق الموافق {0}.",
+    "تُطبّق الدفعات غير المرتبطة مرة واحدة على الموعد المناسب {0}.",
   "scenarios.possible_usd_payment_needs_an_exchange_rate":
     "يلزم سعر صرف لدفعة محتملة بالدولار الأمريكي في {0}.",
   "scenarios.prefer_supplied_monthly_averages_where_present":
@@ -828,7 +839,7 @@ export const ar: Record<MessageKey, string> = {
   "scenarios.side_latest": "الأخير",
   "scenarios.side_low": "الأدنى",
   "scenarios.supply_dated_metal_quote_for_the_affected":
-    "أدخل سعرًا مؤرخًا للاستحقاق المعني.",
+    "أدخل سعرًا مؤرخًا للذهب أو الفضة لذلك الموعد.",
   "scenarios.the_confirmed_subtotal_does_not_establish_lower":
     "لا يشمل هذا المجموع إلا التواريخ ذات الأرصدة المؤكّدة، ولا يغطّي ما هو مجهول من تواريخ أو أرصدة أو مدفوعات.",
   "scenarios.unknown_recovery_after":
@@ -847,7 +858,7 @@ export const ar: Record<MessageKey, string> = {
   "schema.duplicate_quote_for_this_date_and_benchmark":
     "سعر مكرّر لهذا التاريخ والمعيار.",
   "schema.duplicate_reconstruction_records":
-    "توجد سجلات مكرّرة في إعادة التقدير.",
+    "توجد سجلات مكرّرة في بيانات التقدير.",
   "schema.end_date_precedes_start_date": "تسبق النهايةُ البدايةَ.",
   "schema.enter_an_ordered_historical_period_of_at":
     "أدخل فترة تاريخية مرتّبة لا تتجاوز ٢٤٬٠٠١ يوم.",
@@ -865,7 +876,7 @@ export const ar: Record<MessageKey, string> = {
   "schema.enter_ordered_non_overlapping_interruptions":
     "أدخل انقطاعات مرتّبة وغير متداخلة.",
   "schema.enter_ordered_reconstruction_periods":
-    "أدخل فترات إعادة التقدير بالترتيب.",
+    "أدخل فترات التقدير بالترتيب الزمني.",
   "schema.enter_valid_date_or_date_window": "أدخل تاريخًا أو نطاقًا زمنيًا صالحًا.",
   "schema.enter_valid_gregorian_date_from_to":
     "أدخل تاريخًا ميلاديًا صالحًا بين ١٩٠٠ و٢١٩٩.",
@@ -875,7 +886,7 @@ export const ar: Record<MessageKey, string> = {
   "schema.monthly_records_need_an_end_date_gross":
     "تحتاج السجلات الشهرية إلى تاريخ نهاية، ويحتاج الدخل الإجمالي أيضًا إلى النسبة المدّخرة.",
   "schema.payment_dates_must_match_the_saved_date":
-    "يجب أن توافق تواريخ الدفع النافذة المحفوظة.",
+    "يجب أن تقع تواريخ الدفع ضمن الفترة المحفوظة.",
   "schema.recent_savings_must_fit_within_the_lowest":
     "لا يجوز أن تتجاوز المدخرات الحديثة الحدّ الأدنى للرصيد.",
   "schema.retrieval_cannot_predate_the_end_of_the":
@@ -894,7 +905,7 @@ export const ar: Record<MessageKey, string> = {
   "storage.legacy_save_has_no_usable_dates":
     "لا تتضمّن نسخة الحفظ القديمة تاريخًا صالحًا للاستخدام.",
   "storage.migration_omitted_advanced":
-    "استُبعدت سجلات الوضع المتقدّم السابقة (التدفقات اليومية ومجموعات المعادن والمدفوعات العينية) عند الاستيراد. راجع تواريخك ومدخراتك.",
+    "استُبعدت سجلات الوضع المتقدّم السابقة (الأرصدة المفصّلة والقيود والتدفقات اليومية ومجموعات المعادن والمدفوعات العينية) عند الاستيراد. راجع تواريخك ومدخراتك.",
   "storage.migration_omitted_prices":
     "استُبعدت الأسعار القديمة المستكملة أو اليدوية العامة لأنها بلا تواريخ موثّقة.",
   "storage.migration_review_balances":

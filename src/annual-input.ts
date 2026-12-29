@@ -1,13 +1,13 @@
 import { el, formData, valueInput } from "./dom";
 import { t } from "./i18n";
-import { validationMessage } from "./storage";
+import { localDate, validationMessage } from "./storage";
 
 export function annualForm(
   label: string,
   children: HTMLElement[],
   submit: string,
   apply: (data: FormData) => void,
-  secondary?: HTMLElement,
+  secondary?: HTMLElement | HTMLElement[],
 ) {
   const alert = el("p", { class: "error", role: "alert" });
   const submitButton = el(
@@ -15,13 +15,18 @@ export function annualForm(
     { type: "submit", class: "primary" },
     submit,
   );
+  const extras = secondary
+    ? Array.isArray(secondary)
+      ? secondary
+      : [secondary]
+    : [];
   const node = el(
     "form",
     { class: "editor", "aria-label": label },
     ...children,
     alert,
-    secondary
-      ? el("div", { class: "actions" }, submitButton, secondary)
+    extras.length
+      ? el("div", { class: "actions" }, submitButton, ...extras)
       : submitButton,
   );
   node.addEventListener("submit", (event) => {
@@ -49,6 +54,12 @@ export function annualForm(
 
 export function formValue(data: FormData, key: string) {
   return String(data.get(key) ?? "").trim();
+}
+
+export function dateInput(name: string, initial = "", required = false) {
+  const input = valueInput(name, initial, "date", required);
+  input.max = localDate();
+  return input;
 }
 
 export function dateText(name: string, initial = "", required = false) {

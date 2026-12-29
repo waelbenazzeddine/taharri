@@ -64,6 +64,7 @@ let notice = "";
 let error = false;
 let importing = false;
 let headerSettled = false;
+let confirmingClear = false;
 const recordPages: Partial<Record<RowKey, number>> = {};
 const workerClient = new WorkerClient();
 
@@ -167,6 +168,55 @@ window.addEventListener("beforeunload", (event) => {
 const themeKey = "missed-zakat-theme";
 const languageKey = "taharri-language";
 const motionKey = "taharri-motion";
+const draftStorageKey = "taharri-session-draft-v2";
+
+function persistDraft() {
+  try {
+    const hasContent =
+      model.annual.started ||
+      model.payments.length > 0 ||
+      model.prices.length > 0;
+    if (!hasContent) {
+      sessionStorage.removeItem(draftStorageKey);
+      return;
+    }
+    sessionStorage.setItem(
+      draftStorageKey,
+      JSON.stringify({ model, step: annualStep }),
+    );
+  } catch {
+    /* Optional session draft persistence. */
+  }
+}
+
+function clearDraft() {
+  try {
+    sessionStorage.removeItem(draftStorageKey);
+  } catch {
+    /* Optional session draft persistence. */
+  }
+}
+
+function restoreDraft() {
+  try {
+    const raw = sessionStorage.getItem(draftStorageKey);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as { model?: unknown; step?: unknown };
+    if (!parsed || typeof parsed !== "object" || !parsed.model) return;
+    model = readSave(JSON.stringify(parsed.model));
+    if (
+      typeof parsed.step === "number" &&
+      Number.isInteger(parsed.step) &&
+      parsed.step >= 0 &&
+      parsed.step <= 3
+    ) {
+      annualStep = parsed.step;
+    }
+    dirty = model.annual.started || model.payments.length > 0;
+  } catch {
+    clearDraft();
+  }
+}
 
 function readPreference(key: string) {
   try {
@@ -227,8 +277,25 @@ function syncMotion() {
   );
 }
 
+function ensureActiveStepVisible(scroller: HTMLElement | null) {
+  const activeStep = scroller?.querySelector<HTMLElement>(".step.active");
+  if (!scroller || !activeStep) return;
+  const sRect = scroller.getBoundingClientRect();
+  const aRect = activeStep.getBoundingClientRect();
+  const margin = 20;
+  if (aRect.right > sRect.right - margin) {
+    scroller.scrollLeft += aRect.right - (sRect.right - margin);
+  } else if (aRect.left < sRect.left + margin) {
+    scroller.scrollLeft -= sRect.left + margin - aRect.left;
+  }
+}
+
 const scrollObserver = new ResizeObserver((entries) => {
   for (const { target } of entries) {
+    if (target.classList.contains("category-scroll")) {
+      ensureActiveStepVisible(target as HTMLElement);
+      continue;
+    }
     const region = target.closest<HTMLElement>(".assessment-scroll");
     if (region)
       region.tabIndex = region.scrollWidth > region.clientWidth ? 0 : -1;
@@ -236,6 +303,23 @@ const scrollObserver = new ResizeObserver((entries) => {
 });
 reducedMotion.addEventListener("change", syncMotion);
 document.addEventListener("visibilitychange", syncMotion);
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Escape") return;
+  if (confirmingClear) {
+    confirmingClear = false;
+    render(false);
+    return;
+  }
+  if (annualEdit !== undefined) {
+    annualEdit = undefined;
+    render(false);
+    return;
+  }
+  if (edit !== undefined) {
+    edit = undefined;
+    render(false);
+  }
+});
 
 function applyLanguage(next: Language) {
   setLanguage(next);
@@ -330,7 +414,9 @@ function update(next: unknown, markDirty = true) {
   workerClient.cancel();
   epoch++;
   calc = { status: "idle" };
+  confirmingClear = false;
   if (markDirty) dirty = true;
+  persistDraft();
 }
 
 function feedback(message: string, isError = false) {
@@ -439,9 +525,24 @@ function goAnnual(position: number) {
       ? firstUnfilledDate(model)
       : undefined;
   edit = undefined;
+  confirmingClear = false;
   feedback("");
+  persistDraft();
   render(true);
   if (position >= 2) void ensureMarketForSession();
+}
+
+function openDateOnSavings(date: string) {
+  annualStep = 1;
+  annualEdit = date;
+  edit = undefined;
+  confirmingClear = false;
+  feedback("");
+  persistDraft();
+  render(true);
+  document
+    .querySelector<HTMLElement>('.annual-row .editor input[name="wealthMin"]')
+    ?.focus({ preventScroll: true });
 }
 
 function migrationText(entry: string) {
@@ -602,7 +703,10 @@ function render(focus: boolean) {
     notice,
   );
   if (!notice) feedbackNode.hidden = true;
-  body.append(scholarlyNotice(), feedbackNode);
+  body.append(
+    scholarlyNotice(annualStep === 1 || annualStep === 2),
+    feedbackNode,
+  );
 
   if (!hasValidFx()) {
     body.append(
@@ -700,6 +804,7 @@ function render(focus: boolean) {
       step: annualStep,
       editDate: annualEdit,
       go: goAnnual,
+      openDate: openDateOnSavings,
       edit(date) {
         annualEdit = date;
         render(false);
@@ -720,6 +825,7 @@ function render(focus: boolean) {
               ? firstUnfilledDate(next)
               : undefined;
         if (position !== undefined) annualStep = position;
+        persistDraft();
         feedback(message);
         render(position !== undefined);
         if (annualEdit && annualStep === 1) {
@@ -760,7 +866,7 @@ function render(focus: boolean) {
   }
 
   const context =
-    model.annual.started && annualStep !== 0
+    model.annual.started && (annualStep === 1 || annualStep === 2)
       ? el(
           "aside",
           { class: "review-context" },
@@ -849,27 +955,48 @@ function render(focus: boolean) {
         link(t("app.github"), "https://github.com/waelbenazzeddine/taharri"),
         offlineLink,
       ),
-      button(
-        t("app.clear_session"),
-        () => {
-          if (
-            !window.confirm(
-              t("app.clear_all_information_in_this_session_exported"),
-            )
+      confirmingClear
+        ? el(
+            "div",
+            { class: "inline-confirm", role: "group" },
+            el("span", {}, t("app.confirm_clear_prompt")),
+            button(
+              t("app.confirm_clear_yes"),
+              () => {
+                update(initialModel(), false);
+                clearDraft();
+                dirty = false;
+                confirmingClear = false;
+                annualStep = 0;
+                annualEdit = undefined;
+                metals = undefined;
+                edit = undefined;
+                resetMarketPanel();
+                feedback(t("app.session_cleared"));
+                render(true);
+              },
+              "danger-button",
+            ),
+            button(
+              t("editors.cancel"),
+              () => {
+                confirmingClear = false;
+                render(false);
+              },
+              "text-button",
+            ),
           )
-            return;
-          update(initialModel(), false);
-          dirty = false;
-          annualStep = 0;
-          annualEdit = undefined;
-          metals = undefined;
-          edit = undefined;
-          resetMarketPanel();
-          feedback(t("app.session_cleared"));
-          render(true);
-        },
-        "text-button",
-      ),
+        : button(
+            t("app.clear_session"),
+            () => {
+              confirmingClear = true;
+              render(false);
+              root
+                .querySelector<HTMLElement>(".inline-confirm .danger-button")
+                ?.focus();
+            },
+            "text-button",
+          ),
     ),
     el("img", {
       class: "foot-blossom",
@@ -884,6 +1011,9 @@ function render(focus: boolean) {
   const previousNav = root.querySelector("nav.category-bar");
   const previous = root.querySelector("main");
   if (previous) {
+    previousNav
+      ?.querySelectorAll(".category-scroll")
+      .forEach((item) => scrollObserver.unobserve(item));
     previous
       .querySelectorAll(".assessment-scroll, .assessment-table")
       .forEach((item) => scrollObserver.unobserve(item));
@@ -897,15 +1027,9 @@ function render(focus: boolean) {
     .forEach((item) => scrollObserver.observe(item));
 
   const scroller = nav.querySelector<HTMLElement>(".category-scroll");
-  const activeStep = nav.querySelector<HTMLElement>(".step.active");
-  if (scroller && activeStep) {
-    const sRect = scroller.getBoundingClientRect();
-    const aRect = activeStep.getBoundingClientRect();
-    if (aRect.right > sRect.right) {
-      scroller.scrollLeft += aRect.right - sRect.right + 28;
-    } else if (aRect.left < sRect.left) {
-      scroller.scrollLeft -= sRect.left - aRect.left + 28;
-    }
+  if (scroller) {
+    scrollObserver.observe(scroller);
+    ensureActiveStepVisible(scroller);
   }
 
   if (focus) {
@@ -923,8 +1047,10 @@ async function boot() {
   );
   await ensureLocale(initialLang);
   applyLanguage(initialLang);
+  restoreDraft();
   setTheme();
   render(false);
+  if (annualStep >= 2) void ensureMarketForSession();
 }
 
 void boot();

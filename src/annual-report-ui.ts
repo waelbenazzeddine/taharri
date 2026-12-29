@@ -1,10 +1,10 @@
 import { estimateAnnual, prepareAnnual } from "./annual";
-import { comparisonPanel } from "./assistant-ui";
 import { button, el, link } from "./dom";
 import { displayNote, localDateLabel, money, t } from "./i18n";
 import type { FxDataset, MetalDataset } from "./market";
 import { COST_SCALE, displayAmount, exactPlaces, SCALE } from "./quantity";
 import type { Comparison } from "./scenarios";
+import { comparisonPanel } from "./scenarios-ui";
 import type { Save } from "./schema";
 
 const MISSED_YEARS =
@@ -15,6 +15,7 @@ export type ReportView = {
   model: Save;
   save: (model: Save, message: string, next?: number) => void;
   go: (step: number) => void;
+  openDate: (date: string) => void;
   metals?: MetalDataset;
   fx?: FxDataset;
   exchange?: FxDataset;
@@ -215,6 +216,17 @@ export function annualResults(view: ReportView, section: HTMLElement) {
           "td",
           { class: "assessment-evidence" },
           el("p", {}, row.issue ?? row.basis),
+          row.missing === "balance"
+            ? el(
+                "p",
+                {},
+                button(
+                  t("annual-ui.add_balance"),
+                  () => view.openDate(row.date),
+                  "secondary",
+                ),
+              )
+            : null,
           wealth
             ? el(
                 "small",
@@ -360,5 +372,7 @@ export function annualResults(view: ReportView, section: HTMLElement) {
   );
   section.append(output);
   if (view.comparison)
-    section.append(comparisonPanel(view.model, view.comparison, view.save));
+    section.append(
+      comparisonPanel(view.model, view.comparison, view.save, view.openDate),
+    );
 }

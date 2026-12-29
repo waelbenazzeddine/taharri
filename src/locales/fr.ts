@@ -20,7 +20,7 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.approximate": "Approximatif",
   "annual-ui.approximate_balance": "Solde approximatif ",
   "annual-ui.approximate_date_midpoint_note":
-    "Si vous indiquez juste une année ou un mois, le calcul prend le milieu de la période sauf si vous précisez une date préférée.",
+    "Pour une date approximative ou une plage, le calcul prend le milieu sauf si vous indiquez une date précise.",
   "annual-ui.assessment_dates": "Comment fixer les dates annuelles ?",
   "annual-ui.assessment_this_payment_covered": "Pour quelle échéance ?",
   "annual-ui.balance": "Solde ",
@@ -37,7 +37,6 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.choose_the_historical_period_to_see_the":
     "Commencez par indiquer votre période à l’étape 1 pour afficher vos échéances.",
   "annual-ui.choose_the_period": "Sur quelle période ?",
-  "annual-ui.close_editor": "Fermer",
   "annual-ui.close_to_nisab_closer_statement_balance_or":
     "Très proche du nisab : un solde ou un cours plus précis ce jour-là pourrait changer le résultat.",
   "annual-ui.col_assessment": "Détails",
@@ -71,13 +70,16 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.evaluating_annual_scenarios": "Calcul de votre estimation…",
   "annual-ui.exact": "Exact",
   "annual-ui.exclude_known_independent_savings_that_were_still":
-    "N’incluez pas l’argent reçu séparément qui n’avait pas encore fait un an lunaire. Un virement entre vos propres comptes ne change pas le total.",
+    "N’incluez pas l’argent reçu séparément qui n’avait pas encore fait un an lunaire. Un virement entre vos propres comptes ne change pas le total ; ne comptez chaque montant qu’une seule fois.",
   "annual-ui.fell_below_nisab": "Passage sous le nisab",
+  "annual-ui.fill_missing_balance_cta": "Saisir le solde du {0}",
+  "annual-ui.fill_missing_balance_hint":
+    "Ajoutez un solde pour le {0} afin d’obtenir la fourchette complète.",
   "annual-ui.first_date_or_year": "Début (date ou année)",
   "annual-ui.for_incomplete_records_use_the_dates_and":
-    "Quand des relevés manquent, partez de votre meilleure estimation honnête. De l’argent reçu à part, comme une prime ou un don, a en général sa propre année lunaire.",
+    "Quand des relevés manquent, partez de votre meilleure estimation honnête. De l’argent reçu à part, comme un salaire tardif ou un don, a en général sa propre année lunaire.",
   "annual-ui.have_accounted_for_all_past_payments_or":
-    "J’ai indiqué tous mes paiements passés (ou je n’en ai fait aucun)",
+    "J’ai indiqué tous mes paiements déjà versés (ou je n’en ai fait aucun)",
   "annual-ui.highest_amount_eur": "Montant haut (EUR)",
   "annual-ui.hijri_calendar_offset":
     "Décalage du calendrier hégirien (facultatif)",
@@ -98,9 +100,10 @@ export const fr: Record<MessageKey, string> = {
     "Interruption enregistrée. Vérifiez le nouveau calendrier.",
   "annual-ui.know_all_my_actual_due_dates": "Je connais déjà mes dates exactes",
   "annual-ui.know_hawl_completed_while_held_nisab":
-    "Je sais que la zakat était due à cette date",
+    "Je sais qu’un hawl complet s’est achevé au-dessus du nisab",
   "annual-ui.know_there_was_no_obligation_for_this":
     "Aucune zakat n’était due à cette date",
+  "annual-ui.mark_no_zakat": "Pas de zakat cette année",
   "annual-ui.more_date_options":
     "Plus d’options de date (échéances exactes, décalage hégirien, formats)",
   "annual-ui.more_information_is_needed":
@@ -130,7 +133,7 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.preferred_drop_date_optional":
     "Date de baisse préférée (facultatif)",
   "annual-ui.preferred_first_date_optional":
-    "Date de début préférée (facultatif)",
+    "Date de départ précise (facultatif)",
   "annual-ui.preferred_payment_date_optional":
     "Date de paiement préférée (facultatif)",
   "annual-ui.preferred_recovery_date_optional":
@@ -181,7 +184,7 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.there_are_no_assessment_dates_on_the":
     "Aucune année lunaire complète ne tombe dans cette période. Si votre épargne est passée sous le nisab, indiquez quand elle y est revenue.",
   "annual-ui.this_was_valid_zakat_for_the_selected":
-    "Compter ce paiement comme zakat confirmée pour cette échéance",
+    "Zakat confirmée pour cette échéance, payée avant la date limite",
   "annual-ui.to_payments_through_nisab":
     "Du {0} au {1} · paiements jusqu’au {2} · nisab : {3}",
   "annual-ui.unknown": "Je ne sais pas",
@@ -189,19 +192,20 @@ export const fr: Record<MessageKey, string> = {
   "annual-ui.upper_estimate_if_using_range":
     "Estimation haute (pour une fourchette)",
   "annual-ui.use_detailed_payment_allocation_for_an_advance":
-    "Utilisez l’affectation détaillée pour un paiement anticipé.",
+    "Pour une zakat payée en avance, passez par la liste détaillée des paiements.",
   "annual-ui.use_the_dates_you_know_or_reasonably":
-    "Indiquez des dates précises ou approximatives. Passer sous le nisab remet l’année lunaire à zéro jusqu’au retour au-dessus du seuil.",
+    "Indiquez des dates précises ou approximatives. Passer sous le nisab remet l’année lunaire à zéro jusqu’au retour au-dessus du seuil. Un achat peut compter s’il a fait passer votre patrimoine éligible sous le nisab.",
   "annual-ui.use_these_records_to_update_the_new":
     "Votre calendrier a changé : ces anciens soldes ne correspondent plus aux nouvelles dates. Reportez-les ou supprimez-les.",
   "annual-ui.voluntary_charity": "Aumône volontaire",
   "annual-ui.working_first_date_other_dates_in_through":
     "Date de départ principale : {0}. La comparaison teste aussi les autres dates entre le {1} et le {2}.",
+  "annual-ui.yes_paid_some_zakat": "Oui, j’ai déjà payé une partie de ma zakat",
   "annual-ui.you_can_leave_the_date_or_amount":
     "{0} Vous pouvez laisser la date ou le montant vide.",
   "annual-ui.younger_independent_savings_excluded_eur":
     "Épargne récente indépendante exclue · {0}",
-  "annual-ui.your_missed_zakat": "Votre estimation",
+  "annual-ui.your_missed_zakat": "Votre zakat manquée",
   "annual-ui.zakat_or_possible_zakat": "Zakat confirmée ou possible",
   "annual.add_the_dates_when_zakat_actually_fell":
     "Ajoutez les échéances auxquelles la zakat était effectivement due.",
@@ -215,21 +219,21 @@ export const fr: Record<MessageKey, string> = {
     "Indiquez la période à examiner.",
   "annual.enter_when_savings_reached_nisab_again_after":
     "Indiquez quand l’épargne est revenue au nisab après le {0} ou confirmez qu’elle est restée en dessous jusqu’à la fin de la période.",
-  "annual.estimated_eligibility": "Éligibilité estimée",
+  "annual.estimated_eligibility": "Zakat estimée",
   "annual.linked_payment_needs_valuation":
-    "Il manque un montant ou une évaluation utilisable pour un paiement affecté.",
+    "Un paiement lié manque d’un montant ou d’un taux de change utilisable.",
   "annual.load_historical_metal_prices":
-    "Chargez des cours historiques des métaux ou saisissez un cours à cette échéance.",
+    "Chargez des cours des métaux ou saisissez un prix pour cette date.",
   "annual.load_the_market_data_saved_with_this":
     "Chargez les données de marché enregistrées avec le calcul ou choisissez-en explicitement d’autres.",
   "annual.matured_savings_below_nisab":
     "Épargne ayant accompli le hawl sous le nisab estimé",
   "annual.no_eligible_amount_remaining":
-    "Vérifiez le solde et l’épargne récente. Aucun montant éligible ne reste pour l’échéance déclarée.",
+    "Vérifiez le solde et l’argent récent : il ne reste aucun montant soumis à la zakat pour cette date.",
   "annual.no_historical_rate_for": "Aucun taux historique {0}/EUR pour le {1}.",
   "annual.no_matured_wealth_above_nisab":
     "Aucune épargne arrivée à échéance après exclusion des fonds récents",
-  "annual.no_obligation_reported": "Aucune obligation déclarée",
+  "annual.no_obligation_reported": "Aucune zakat due (indiqué par vous)",
   "annual.price_records_disagree":
     "Les cours saisis pour cette date se contredisent. Vérifiez-les.",
   "annual.recent_policy_help":
@@ -254,15 +258,15 @@ export const fr: Record<MessageKey, string> = {
   "annual.review_saved_balances_outside_the_current_schedule":
     "Vérifiez les soldes enregistrés hors calendrier. Ils peuvent correspondre à d’autres dates.",
   "annual.review_the_payment_linked_to_where_no":
-    "Vérifiez le paiement lié au {0}, date à laquelle aucune obligation n’a été déclarée.",
+    "Vérifiez le paiement lié au {0} : aucune zakat n’était due ce jour-là.",
   "annual.review_the_schedule_it_does_not_include":
-    "Vérifiez le calendrier. Il omet l’échéance confirmée du {0}.",
+    "Vérifiez votre calendrier : il omet votre échéance confirmée du {0}.",
   "annual.some_payments_need_review_the_calculation_credits":
     "Certains paiements n’ont pas été déduits. Seule la zakat confirmée et rattachée à une échéance est soustraite.",
   "annual.the_dates_you_entered_leave_no_completed":
     "Aucune année lunaire complète ne tient dans vos dates. Vérifiez votre date de départ ou vos interruptions si vous attendiez une échéance.",
   "annual.the_payment_on_exceeds_the_assessment_excess":
-    "Le paiement du {0} dépasse la zakat due. L’excédent n’est pas reporté.",
+    "Le paiement du {0} dépasse la zakat due. Le surplus n’est pas reporté sur d’autres années.",
   "app.add": "Ajouter {0}",
   "app.back": "Retour",
   "app.brand_name": "Taharri",
@@ -274,14 +278,14 @@ export const fr: Record<MessageKey, string> = {
     "Choisissez une source de cours pour calculer le nisab automatiquement, ou saisissez vos propres prix.",
   "app.choose_the_exact_ecb_version_recorded_in":
     "Choisissez la version BCE qui figure dans cette sauvegarde.",
-  "app.clear_all_information_in_this_session_exported":
-    "Tout effacer de cet écran ? Les fichiers déjà exportés restent sur votre appareil.",
   "app.clear_session": "Tout effacer",
+  "app.confirm_clear_prompt": "Effacer tous vos chiffres ?",
+  "app.confirm_clear_yes": "Oui, tout effacer",
   "app.dark_theme": "Thème sombre",
   "app.dated_reference_quotes": "cours de référence datés",
   "app.delete": "Supprimer",
   "app.delete_2": "Supprimer {0} {1}",
-  "app.document_title": "Taharri · Calculateur de zakat passée",
+  "app.document_title": "Taharri · Calculateur de zakat manquée",
   "app.download_world_bank_monthly_prices":
     "Télécharger les prix mensuels de la Banque mondiale",
   "app.ecb_pair_exchange_rates_latest_available_retrieved":
@@ -295,7 +299,7 @@ export const fr: Record<MessageKey, string> = {
   "app.github": "GitHub",
   "app.gold": "Or",
   "app.hero_quote":
-    "Estimez la zakat des années passées, même quand vos anciens relevés manquent.",
+    "Estimez votre zakat manquée année par année, même sans tous vos anciens relevés.",
   "app.historical_metal_data_loaded": "Cours historiques des métaux chargés.",
   "app.import_save": "Importer",
   "app.language": "Langue",
@@ -313,7 +317,7 @@ export const fr: Record<MessageKey, string> = {
   "app.market_snapshot_updated_for_the_next_calculation":
     "Cours mis à jour pour le prochain calcul.",
   "app.methodology": "Méthode",
-  "app.missed_zakat_calculator": "Calculateur de zakat passée",
+  "app.missed_zakat_calculator": "Calculateur de zakat manquée",
   "app.monetary_nisab": "Seuil du nisab",
   "app.monthly_averages_for_estimates":
     "moyennes mensuelles pour les estimations",
@@ -396,12 +400,12 @@ export const fr: Record<MessageKey, string> = {
     "Ajoutez tout solde dont vous vous souvenez, même à un mois ou une année près. Les soldes exacts aux échéances gardent la priorité.",
   "assistant-ui.add_financial_event": "Ajouter l’événement financier",
   "assistant-ui.add_one_monthly_savings_or_income_record":
-    "Ajoutez une seule ligne d’épargne ou de revenu mensuel par période. Ajoutez les grosses dépenses à part seulement si votre épargne habituelle ne les comptait pas déjà.",
+    "Ajoutez une seule ligne d’épargne ou de revenu mensuel par période. Ajoutez les grosses dépenses à part seulement si votre épargne habituelle ne les comptait pas déjà. Si un don avait son propre hawl, classez-le comme acquisition distincte.",
   "assistant-ui.add_period_range": "Ajouter une fourchette de période",
   "assistant-ui.add_remembered_balance": "Ajouter le solde",
   "assistant-ui.add_surrounding_balances_period_range_or_documented":
     "Ajoutez un solde connu, une fourchette ou votre épargne mensuelle ci-dessus pour voir des propositions.",
-  "assistant-ui.alternatives_evaluated": "{0} variantes évaluées{1}",
+  "assistant-ui.alternatives_evaluated": "{0} options testées{1}",
   "assistant-ui.amount_or_lower_amount_eur": "Montant (EUR)",
   "assistant-ui.annual_reconstruction_proposals": "Soldes annuels proposés",
   "assistant-ui.balance_evidence": "Précision du solde",
@@ -458,7 +462,7 @@ export const fr: Record<MessageKey, string> = {
   "assistant-ui.historical_nisab_range": "Fourchette de nisab historique",
   "assistant-ui.historical_valuation_basis": "Type de cours utilisé",
   "assistant-ui.impact_difference": "écart de {0}",
-  "assistant-ui.impact_unresolved": "Effet indéterminé",
+  "assistant-ui.impact_unresolved": "À compléter d’abord",
   "assistant-ui.income_savings_and_significant_events":
     "Épargne mensuelle, revenus et gros mouvements",
   "assistant-ui.increase_in_value_of_existing_eligible_investments":
@@ -493,7 +497,7 @@ export const fr: Record<MessageKey, string> = {
     "Fourchettes globales et périodes suivies en entier",
   "assistant-ui.period_wealth_range": "Fourchette de patrimoine sur la période",
   "assistant-ui.possible_credit_for_assumes_payment_on_and":
-    "Déduction possible de {0} au {1} · suppose un paiement le {2} et une affectation valable.",
+    "Déduction possible de {0} pour le {1} (si payé le {2} pour cette année).",
   "assistant-ui.possible_payment_allocation":
     "Affectation des paiements possibles",
   "assistant-ui.prefer_dated_references": "Privilégier les références datées",
@@ -528,7 +532,7 @@ export const fr: Record<MessageKey, string> = {
   "assistant-ui.save_proposal_amount": "Enregistrer le montant",
   "assistant-ui.scenario": "Scénario",
   "assistant-ui.scenario_comparison": "Comparaison des scénarios",
-  "assistant-ui.scheduled_assessments_range": "{0} à {1} échéances prévues",
+  "assistant-ui.scheduled_assessments_range": "{0} à {1} années",
   "assistant-ui.scheduled_dates": "{0} · {1} échéances",
   "assistant-ui.sensitivity_analysis": "Analyse de sensibilité",
   "assistant-ui.separate_acquisition_recorded_for_review":
@@ -543,13 +547,13 @@ export const fr: Record<MessageKey, string> = {
     "Tous les scénarios suivent les mêmes règles et vos données. Ce qui s’est passé entre vos dates reste une hypothèse.",
   "assistant-ui.typical_monthly_net_savings":
     "Épargne nette mensuelle habituelle",
-  "assistant-ui.unresolved": "Non résolu",
+  "assistant-ui.unresolved": "À compléter",
   "assistant-ui.update_reconstruction": "Appliquer la méthode",
   "assistant-ui.upper_amount_optional": "Montant haut (facultatif)",
   "assistant-ui.use_range_only_if_it_applies_throughout":
     "Indiquez une fourchette seulement si votre épargne y est restée tout le temps. Cochez le suivi complet si vos mouvements expliquent toute l’évolution sur la période.",
   "assistant-ui.use_selected_reconstruction_method":
-    "Utiliser la méthode de reconstitution sélectionnée",
+    "Utiliser la méthode choisie à l’étape 2",
   "assistant-ui.use_unreviewed_proposals_in_estimated_scenarios":
     "Utiliser les suggestions non vérifiées dans l’estimation",
   "assistant-ui.wealth_and_event_amounts": "Montants des soldes et événements",
@@ -576,7 +580,7 @@ export const fr: Record<MessageKey, string> = {
   "common.range_to": "{0} à {1}",
   "editors.add": "Ajouter ",
   "editors.advance_zakat_linked_to_due_date":
-    "Zakat anticipée · affectée à une échéance",
+    "Zakat en avance · liée à une échéance",
   "editors.amount_paid": "Montant payé",
   "editors.amount_unknown": " · montant inconnu",
   "editors.associated_due_date_if_linked": "Échéance associée (si affectée)",
@@ -599,11 +603,11 @@ export const fr: Record<MessageKey, string> = {
     "Saisissez une moyenne de l’or ou de l’argent sur des dates du même mois civil.",
   "editors.enter_the_same_amount_twice_for_an":
     "Saisissez le même montant deux fois s’il est exact. Laissez le maximum vide s’il est inconnu.",
-  "editors.evidence_type": "Type de justificatif",
+  "editors.evidence_type": "Type de cours",
   "editors.gold_eur_per_pure_gram": "Or · EUR par gramme fin",
   "editors.gold_or_silver_monthly_average_estimates_only":
     "Moyenne mensuelle d’or ou d’argent · estimation uniquement",
-  "editors.historical_price_evidence": "Justificatifs de cours historiques",
+  "editors.historical_price_evidence": "Cours saisis manuellement",
   "editors.historical_price_or_conversion_rate":
     "Cours historique ou taux de conversion",
   "editors.latest_payment_date_optional":
@@ -627,22 +631,27 @@ export const fr: Record<MessageKey, string> = {
   "editors.source_retrieval_date_optional":
     "Date de récupération de la source (facultatif)",
   "editors.upper_amount": "Montant maximal",
-  "editors.zakat_allocation_unknown": "Zakat · affectation inconnue",
-  "editors.zakat_linked_to_due_date": "Zakat · affectée à une échéance",
+  "editors.zakat_allocation_unknown": "Zakat · année non précisée",
+  "editors.zakat_linked_to_due_date": "Zakat · liée à une échéance",
   "fx-files.select_an_ecb_snapshot_under_mb":
     "Sélectionnez des données BCE de moins de 4 Mo.",
   "fx-files.the_ecb_coverage_metadata_and_dates_do":
     "Les dates et les métadonnées de couverture de la BCE ne concordent pas.",
   "fx-files.the_ecb_file_includes_an_invalid_reference":
-    "Le fichier BCE contient une observation de référence invalide.",
+    "Le fichier BCE contient un taux de change invalide.",
   "fx-files.the_ecb_file_includes_conflicting_observations":
-    "Le fichier BCE contient des observations contradictoires.",
+    "Le fichier BCE contient des taux contradictoires.",
   "fx-files.the_ecb_snapshot_checksum_does_not_match":
-    "La somme de contrôle des données BCE ne correspond pas.",
+    "La clé de vérification du fichier BCE ne correspond pas.",
   "market-panel.calculation_currency": "Devise du calcul",
+  "market-panel.currency_cad": "CAD — Dollar canadien",
+  "market-panel.currency_chf": "CHF — Franc suisse",
   "market-panel.currency_coverage": "Couverture des devises",
   "market-panel.currency_coverage_explanation":
     "L’EUR utilise directement les cours quotidiens des métaux. USD, GBP, CAD et CHF ajoutent les taux quotidiens de la BCE.",
+  "market-panel.currency_eur": "EUR — Euro",
+  "market-panel.currency_gbp": "GBP — Livre sterling",
+  "market-panel.currency_usd": "USD — Dollar américain",
   "market-panel.start_new_calculation_to_change_currency":
     "Lancez un nouveau calcul pour changer de devise.",
   "market-panel.unsupported_currencies_note":
@@ -666,7 +675,8 @@ export const fr: Record<MessageKey, string> = {
   "market.source_world_bank": "Banque mondiale (Pink Sheet)",
   "metal-files.conflicting_cbar_reference_quotes_on":
     "Cours de référence CBAR contradictoires au {0}.",
-  "metal-files.duplicate_workbook_entry": "Entrée dupliquée dans le classeur.",
+  "metal-files.duplicate_workbook_entry":
+    "Entrée en double dans le fichier tableur.",
   "metal-files.expected_an_official_cbar_daily_xml_file":
     "Sélectionnez un fichier quotidien XML officiel de la CBAR.",
   "metal-files.expected_world_bank_gold_and_silver_prices":
@@ -674,13 +684,13 @@ export const fr: Record<MessageKey, string> = {
   "metal-files.expected_world_bank_xlsx_workbook":
     "Sélectionnez le classeur XLSX de la Banque mondiale.",
   "metal-files.incomplete_workbook_entry":
-    "Entrée incomplète dans le classeur.",
+    "Entrée incomplète dans le fichier tableur.",
   "metal-files.invalid_or_conflicting_market_observation_for":
     "Observation de marché invalide ou contradictoire au {0}.",
   "metal-files.invalid_price_in_the_world_bank_workbook":
     "Cours invalide dans le classeur de la Banque mondiale.",
   "metal-files.invalid_source_xml": "Source XML invalide.",
-  "metal-files.invalid_workbook_index": "Index de classeur invalide.",
+  "metal-files.invalid_workbook_index": "Index du tableur invalide.",
   "metal-files.no_usable_eur_and_metal_quotations_on":
     "Aucun cours en EUR ou cours des métaux utilisable au {0}.",
   "metal-files.select_market_files_smaller_than_mb_in":
@@ -690,23 +700,23 @@ export const fr: Record<MessageKey, string> = {
   "metal-files.the_world_bank_monthly_prices_sheet_is":
     "La feuille Monthly Prices de la Banque mondiale manque.",
   "metal-files.this_workbook_is_missing_the_world_bank":
-    "Le classeur ne comporte pas l’en-tête de source de la Banque mondiale.",
+    "Il manque l’en-tête de la Banque mondiale dans ce tableur.",
   "metal-files.unexpected_cbar_quotation_unit_or_duplicate_currency":
     "Unité CBAR inattendue ou devise en double.",
   "metal-files.unexpected_decompressed_workbook_size":
-    "Taille inattendue du classeur décompressé.",
+    "Taille inattendue du tableur une fois décompressé.",
   "metal-files.unexpected_workbook_entry_size":
-    "Taille d’entrée du classeur inattendue.",
-  "metal-files.unexpected_workbook_size": "Taille de classeur inattendue.",
+    "Taille d’entrée inattendue dans le tableur.",
+  "metal-files.unexpected_workbook_size": "Taille de tableur inattendue.",
   "metal-files.unexpected_xml_declaration": "Déclaration XML inattendue.",
   "metal-files.unsupported_workbook_entry":
-    "Entrée de classeur non prise en charge.",
+    "Format d’entrée non pris en charge dans le tableur.",
   "metal-files.use_one_xlsx_or_json_file_or":
     "Sélectionnez un fichier XLSX ou JSON, ou plusieurs fichiers XML CBAR ensemble.",
   "payments.an_approximate_payment_has_no_guaranteed_credit":
     "Un paiement approximatif ne garantit aucun montant déductible.",
   "payments.cross_unit_payment_needs_explicit_settlement_review":
-    "Un paiement dans une autre unité nécessite une vérification explicite de la validité du règlement.",
+    "Un paiement dans une autre devise demande une vérification manuelle du règlement.",
   "payments.no_admissible_credit_date_for_payment_linked":
     "Aucune date de déduction admissible pour le paiement associé au {0}.",
   "payments.usd_payment_has_missing_dated_exchange_rate":
@@ -718,9 +728,9 @@ export const fr: Record<MessageKey, string> = {
   "reconstruction.exact_dated_balance": "Solde daté exact",
   "reconstruction.exact_reported_balance": "Solde exact déclaré",
   "reconstruction.interpolate_after_accounting_for_reported_events":
-    "Interpoler en tenant compte des événements déclarés",
+    "Estimer progressivement en comptant vos mouvements",
   "reconstruction.interpolate_between_dated_balances":
-    "Interpoler entre les soldes datés",
+    "Estimer progressivement entre vos soldes connus",
   "reconstruction.leave_missing_balances_unknown":
     "Laisser les soldes manquants inconnus",
   "reconstruction.left_unknown_by_you": "Laissé inconnu par vous",
@@ -732,7 +742,7 @@ export const fr: Record<MessageKey, string> = {
     "Les périodes de revenu et d’épargne nette se chevauchent. Conservez une seule série d’épargne régulière par période.",
   "reconstruction.remembered_balance_placed_on_within_to":
     "Solde de mémoire placé au {0}, entre le {1} et le {2}",
-  "reconstruction.reported_assessment_balance": "Solde déclaré à l’échéance",
+  "reconstruction.reported_assessment_balance": "Solde saisi",
   "reconstruction.the_edited_amount_conflicts_with_wealth_limit":
     "Le montant modifié contredit une limite de patrimoine.",
   "reconstruction.the_evaluated_drop_and_recovery_dates_overlap":
@@ -758,20 +768,20 @@ export const fr: Record<MessageKey, string> = {
     "Ajoutez un solde dont vous vous souvenez ou vérifiez les montants proposés.",
   "scenarios.assessed_wealth_changed": "Patrimoine évalué modifié",
   "scenarios.assessment_and_payment_credit_changed":
-    "Zakat due et paiements retenus modifiés",
-  "scenarios.assessment_information_changed": "Données de l’échéance modifiées",
+    "Zakat due et paiements déduits modifiés",
+  "scenarios.assessment_information_changed": "Données de l’année modifiées",
   "scenarios.balance_on": "Solde au {0}",
   "scenarios.balances_and_events": "Soldes et événements · {0}",
   "scenarios.check_dated_market_evidence_when_monthly_figure":
-    "Vérifiez les données de marché datées si une moyenne mensuelle change l’éligibilité.",
+    "Vérifiez le cours exact du jour si une moyenne mensuelle change le résultat.",
   "scenarios.check_dated_quote_on_assessments_near_nisab":
-    "Vérifiez un cours daté pour les échéances proches du nisab.",
+    "Vérifiez le cours du jour pour les années proches du nisab.",
   "scenarios.check_payment_intent_receipt_date_amount_and":
     "Vérifiez l’intention du paiement, la date du reçu, le montant et l’échéance couverte.",
   "scenarios.check_statement_near_this_assessment_date":
-    "Consultez un relevé proche de l’échéance.",
+    "Consultez un relevé bancaire proche de cette date.",
   "scenarios.check_the_balance_or_younger_savings_near":
-    "Vérifiez le solde ou les fonds récents à cette échéance.",
+    "Vérifiez votre solde ou l’argent récent autour de cette date.",
   "scenarios.check_the_receipt_for_the_actual_amount":
     "Consultez le reçu pour connaître le montant réellement payé.",
   "scenarios.check_the_timing_and_net_change_in":
@@ -785,7 +795,7 @@ export const fr: Record<MessageKey, string> = {
   "scenarios.check_younger_savings_rule_question":
     "Demandez un avis religieux pour savoir si l’épargne récente indépendante doit être exclue du test du nisab ou incluse dans le hawl en cours.",
   "scenarios.combined_early_drop_and_late_recovery":
-    "Baisse précoce et retour tardif au nisab",
+    "Baisse plus tôt et retour plus tard au nisab",
   "scenarios.combined_schedule_and_event_dates":
     "Calendrier et dates d’événements combinés · {0}",
   "scenarios.credits_use_the_recorded_confirmed_payment_links":
@@ -793,7 +803,7 @@ export const fr: Record<MessageKey, string> = {
   "scenarios.date_of_balance_near": "Date d’un solde proche du {0}",
   "scenarios.dated_and_monthly_valuations":
     "Cours datés et moyennes mensuelles",
-  "scenarios.eligibility_changed": "Éligibilité modifiée",
+  "scenarios.eligibility_changed": "Passage au-dessus ou sous le nisab modifié",
   "scenarios.event_dates": "Dates des événements · {0}",
   "scenarios.event_kind_eligible_purchase": "Achat d’actif éligible",
   "scenarios.event_kind_expense": "Dépense importante",
@@ -815,7 +825,7 @@ export const fr: Record<MessageKey, string> = {
   "scenarios.historical_nisab_assumptions": "Nisab historique · hypothèses {0}",
   "scenarios.historical_thresholds": "Nisabs historiques · {0}",
   "scenarios.identify_the_relevant_assessment_usable_amount_and":
-    "Identifiez l’échéance, un montant utilisable et une date de paiement compatible.",
+    "Indiquez l’année couverte, un montant utilisable et une date cohérente.",
   "scenarios.includes_only_reported_due_dates_with_established":
     "Inclut uniquement les échéances déclarées avec éligibilité établie et montants exacts.",
   "scenarios.label_amount": "{0} · montant",
@@ -825,10 +835,10 @@ export const fr: Record<MessageKey, string> = {
     "Cherchez un solde autour de la date de retour au nisab.",
   "scenarios.look_for_statement_to_date_this_remembered":
     "Cherchez un relevé pour dater ce solde de mémoire.",
-  "scenarios.missing_assessment_balances": "Soldes d’échéance manquants",
-  "scenarios.missing_historical_valuation": "Cours historique manquant",
+  "scenarios.missing_assessment_balances": "Soldes manquants",
+  "scenarios.missing_historical_valuation": "Cours manquant",
   "scenarios.narrow_the_amount_using_statement_or_savings":
-    "Affinez le montant à l’aide d’un relevé ou d’un justificatif d’épargne.",
+    "Affinez le montant avec un relevé bancaire ou une note.",
   "scenarios.only_on_the_central_schedule":
     "Uniquement dans le calendrier central",
   "scenarios.only_on_this_schedule": "Uniquement dans ce calendrier",
@@ -838,9 +848,9 @@ export const fr: Record<MessageKey, string> = {
   "scenarios.possible_payment_compatible_date":
     "Paiement possible · date compatible {0}",
   "scenarios.possible_payment_has_unknown_amount_or_needs":
-    "Le montant d’un paiement possible est inconnu ou sa devise nécessite une vérification.",
+    "Un paiement possible n’a pas encore de montant ou utilise une autre devise.",
   "scenarios.possible_payments_assigned_once_to_the_compatible":
-    "Les paiements possibles sont affectés une seule fois à l’échéance compatible {0}.",
+    "Les paiements non liés sont appliqués une fois à l’échéance compatible {0}.",
   "scenarios.possible_usd_payment_needs_an_exchange_rate":
     "Il manque un taux de change pour un paiement possible en USD au {0}.",
   "scenarios.prefer_supplied_monthly_averages_where_present":
@@ -864,7 +874,7 @@ export const fr: Record<MessageKey, string> = {
   "scenarios.side_latest": "la plus récente",
   "scenarios.side_low": "basses",
   "scenarios.supply_dated_metal_quote_for_the_affected":
-    "Indiquez un cours daté pour l’échéance concernée.",
+    "Saisissez un cours daté de l’or ou de l’argent pour cette date.",
   "scenarios.the_confirmed_subtotal_does_not_establish_lower":
     "Ce sous-total ne compte que les dates avec un solde confirmé. Les dates, soldes ou paiements manquants n’y figurent pas.",
   "scenarios.unknown_recovery_after": "Retour au nisab non daté après le {0}",
@@ -884,7 +894,7 @@ export const fr: Record<MessageKey, string> = {
   "schema.duplicate_quote_for_this_date_and_benchmark":
     "Cours en double pour cette date et cette référence.",
   "schema.duplicate_reconstruction_records":
-    "Il existe des doublons dans la reconstitution.",
+    "Il y a des doublons dans vos données d’estimation.",
   "schema.end_date_precedes_start_date":
     "La date de fin précède la date de début.",
   "schema.enter_an_ordered_historical_period_of_at":
@@ -903,7 +913,7 @@ export const fr: Record<MessageKey, string> = {
   "schema.enter_ordered_non_overlapping_interruptions":
     "Saisissez des interruptions dans l’ordre et sans chevauchement.",
   "schema.enter_ordered_reconstruction_periods":
-    "Saisissez les périodes de reconstitution dans l’ordre.",
+    "Saisissez les périodes d’estimation dans l’ordre chronologique.",
   "schema.enter_valid_date_or_date_window":
     "Saisissez une date ou une période valide.",
   "schema.enter_valid_gregorian_date_from_to":
@@ -914,7 +924,7 @@ export const fr: Record<MessageKey, string> = {
   "schema.monthly_records_need_an_end_date_gross":
     "Les entrées mensuelles nécessitent une date de fin. Pour le revenu brut, indiquez aussi la part épargnée.",
   "schema.payment_dates_must_match_the_saved_date":
-    "Les dates de paiement doivent correspondre à la période enregistrée.",
+    "Les dates du paiement doivent correspondre à la période enregistrée.",
   "schema.recent_savings_must_fit_within_the_lowest":
     "L’épargne récente ne peut dépasser le solde minimal.",
   "schema.retrieval_cannot_predate_the_end_of_the":
@@ -934,7 +944,7 @@ export const fr: Record<MessageKey, string> = {
   "storage.legacy_save_has_no_usable_dates":
     "L’ancienne sauvegarde ne contient aucune date utilisable.",
   "storage.migration_omitted_advanced":
-    "Certaines anciennes données du mode avancé (flux quotidiens, métaux physiques ou paiements en nature) n’ont pas été importées. Vérifiez vos dates et vos soldes.",
+    "Certaines anciennes données du mode avancé (observations, bornes, flux quotidiens, métaux physiques ou paiements en nature) n’ont pas été importées. Vérifiez vos dates et vos soldes.",
   "storage.migration_omitted_prices":
     "Les anciens prix interpolés ou globaux n’avaient pas de date précise et n’ont pas été repris.",
   "storage.migration_review_balances":

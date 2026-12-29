@@ -7,10 +7,8 @@ import {
   marketMeta,
 } from "./dataset-store";
 import { button, el, field, link, select } from "./dom";
-import { readFxFile } from "./fx-files";
 import { language, localDateLabel, localDecimal, t } from "./i18n";
 import { localizedSource, type FxDataset, type MetalDataset } from "./market";
-import { CBAR_PAGE, loadMetalFiles, PINK_FILE, PINK_PAGE } from "./metal-files";
 import {
   calculationCurrency,
   recentSavingsPolicy,
@@ -18,6 +16,11 @@ import {
   type Save,
 } from "./schema";
 import { localDate, validationMessage } from "./storage";
+
+const PINK_PAGE = "https://www.worldbank.org/en/research/commodity-markets";
+const PINK_FILE =
+  "https://thedocs.worldbank.org/en/doc/18675f1d1639c7a34d463f59263ba0a2-0050012025/related/CMO-Historical-Data-Monthly.xlsx";
+const CBAR_PAGE = "https://cbar.az/currency/rates";
 
 export type MarketContext = {
   model: () => Save;
@@ -55,10 +58,20 @@ export function marketFreshness(latest: string, fx?: FxDataset) {
 export function currencyControl(ctx: MarketContext) {
   const model = ctx.model();
   const current = model.annual.currency ?? "EUR";
+  const currencyNames: Record<string, string> = {
+    EUR: t("market-panel.currency_eur"),
+    USD: t("market-panel.currency_usd"),
+    GBP: t("market-panel.currency_gbp"),
+    CAD: t("market-panel.currency_cad"),
+    CHF: t("market-panel.currency_chf"),
+  };
   const control = select(
     "currency",
     current,
-    calculationCurrency.options.map((code) => [code, code]),
+    calculationCurrency.options.map((code) => [
+      code,
+      currencyNames[code] ?? code,
+    ]),
   );
   control.disabled = currencyLocked(model);
   return el(
@@ -120,6 +133,7 @@ export function fxPicker(
     ctx.setImporting(true);
     const revision = ctx.epoch();
     try {
+      const { readFxFile } = await import("./fx-files");
       const restored = await readFxFile(file, currency);
       if (revision !== ctx.epoch())
         throw new Error(
@@ -167,6 +181,7 @@ export function marketPanel(ctx: MarketContext) {
     if (!input.files?.length || ctx.importing()) return;
     ctx.setImporting(true);
     try {
+      const { loadMetalFiles } = await import("./metal-files");
       const loaded = await loadMetalFiles([...input.files]);
       if (ctx.epoch() !== revision)
         throw new Error(t("app.the_session_changed_while_loading_select_the"));
