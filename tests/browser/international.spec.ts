@@ -300,16 +300,56 @@ test("shows in-app and printed scholarly notice, loads example, and prevents EUR
   await expect(page.locator(".total")).toBeVisible();
   await expect(page.locator(".scenario-table")).toBeVisible();
   await expect(page.locator(".sensitivity-list")).toBeVisible();
-  // Verify language switching directly on Estimate never triggers a spurious comparison failure.
-  for (const locale of ["fr", "ar", "en"] as const) {
-    await language(page).selectOption(locale);
-    await expect(page.locator("html")).toHaveAttribute("lang", locale);
-    await expect(page.locator(".total")).toBeVisible();
-    await expect(page.locator("main")).not.toContainText(
-      "Comparison did not complete",
-    );
-    await expect(page.locator("main")).not.toContainText("لم تكتمل المقارنة");
-  }
+  // Verify language switching directly on Estimate never triggers a spurious comparison failure,
+  // dynamically re-localizes example notes, and never leaks raw English tokens or provider names.
+  await language(page).selectOption("fr");
+  await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+  await expect(page.locator(".total")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(
+    "La comparaison n’a pas abouti",
+  );
+  await expect(page.locator("main")).toContainText(
+    "Relevé bancaire disponible",
+  );
+  await expect(page.locator("main")).toContainText(
+    "Banque nationale d’Ukraine",
+  );
+  await expect(page.locator("main")).toContainText("Dépense importante");
+  await expect(page.locator("main")).not.toContainText("(expense)");
+
+  await language(page).selectOption("ar");
+  await expect(page.locator("html")).toHaveAttribute("lang", "ar");
+  await expect(page.locator(".total")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("لم تكتمل المقارنة");
+  await expect(page.locator("main")).toContainText("كشف بنكي متوفّر");
+  await expect(page.locator("main")).toContainText("البنك الوطني الأوكراني");
+  await expect(page.locator("main")).toContainText("مصروف كبير");
+  await expect(page.locator("main")).not.toContainText("(expense)");
+
+  await language(page).selectOption("en");
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await expect(page.locator(".total")).toBeVisible();
+  await expect(page.locator("main")).toContainText("Major expense near");
+
+  // Verify active step pill '4 Estimate' stays fully inside the 390px viewport and toggle aria-pressed works.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Estimate", exact: true }).click();
+  await expect(page.locator(".total")).toBeVisible();
+  const pillBox = await page.locator(".step.active").boundingBox();
+  expect(pillBox).not.toBeNull();
+  expect(pillBox!.x).toBeGreaterThanOrEqual(0);
+  expect(pillBox!.x + pillBox!.width).toBeLessThanOrEqual(390);
+  await expect(page.locator("#motion-control")).toHaveAttribute(
+    "aria-pressed",
+    "false",
+  );
+  await page.locator("#motion-control").click();
+  await expect(page.locator("#motion-control")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.locator("#motion-control").click();
+  await page.setViewportSize({ width: 1440, height: 960 });
   // Verify aligned example schedule on Savings (2024-06-03 exact, no 8-decimal noise, no off-schedule callout).
   await page.getByRole("button", { name: "Savings", exact: true }).click();
   await expect(page.locator("main")).not.toContainText(

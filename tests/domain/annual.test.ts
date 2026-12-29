@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { annualDates, estimateAnnual, newAnnualRow } from "../../src/annual";
+import { parseDateWindow } from "../../src/approximate-date";
+import { displayHijri, ordinal } from "../../src/calendar";
 import { bundled, bundledMetals } from "../../src/dataset";
 import { setLanguage } from "../../src/i18n";
 import {
@@ -13,6 +15,7 @@ import {
   SCALE,
   ticks,
 } from "../../src/quantity";
+import { compareAnnual } from "../../src/scenarios";
 import type { AnnualRow, Save } from "../../src/schema";
 import { credit, DUE, example, fixed, START } from "./fixtures";
 
@@ -265,6 +268,42 @@ describe("retrospective monetary assessments", () => {
     const zeroMatureRes = estimateAnnual(zeroMatured, bundled);
     expect(zeroMatureRes.total).toBe(0n);
     expect(zeroMatureRes.rows[0].basis).toContain("No matured savings");
+
+    // Sensitivity ranking quantifies the exact difference between mature-only and include-in-hawl.
+    const singleAmbiguous = plan(
+      [{ ...wealth(DUE, "4500", "estimate", false), recent: "3000" }],
+      false,
+      DUE,
+    );
+    const comparison = compareAnnual(singleAmbiguous, bundled);
+    const ruleImpact = comparison.impacts.find((entry) =>
+      entry.label.includes("mal mustafad"),
+    );
+    expect(ruleImpact).toBeDefined();
+    expect(ruleImpact?.impact).toBe(4500n * SCALE);
+    expect(ruleImpact?.evaluated).toBe(2);
+
+    // Non-zero Hijri calendar offset shifts Hijri parsing, display, and leap-boundary anniversaries deterministically.
+    expect(parseDateWindow("AH 1446-01-01", "", 0)).toMatchObject({
+      from: "2024-07-08",
+      to: "2024-07-08",
+    });
+    expect(parseDateWindow("AH 1446-01-01", "", 1)).toMatchObject({
+      from: "2024-07-09",
+      to: "2024-07-09",
+    });
+    expect(displayHijri(ordinal(START), 0)).toBe("1 Muharram 1446 AH");
+    expect(displayHijri(ordinal(START), 1)).toBe("30 Dhu al-Hijjah 1445 AH");
+    const boundary = example("2023-07-19", "2024-07-15");
+    boundary.annual = {
+      started: true,
+      schedule: "estimate",
+      rows: [],
+      interruptions: [],
+    };
+    expect(annualDates(boundary)).toEqual(["2024-07-08"]);
+    boundary.policy.offsets = [1];
+    expect(annualDates(boundary)).toEqual(["2024-07-07"]);
   });
 
   it("satisfies exact fixed-point interval and annual assessment invariants under property testing", () => {

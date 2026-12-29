@@ -39,6 +39,7 @@ jobs:
           npm run test:data
           npm test
           npm run build
+          npm run build:web
       - if: steps.refresh.outputs.changed == 'true'
         uses: actions/upload-artifact@v4
         with:
