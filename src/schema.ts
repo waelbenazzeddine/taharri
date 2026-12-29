@@ -369,7 +369,7 @@ export const saveSchema = saveShape.superRefine((model, ctx) => {
     )
       problem(
         ["annual", "currencyDataset"],
-        "The saved exchange-rate series does not match the calculation currency.",
+        diagnostic("schema.currency_dataset_mismatch"),
       );
     const scope = annualPlan.reviewPeriod ?? model.period;
     if (

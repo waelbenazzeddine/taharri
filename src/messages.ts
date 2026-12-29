@@ -3600,4 +3600,82 @@ export const messages = {
     "L’opération n’a pas abouti.",
     "تعذّر إكمال العملية.",
   ],
+  "annual.no_obligation_reported": [
+    "No obligation reported",
+    "Aucune obligation déclarée",
+    "لا يوجد التزام مُبلّغ عنه",
+  ],
+  "annual.no_matured_wealth_above_nisab": [
+    "No matured savings remain after excluding younger independent funds",
+    "Aucune épargne arrivée à échéance après exclusion des fonds récents",
+    "لا تبقى مدخرات حال عليها الحول بعد استبعاد الأموال الحديثة",
+  ],
+  "annual.recent_savings_leave_below_nisab": [
+    "On {0}, subtracting younger independent savings leaves less than the historical Nisab. Confirm with a qualified scholar whether the earlier Hawl remained continuous or restarted.",
+    "Au {0}, la déduction de l’épargne récente indépendante laisse une part inférieure au nisab historique. Vérifiez auprès d’un savant qualifié si le hawl précédent est resté continu ou a redémarré.",
+    "في {0}، يترك طرح المدخرات الحديثة المستقلة رصيدًا دون النصاب التاريخي. تحقّق مع عالم مختص مما إذا كان الحول السابق قد استمر أم انقطع.",
+  ],
+  "schema.currency_dataset_mismatch": [
+    "The saved exchange-rate series does not match the calculation currency.",
+    "La série de taux de change enregistrée ne correspond pas à la devise du calcul.",
+    "سلسلة أسعار الصرف المحفوظة لا تطابق عملة الحساب.",
+  ],
+  "csv.internal_transfers_do_not_balance": [
+    "The internal transfers on {0} do not balance.",
+    "Les virements internes du {0} ne s’équilibrent pas.",
+    "التحويلات الداخلية في {0} غير متوازنة.",
+  ],
+  "app.scholarly_notice_title": [
+    "Not validated for religious use",
+    "Non validé pour un usage religieux",
+    "غير مُعتمد للاستخدام الشرعي",
+  ],
+  "app.scholarly_notice_body": [
+    "Taharri’s calculation policy and fiqh assumptions have not been independently reviewed by a qualified scholar. Do not rely solely on these results to establish or discharge your zakat obligations; seek qualified scholarly guidance for your situation.",
+    "Les règles de calcul et les hypothèses de fiqh de Taharri n’ont pas encore été validées de manière indépendante par un savant qualifié. Ne vous fiez pas uniquement à ces résultats pour déterminer ou vous acquitter de votre zakat ; consultez un savant qualifié selon votre situation.",
+    "لم تُراجع سياسة الحساب وافتراضات الفقه في «تحرّي» مراجعةً مستقلةً من قِبل عالمٍ مختص. لا تعتمد على هذه النتائج وحدها لإثبات واجب الزكاة أو إبراء الذمة، واستشر عالمًا مؤهّلًا بشأن حالتك.",
+  ],
+  "app.scholarly_review_questions": [
+    "Questions awaiting scholarly review",
+    "Questions en attente de révision savante",
+    "الأسئلة المعروضة للمراجعة الشرعية",
+  ],
+  "app.no_records_entered": [
+    "No {0} entered.",
+    "Aucun élément saisi ({0}).",
+    "لم يُدخل أي سجل ({0}).",
+  ],
+  "app.market_records_summary": [
+    "{0} · {1} · {2} to {3} · {4} records.",
+    "{0} · {1} · du {2} au {3} · {4} relevés.",
+    "{0} · {1} · من {2} إلى {3} · {4} سجلًّا.",
+  ],
+  "app.paging_range": ["{0}–{1} of {2}", "{0}–{1} sur {2}", "{0}–{1} من {2}"],
+  "app.payments_and_prices_count": [
+    "{0} payments · {1} prices",
+    "{0} paiements · {1} cours",
+    "{0} مدفوعات · {1} أسعار",
+  ],
+  "app.load_example": ["Try an example", "Charger un exemple", "تجربة مثال"],
+  "app.example_loaded": [
+    "Example loaded. Explore the reconstructed savings, payments and scenarios, or clear the session to enter your own records.",
+    "Exemple chargé. Explorez les soldes reconstitués, paiements et scénarios, ou effacez la session pour saisir vos propres données.",
+    "حُمّل المثال. استعرض الأرصدة المُعادة التقدير والمدفوعات والسيناريوهات، أو امسح الجلسة لإدخال بياناتك.",
+  ],
+  "app.hero_eyebrow": [
+    "Reconstruct missed Zakat from incomplete records",
+    "Reconstituer la zakat manquée à partir de relevés incomplets",
+    "إعادة تقدير الزكاة الفائتة من سجلات مالية غير مكتملة",
+  ],
+  "app.hero_quote": [
+    "Separate confirmed records from assumptions instead of guessing exact figures.",
+    "Séparer les faits avérés des hypothèses plutôt que deviner des chiffres exacts.",
+    "فصلُ السجلات المؤكّدة عن الافتراضات بدل تخمين أرقام دقيقة.",
+  ],
+  "editors.to_inclusive": ["To (inclusive)", "Au (inclus)", "إلى (شاملًا)"],
+  "results.no_wealth_observation": [
+    "No wealth observation",
+    "Aucune observation de patrimoine",
+    "لا توجد ملاحظة للرصيد",
+  ],
 } satisfies Record<string, readonly [string, string, string]>;

@@ -224,7 +224,9 @@ export function importTransactions(
     const date = civil(day);
     const row = trace.get(date) ?? { net: 0n, transfers: 0n };
     if (row.transfers !== 0n)
-      throw new Error("The internal transfers on " + date + " do not balance.");
+      throw new Error(
+        diagnostic("csv.internal_transfers_do_not_balance", date),
+      );
     const abs = row.net < 0n ? -row.net : row.net;
     const value =
       (abs / SCALE).toString() +

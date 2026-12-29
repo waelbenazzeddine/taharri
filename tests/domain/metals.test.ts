@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { civil, ordinal } from "../../src/calendar";
 import { bundled, bundledMetals } from "../../src/dataset";
 import { market } from "../../src/market";
-import { makeMetals } from "../../src/metal-files";
+import { makeMetals, normalizeDecimal, readPink } from "../../src/metal-files";
 import { ticks } from "../../src/quantity";
 import { DUE, example, fixed } from "./fixtures";
 
@@ -89,7 +89,8 @@ describe("market snapshots", () => {
     model.prices = [];
     const original = market(model, bundled, bundledMetals);
     expect(original.quote("gold", "2000-09-10").missing).toBe(true);
-    expect(original.quote("gold", "2026-12-07").missing).toBe(true);
+    const afterLast = civil(ordinal(bundledMetals.metadata.last) + 1);
+    expect(original.quote("gold", afterLast).missing).toBe(true);
     // The source publishes 2084.16 UAH/oz and 49.0608 UAH/EUR on this effective day.
     expect(original.quote("silver", "2026-12-06").band).toEqual({
       lo: ticks("1.36580120"),
@@ -109,5 +110,36 @@ describe("market snapshots", () => {
     expect(
       market(model, bundled, bundledMetals).quote("silver", DUE).band.lo,
     ).toBe(ticks("2"));
+  });
+
+  it("normalizes decimal and scientific price strings without float drift and rejects truncated zip entries", async () => {
+    expect(normalizeDecimal("1234.56")).toBe("1234.56000000");
+    expect(normalizeDecimal("2.5e3")).toBe("2500.00000000");
+    expect(normalizeDecimal("1.234567895e0")).toBe("1.23456790");
+    expect(normalizeDecimal("1e999")).toBeUndefined();
+    expect(normalizeDecimal("NaN")).toBeUndefined();
+
+    // Craft a ZIP with a valid EOCD and central directory pointing past EOF.
+    const zip = new Uint8Array(120);
+    const view = new DataView(zip.buffer);
+    // Local file header at offset 0
+    view.setUint32(0, 0x04034b50, true);
+    // Central directory at offset 30
+    const cd = 30;
+    const name = new TextEncoder().encode("xl/workbook.xml");
+    view.setUint32(cd, 0x02014b50, true);
+    view.setUint16(cd + 10, 0, true);
+    view.setUint32(cd + 20, 5000, true); // compressed size beyond EOF
+    view.setUint32(cd + 24, 5000, true);
+    view.setUint16(cd + 28, name.length, true);
+    view.setUint32(cd + 42, 0, true);
+    zip.set(name, cd + 46);
+    const eocd = cd + 46 + name.length;
+    view.setUint32(eocd, 0x06054b50, true);
+    view.setUint16(eocd + 10, 1, true);
+    view.setUint32(eocd + 16, cd, true);
+    await expect(readPink(zip.buffer.slice(0, eocd + 22))).rejects.toThrow(
+      /Unsupported workbook entry/,
+    );
   });
 });

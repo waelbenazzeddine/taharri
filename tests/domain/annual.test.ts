@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { annualDates, estimateAnnual, newAnnualRow } from "../../src/annual";
 import { bundled, bundledMetals } from "../../src/dataset";
+import { setLanguage } from "../../src/i18n";
 import { COST_SCALE, SCALE } from "../../src/quantity";
 import type { AnnualRow, Save } from "../../src/schema";
 import { credit, DUE, example, fixed, START } from "./fixtures";
@@ -189,6 +190,48 @@ describe("retrospective monetary assessments", () => {
     expect(result.total).toBe(euros(200n));
     expect(result.rows[0].threshold?.provenance.join(" ")).toContain(
       "2025-06-27",
+    );
+  });
+
+  afterEach(() => setLanguage("en"));
+
+  it("flags an estimated row when subtracting younger independent savings leaves less than Nisab", () => {
+    const model = plan(
+      [
+        {
+          ...wealth(DUE, "4500", "estimate", false),
+          recent: "3000",
+        },
+        wealth(NEXT, "8000", "estimate", false),
+      ],
+      false,
+      NEXT,
+    );
+    const result = estimateAnnual(model, bundled);
+    expect(result.rows[0].caution).toContain("younger independent savings");
+    expect(result.rows[0].sensitivity).toBe(true);
+    expect(result.rows[1].issue).toContain("reached Nisab again");
+    expect(result.issues.some((text) => text.includes(DUE))).toBe(true);
+
+    const zeroMatured = plan(
+      [{ ...wealth(DUE, "4500", "estimate", false), recent: "4500" }],
+      false,
+      DUE,
+    );
+    const zeroResult = estimateAnnual(zeroMatured, bundled);
+    expect(zeroResult.rows[0].basis).toContain("No matured savings");
+    expect(zeroResult.rows[0].caution).toBeTruthy();
+  });
+
+  it("localizes no-obligation rows across English, French and Arabic", () => {
+    const model = plan([{ date: DUE, eligibility: "none", note: "" }], true);
+    setLanguage("fr");
+    expect(estimateAnnual(model, bundled).rows[0].basis).toBe(
+      "Aucune obligation déclarée",
+    );
+    setLanguage("ar");
+    expect(estimateAnnual(model, bundled).rows[0].basis).toBe(
+      "لا يوجد التزام مُبلّغ عنه",
     );
   });
 });

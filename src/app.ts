@@ -13,8 +13,7 @@ import {
   tr,
   type Language,
 } from "./i18n";
-import CalculationWorker from "./calculation-worker?worker&inline";
-import type { WorkerReply, WorkerRequest } from "./calculation-worker";
+import { WorkerClient } from "./worker-client";
 import { civil, ordinal } from "./calendar";
 import { annualView } from "./annual-ui";
 import { annualScope, currencyLocked } from "./annual";
@@ -179,7 +178,7 @@ let attemptedAnnual = -1;
 let notice = "";
 let error = false;
 let importing = false;
-let worker: Worker | undefined;
+const workerClient = new WorkerClient();
 let epoch = 0;
 let csv: string[][] | undefined;
 let priceCsv: string[][] | undefined;
@@ -246,11 +245,12 @@ function changeLanguage(next: Language) {
     ...root.querySelectorAll<HTMLDetailsElement>("main details"),
   ].map((element) => element.open);
   const recalculate = advanced
-    ? Boolean(result || worker)
-    : Boolean(comparison || worker);
-  if (recalculate && worker) {
-    worker.terminate();
-    worker = undefined;
+    ? Boolean(result || workerClient.isBusy())
+    : Boolean(comparison || workerClient.isBusy());
+  if (recalculate) {
+    workerClient.cancel();
+    result = undefined;
+    comparison = undefined;
   }
   applyLanguage(next);
   storePreference(languagePreference, next);
@@ -369,8 +369,7 @@ function setTheme() {
 
 function update(next: unknown) {
   model = saveSchema.parse(next);
-  worker?.terminate();
-  worker = undefined;
+  workerClient.cancel();
   result = undefined;
   comparison = undefined;
   epoch++;
@@ -728,14 +727,14 @@ function render(focus: boolean) {
           model.annual?.started &&
           annualStep === 3 &&
           !comparison &&
-          (attemptedAnnual !== epoch || worker),
+          (attemptedAnnual !== epoch || workerClient.isBusy()),
         ),
         comparisonFailed: Boolean(
           model.annual?.started &&
           annualStep === 3 &&
           !comparison &&
           attemptedAnnual === epoch &&
-          !worker,
+          !workerClient.isBusy(),
         ),
         retryComparison: () => startCalculation("assisted"),
       }),
@@ -744,7 +743,7 @@ function render(focus: boolean) {
       annualStep === 3 &&
       model.annual?.started &&
       !comparison &&
-      !worker &&
+      !workerClient.isBusy() &&
       attemptedAnnual !== epoch
     ) {
       const current = epoch;
@@ -753,7 +752,7 @@ function render(focus: boolean) {
           !advanced &&
           annualStep === 3 &&
           current === epoch &&
-          !worker &&
+          !workerClient.isBusy() &&
           attemptedAnnual !== epoch
         )
           startCalculation("assisted");
@@ -1721,11 +1720,11 @@ function results() {
     ),
   );
   const calculateButton = button(
-    worker ? t("app.calculating") : t("app.calculate_zakat"),
+    workerClient.isBusy() ? t("app.calculating") : t("app.calculate_zakat"),
     () => startCalculation("advanced"),
     "primary",
   );
-  calculateButton.disabled = Boolean(worker);
+  calculateButton.disabled = workerClient.isBusy();
   stage.append(
     summary,
     el(
@@ -1745,39 +1744,31 @@ function startCalculation(
 ) {
   if (mode === "assisted") attemptedAnnual = epoch;
   try {
-    const active = new CalculationWorker();
-    worker = active;
     feedback("");
-    const finish = (reply: WorkerReply) => {
-      if (worker !== active) return;
-      active.terminate();
-      worker = undefined;
-      if ("result" in reply) result = reply.result;
-      else if ("comparison" in reply) comparison = reply.comparison;
-      else feedback(reply.error, true);
-      render(false);
-      if (
-        focusResult &&
-        ((advanced && step === 3) || (!advanced && annualStep === 3))
-      )
-        document.querySelector<HTMLElement>(".result-state")?.focus();
-    };
-    active.onmessage = (event: MessageEvent<WorkerReply>) => finish(event.data);
-    active.onerror = () =>
-      finish({
-        error: t("app.the_calculation_worker_could_not_start_in"),
-      });
-    active.postMessage({
-      model,
-      dataset: activeFx() ?? bundled,
-      metals: activeMetals(),
-      mode,
-      exchange: annualFx(),
-      language: language(),
-    } satisfies WorkerRequest);
+    workerClient.run(
+      {
+        model,
+        dataset: activeFx() ?? bundled,
+        metals: activeMetals(),
+        mode,
+        exchange: annualFx(),
+        language: language(),
+      },
+      (reply) => {
+        if ("result" in reply) result = reply.result;
+        else if ("comparison" in reply) comparison = reply.comparison;
+        else feedback(reply.error, true);
+        render(false);
+        if (
+          focusResult &&
+          ((advanced && step === 3) || (!advanced && annualStep === 3))
+        )
+          document.querySelector<HTMLElement>(".result-state")?.focus();
+      },
+      t("app.the_calculation_worker_could_not_start_in"),
+    );
   } catch (issue) {
-    worker?.terminate();
-    worker = undefined;
+    workerClient.reset();
     feedback(validationMessage(issue), true);
   }
   render(false);

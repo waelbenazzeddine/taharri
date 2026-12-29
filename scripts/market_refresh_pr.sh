@@ -5,6 +5,13 @@ candidate="$1"
 branch="automation/market-snapshots"
 base="origin/$BASE_BRANCH"
 title="Update validated ECB and NBU market snapshots"
+snapshots=(
+  "data/processed/ecb-usd.json"
+  "data/processed/ecb-gbp.json"
+  "data/processed/ecb-cad.json"
+  "data/processed/ecb-chf.json"
+  "data/processed/nbu-metals.json"
+)
 if [ "$(git rev-parse "$base")" != "$(cat "$candidate/base.sha")" ]; then
   echo "The target branch changed after validation. Run the refresh again."
   exit 1
@@ -18,14 +25,16 @@ if git ls-remote --exit-code --heads origin "refs/heads/$branch" >/dev/null; the
 else
   git switch -c "$branch" "$base"
 fi
-cp "$candidate/ecb-usd.json" "$candidate/nbu-metals.json" data/processed/
-git add data/processed/ecb-usd.json data/processed/nbu-metals.json
+for path in "${snapshots[@]}"; do
+  cp "$candidate/$(basename "$path")" "$path"
+done
+git add "${snapshots[@]}"
 if ! git diff --cached --quiet; then
   git commit -m "$title"
 fi
-unexpected=$(git diff --name-only "$base"...HEAD | awk '$0 != "data/processed/ecb-usd.json" && $0 != "data/processed/nbu-metals.json"')
+unexpected=$(git diff --name-only "$base"...HEAD | awk '$0 != "data/processed/ecb-usd.json" && $0 != "data/processed/ecb-gbp.json" && $0 != "data/processed/ecb-cad.json" && $0 != "data/processed/ecb-chf.json" && $0 != "data/processed/nbu-metals.json"')
 if [ -n "$unexpected" ]; then
-  echo "The dedicated branch has changes outside the two market snapshots."
+  echo "The dedicated branch has changes outside the five validated market snapshots."
   exit 1
 fi
 if git diff --quiet "$base"...HEAD; then

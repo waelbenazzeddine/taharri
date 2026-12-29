@@ -105,6 +105,7 @@ export type AssessedRow = {
   range?: [bigint, bigint];
   credit?: bigint;
   issue?: string;
+  caution?: string;
   missing?: "balance" | "valuation";
   sensitivity?: boolean;
 };
@@ -326,7 +327,7 @@ export function estimateAnnual(
     rows.push(row);
     const credit = payments.linked.get(ordinal(date)) ?? ZERO;
     if (entry.eligibility === "none") {
-      row.basis = "No obligation reported";
+      row.basis = diagnostic("annual.no_obligation_reported");
       row.outstanding = 0n;
       row.assessed = 0n;
       if (!known) needsRecovery = true;
@@ -431,23 +432,35 @@ export function estimateAnnual(
       line(highest, credit.lo).outstanding.lo,
     ];
     row.credit = line(assessment, plausibleCredit).credited.lo;
+    const maturedMid = midpoint > recent ? midpoint - recent : 0n;
+    const maturedLow = savings.lo > recent ? savings.lo - recent : 0n;
+    const upperTarget = upperThreshold ?? lowerThreshold;
     row.basis = fixedEligibility
       ? diagnostic("annual.completed_hawl_reported")
       : midpoint > 0n && midpoint >= benchmark
-        ? diagnostic("annual.estimated_eligibility")
+        ? maturedMid === 0n
+          ? diagnostic("annual.no_matured_wealth_above_nisab")
+          : diagnostic("annual.estimated_eligibility")
         : diagnostic("annual.below_estimated_nisab");
+    if (!fixedEligibility && (savings.lo === 0n || savings.lo < upperTarget))
+      needsRecovery = true;
     if (
       !fixedEligibility &&
-      (savings.lo === 0n || savings.lo < (upperThreshold ?? lowerThreshold))
-    )
+      recent > 0n &&
+      ((midpoint >= benchmark && maturedMid < benchmark) ||
+        (savings.lo >= upperTarget && maturedLow < upperTarget))
+    ) {
+      row.caution = diagnostic("annual.recent_savings_leave_below_nisab", date);
+      issues.push(row.caution);
+      row.sensitivity = true;
       needsRecovery = true;
+    }
     if (!fixedEligibility && benchmark > 0n) {
       const distance =
         midpoint >= benchmark ? midpoint - benchmark : benchmark - midpoint;
-      row.sensitivity =
+      row.sensitivity ||=
         distance * 10n <= benchmark ||
-        (savings.lo < (upperThreshold ?? lowerThreshold) &&
-          savings.hi! >= lowerThreshold);
+        (savings.lo < upperTarget && savings.hi! >= lowerThreshold);
     }
     if (credit.lo * 40n > assessment)
       issues.push(

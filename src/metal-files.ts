@@ -180,6 +180,8 @@ function workbook(bytes: ArrayBuffer) {
       30 +
       index.getUint16(entry.offset + 26, true) +
       index.getUint16(entry.offset + 28, true);
+    if (start < 0 || start + entry.size > bytes.byteLength)
+      throw new Error(diagnostic("metal-files.unsupported_workbook_entry"));
     const compressed = new Uint8Array(bytes, start, entry.size);
     if (entry.method === 0 && compressed.length === entry.expanded)
       return xml(decoder.decode(compressed));
@@ -207,6 +209,29 @@ function workbook(bytes: ArrayBuffer) {
       throw new Error(diagnostic("metal-files.incomplete_workbook_entry"));
     return xml(decoder.decode(output));
   };
+}
+
+export function normalizeDecimal(raw: string): string | undefined {
+  const match = /^(\d+)(?:\.(\d+))?(?:e([+-]?\d+))?$/i.exec(raw.trim());
+  if (!match) return undefined;
+  const [, whole, frac = "", exp] = match;
+  const exponent = (exp ? Number(exp) : 0) - frac.length;
+  if (!Number.isSafeInteger(exponent) || Math.abs(exponent) > 50)
+    return undefined;
+  const digits = BigInt(whole + frac);
+  const shift = exponent + 8;
+  let scaled: bigint;
+  if (shift >= 0) {
+    scaled = digits * 10n ** BigInt(shift);
+  } else {
+    const divisor = 10n ** BigInt(-shift);
+    scaled = (digits + divisor / 2n) / divisor;
+  }
+  return (
+    (scaled / SCALE).toString() +
+    "." +
+    (scaled % SCALE).toString().padStart(8, "0")
+  );
 }
 
 export async function readPink(bytes: ArrayBuffer) {
@@ -282,14 +307,12 @@ export async function readPink(bytes: ArrayBuffer) {
   const observations: unknown[] = [];
   const parsePrice = (raw: string) => {
     if (["", "…", "...", "�", "..", "—"].includes(raw)) return null;
-    if (
-      !/^\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i.test(raw) ||
-      !Number.isFinite(Number(raw))
-    )
+    const normalized = normalizeDecimal(raw);
+    if (!normalized)
       throw new Error(
         diagnostic("metal-files.invalid_price_in_the_world_bank_workbook"),
       );
-    return Number(raw).toFixed(8);
+    return normalized;
   };
   for (const row of rows.slice(6)) {
     const match = /^(\d{4})M(\d{2})$/.exec(value(cell(row, "A")));
