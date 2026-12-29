@@ -208,7 +208,7 @@ h2 {
 h2 {
   font-size: clamp(29px, 4vw, 39px);
   line-height: 1.16;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.025em;
 }
 h3 {
   font-family: var(--serif);
@@ -301,6 +301,7 @@ ol {
 input:not([type="checkbox"], [type="range"], [type="file"]),
 select {
   color: var(--ink);
+  caret-color: var(--rose);
   background: var(--surface);
   width: 100%;
   min-width: 0;
@@ -680,9 +681,51 @@ legend {
   display: block;
 }
 .annual-row .editor {
-  margin: 12px 0 2px;
+  margin: 14px 0 0;
+  padding: 16px 0 2px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
   box-shadow: none;
-  background: var(--page);
+  background: transparent;
+}
+.row-summary {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.row-summary.is-done {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--tone-sage);
+  color: var(--tone-sage-ink);
+  font-weight: 600;
+  font-size: 0.87rem;
+}
+.nisab-hint {
+  margin: 0 0 12px;
+  padding: 9px 13px;
+  border-radius: 12px;
+  border: 1px solid var(--cream-line);
+  background: var(--tone-cream);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.local-currency-note {
+  display: block;
+  margin-top: 6px;
+  max-width: 66ch;
+}
+.scenario-table tr.scenario-central th,
+.scenario-table tr.scenario-central td {
+  background: var(--soft);
+}
+.scenario-table tr.scenario-central td {
+  font-weight: 700;
+  color: var(--rose-dark);
 }
 .estimate-range {
   margin: 14px 0 4px;
@@ -899,6 +942,8 @@ th small {
   .hero,
   .daily-section,
   .category-bar,
+  .how-it-works,
+  .guide-panel,
   .foot,
   .continuation,
   .report button,
