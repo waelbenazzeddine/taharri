@@ -37,7 +37,7 @@ def fmt(integer):
 
 
 def download(url):
-    request = Request(url, headers={"User-Agent": "Missed-Zakat-Calculator data refresh"})
+    request = Request(url, headers={"User-Agent": "Taharri/3.0"})
     with urlopen(request, timeout=30) as response:
         if not response.geturl().startswith(ENDPOINT + "?"):
             raise ValueError("Unexpected NBU response origin")

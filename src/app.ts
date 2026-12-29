@@ -813,16 +813,13 @@ function render(focus: boolean) {
       { class: "links", "aria-label": t("app.resources") },
       link(
         t("app.methodology"),
-        "https://github.com/waelbenazzeddine/missed-zakat-calculator/blob/main/docs/FIQH.md",
+        "https://github.com/waelbenazzeddine/taharri/blob/main/docs/FIQH.md",
       ),
       link(
         t("app.financial_sources"),
-        "https://github.com/waelbenazzeddine/missed-zakat-calculator/blob/main/data/SOURCES.md",
+        "https://github.com/waelbenazzeddine/taharri/blob/main/data/SOURCES.md",
       ),
-      link(
-        t("app.github"),
-        "https://github.com/waelbenazzeddine/missed-zakat-calculator",
-      ),
+      link(t("app.github"), "https://github.com/waelbenazzeddine/taharri"),
     ),
     button(
       t("app.clear_session"),
@@ -1041,7 +1038,7 @@ function marketPanel(ordinary = false) {
       ),
       link(
         t("app.public_dataset_refresh_history"),
-        "https://github.com/waelbenazzeddine/missed-zakat-calculator/actions/workflows/market-data.yml",
+        "https://github.com/waelbenazzeddine/taharri/actions/workflows/market-data.yml",
       ),
       el("p", {}, t("app.monthly_prices_are_estimates_for_the_month")),
       el(

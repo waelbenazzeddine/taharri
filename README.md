@@ -48,4 +48,3 @@ npm run dev
 - [Questions awaiting scholarly review](docs/SCHOLARLY_REVIEW.md)
 - [Limitations](docs/LIMITATIONS.md) and [historical data sources](data/SOURCES.md)
 - [Architecture](docs/ARCHITECTURE.md) and [design](DESIGN.md)
-

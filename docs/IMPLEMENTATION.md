@@ -17,4 +17,4 @@
 - [x] Verify keyboard access, motion preferences, offline operation, existing saves, data integrity and the production build.
 - [ ] Obtain independent scholarly, linguistic and accessibility review.
 
-The design studies remain in `design-playground/`. The build inlines only the selected brand assets. [Design](../DESIGN.md) · [Verification](V3-VERIFICATION.md)
+The production build inlines only the selected brand assets and local fonts. [Design](../DESIGN.md) · [Verification](V3-VERIFICATION.md)
