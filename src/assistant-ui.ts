@@ -134,9 +134,8 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
         "p",
         {},
         dateWindowText(entry.when) +
-          " · EUR " +
-          entry.value.min +
-          (entry.value.min !== entry.value.max ? " to " + entry.value.max : ""),
+          " · " +
+          showRange(entry.value.min, entry.value.max),
         button(
           t("assistant-ui.remove_balance"),
           () =>
@@ -301,9 +300,9 @@ export function reconstructionPanel(model: Save, save: SaveAction) {
       el(
         "p",
         {},
-        entry.from +
-          " to " +
-          entry.to +
+        localDateLabel(entry.from) +
+          tr(" to ", " au ", " إلى ") +
+          localDateLabel(entry.to) +
           " · " +
           showRange(entry.value.min, entry.value.max),
         button(
@@ -537,20 +536,50 @@ export function comparisonPanel(
     why(t("assistant-ui.these_scenarios_use_the_same_calculation_policy")),
     schedules
       ? why(
-          t(
-            "assistant-ui.start_dates_evaluated_complete_estimates_to_scheduled",
-            schedules.evaluated,
-            schedules.complete,
-            schedules.minCount,
-            schedules.maxCount,
-            schedules.exhaustive
+          pluralText(schedules.evaluated, {
+            en: {
+              one: "{0} start date evaluated",
+              other: "{0} start dates evaluated",
+            },
+            fr: {
+              one: "{0} date de départ évaluée",
+              other: "{0} dates de départ évaluées",
+            },
+            ar: {
+              one: "تاريخ بداية واحد مدروس",
+              two: "تاريخا بداية مدروسان",
+              other: "{0} من تواريخ البداية المدروسة",
+            },
+          }) +
+            " · " +
+            pluralText(schedules.complete, {
+              en: {
+                one: "{0} complete estimate",
+                other: "{0} complete estimates",
+              },
+              fr: {
+                one: "{0} estimation complète",
+                other: "{0} estimations complètes",
+              },
+              ar: {
+                one: "تقدير مكتمل واحد",
+                two: "تقديران مكتملان",
+                other: "{0} تقديرات مكتملة",
+              },
+            }) +
+            " · " +
+            t(
+              "assistant-ui.scheduled_assessments_range",
+              schedules.minCount,
+              schedules.maxCount,
+            ) +
+            (schedules.exhaustive
               ? ""
               : tr(
                   " · sampled date range",
                   " · dates échantillonnées",
                   " · عيّنة من التواريخ",
-                ),
-          ),
+                )),
         )
       : null,
     schedules?.needsReview

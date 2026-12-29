@@ -16,7 +16,7 @@ import {
 import { WorkerClient } from "./worker-client";
 import { civil, ordinal } from "./calendar";
 import { annualView } from "./annual-ui";
-import { annualScope, currencyLocked } from "./annual";
+import { annualScope } from "./annual";
 import { importPrices, importTransactions, parseCsv } from "./csv";
 import {
   button,
@@ -33,17 +33,18 @@ import { annualExchangeData, bundled, bundledMetals } from "./dataset";
 import type { Result } from "./engine";
 import type { Comparison } from "./scenarios";
 import type { FxDataset, MetalDataset } from "./market";
-import { readFxFile } from "./fx-files";
-import { CBAR_PAGE, loadMetalFiles, PINK_FILE, PINK_PAGE } from "./metal-files";
-import { printResults } from "./results";
-import { calculationCurrency, saveSchema, type RowKey } from "./schema";
 import {
-  FILE_LIMIT,
-  localDate,
-  newSave,
-  readSave,
-  validationMessage,
-} from "./storage";
+  currencyControl as makeCurrencyControl,
+  fxPicker as makeFxPicker,
+  marketFreshness,
+  marketPanel as makeMarketPanel,
+  type MarketContext,
+} from "./market-panel";
+import { exampleSave } from "./example-case";
+import { printResults } from "./results";
+import { scholarlyNotice } from "./scholarly-notice";
+import { saveSchema, type RowKey } from "./schema";
+import { FILE_LIMIT, newSave, readSave, validationMessage } from "./storage";
 
 const root = document.querySelector<HTMLElement>("#app")!;
 document.head.append(
@@ -97,79 +98,40 @@ const currencyVersions = Object.fromEntries(
   ]),
 );
 
-function currencyControl() {
-  const current = model.annual?.currency ?? "EUR";
-  const control = select(
-    "currency",
-    current,
-    calculationCurrency.options.map((code) => [code, code]),
-  );
-  control.disabled = currencyLocked(model);
-  return el(
-    "div",
-    { class: "currency-field" },
-    field(
-      tr("Calculation currency", "Devise du calcul", "عملة الحساب"),
-      control,
-    ),
-    control.disabled
-      ? el(
-          "small",
-          {},
-          tr(
-            "Start a new calculation to change currency.",
-            "Lancez un nouveau calcul pour changer de devise.",
-            "ابدأ حسابًا جديدًا لتغيير العملة.",
-          ),
-        )
-      : null,
-    el(
-      "details",
-      { class: "inline-help" },
-      el(
-        "summary",
-        {},
-        tr("Currency coverage", "Couverture des devises", "تغطية العملات"),
-      ),
-      el(
-        "p",
-        {},
-        tr(
-          "EUR uses dated metal prices. Other supported currencies also need an ECB rate.",
-          "L’EUR utilise les cours datés des métaux. Les autres devises prises en charge nécessitent aussi un taux de la BCE.",
-          "يستخدم اليورو أسعار المعادن المؤرخة. وتحتاج العملات الأخرى المدعومة أيضًا إلى سعر صرف من البنك المركزي الأوروبي.",
-        ),
-      ),
-      el(
-        "ul",
-        {},
-        ...Object.entries({
-          USD: activeFx() ?? bundled,
-          ...annualExchangeData,
-        }).map(([code, dataset]) =>
-          el(
-            "li",
-            {},
-            el("bdi", { dir: "ltr" }, code),
-            " · ",
-            localDateLabel(dataset.metadata.first),
-            tr(" to ", " à ", " إلى "),
-            localDateLabel(dataset.metadata.last),
-          ),
-        ),
-      ),
-      el(
-        "p",
-        {},
-        tr(
-          "SAR, AED and MAD have no validated bundled series.",
-          "Aucune série intégrée validée pour le SAR, l’AED ou le MAD.",
-          "لا تتوفّر سلاسل مضمّنة متحقَّق منها للريال السعودي أو الدرهم الإماراتي أو الدرهم المغربي.",
-        ),
-      ),
-    ),
-  );
-}
+let dirty = false;
+const marketCtx: MarketContext = {
+  model: () => model,
+  activeFx,
+  activeMetals,
+  epoch: () => epoch,
+  importing: () => importing,
+  setImporting: (value) => {
+    importing = value;
+  },
+  setMetals: (value) => {
+    metals = value;
+  },
+  setArchivedFx: (value) => {
+    archivedFx = value;
+  },
+  setArchivedAnnualFx: (value) => {
+    archivedAnnualFx = value;
+  },
+  update,
+  feedback,
+  render,
+  records,
+};
+const currencyControl = () => makeCurrencyControl(marketCtx);
+const fxPicker = (currency: "USD" | "GBP" | "CAD" | "CHF" = "USD") =>
+  makeFxPicker(marketCtx, currency);
+const marketPanel = (ordinary = false) => makeMarketPanel(marketCtx, ordinary);
+
+window.addEventListener("beforeunload", (event) => {
+  if (!dirty) return;
+  event.preventDefault();
+  event.returnValue = "";
+});
 let step = 0;
 let edit: { key: RowKey; id: string | null } | undefined;
 let result: Result | undefined;
@@ -367,11 +329,12 @@ function setTheme() {
   }
 }
 
-function update(next: unknown) {
+function update(next: unknown, markDirty = true) {
   model = saveSchema.parse(next);
   workerClient.cancel();
   result = undefined;
   comparison = undefined;
+  if (markDirty) dirty = true;
   epoch++;
 }
 
@@ -398,6 +361,7 @@ function download() {
   });
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  dirty = false;
   feedback(t("app.save_exported_store_it_privately_because_it"));
   render(false);
 }
@@ -417,7 +381,8 @@ async function openFile(
     if (revision !== epoch)
       throw new Error(t("app.the_session_changed_while_the_file_was"));
     if (kind === "json") {
-      update(readSave(text));
+      update(readSave(text), false);
+      dirty = false;
       advanced = !model.annual;
       annualStep = model.annual?.started ? 1 : 0;
       annualEdit = undefined;
@@ -600,7 +565,7 @@ function render(focus: boolean) {
     notice,
   );
   if (!notice) feedbackNode.hidden = true;
-  body.append(feedbackNode);
+  body.append(scholarlyNotice(), feedbackNode);
   if (!activeFx()) {
     body.append(
       el(
@@ -737,6 +702,7 @@ function render(focus: boolean) {
           !workerClient.isBusy(),
         ),
         retryComparison: () => startCalculation("assisted"),
+        onLoadExample: loadExample,
       }),
     );
     if (
@@ -829,7 +795,8 @@ function render(focus: boolean) {
           )
         )
           return;
-        update(initialModel());
+        update(initialModel(), false);
+        dirty = false;
         advanced = false;
         annualStep = 0;
         annualEdit = undefined;
@@ -912,207 +879,15 @@ function goAnnual(position: number) {
   render(true);
 }
 
-function marketPanel(ordinary = false) {
-  const active = activeMetals();
-  const input = el("input", {
-    type: "file",
-    accept: ".xlsx,.xml,.json",
-    multiple: "",
-    class: "visually-hidden",
-    tabindex: "-1",
-    "aria-hidden": "true",
-    "aria-label": t("app.load_metal_data"),
-  });
-  input.addEventListener("change", async () => {
-    const revision = epoch;
-    if (!input.files?.length || importing) return;
-    importing = true;
-    try {
-      const active = await loadMetalFiles([...input.files]);
-      if (epoch !== revision)
-        throw new Error(t("app.the_session_changed_while_loading_select_the"));
-      update({ ...model, metalDataset: active.version });
-      metals = active;
-      feedback(t("app.historical_metal_data_loaded"));
-    } catch (issue) {
-      feedback(validationMessage(issue), true);
-    } finally {
-      importing = false;
-      render(false);
-    }
-  });
-  const selection = select("annualNisab", model.policy.nisab, [
-    ["lower", t("app.lower_of_gold_and_silver")],
-    ["silver", t("app.silver")],
-    ["gold", t("app.gold")],
-  ]);
-  selection.addEventListener("change", () => {
-    update({ ...model, policy: { ...model.policy, nisab: selection.value } });
-    render(false);
-  });
-  return el(
-    "section",
-    { class: "record-section market-panel" },
-    ordinary
-      ? el("h3", {}, t("app.historical_nisab"))
-      : el("h3", {}, t("app.metal_data")),
-    ordinary ? field(t("app.monetary_nisab"), selection) : null,
-    active
-      ? el(
-          "p",
-          { class: "muted" },
-          active.source +
-            " · " +
-            (active.frequency === "monthly"
-              ? t("app.monthly_averages_for_estimates")
-              : t("app.dated_reference_quotes")) +
-            " · " +
-            active.observations[0][0] +
-            " to " +
-            active.observations.at(-1)![0] +
-            " · " +
-            active.observations.length.toLocaleString("en") +
-            " records.",
-        )
-      : el(
-          "p",
-          { class: "muted" },
-          t("app.choose_market_dataset_for_automatic_nisab_or"),
-        ),
-    active === bundledMetals
-      ? el(
-          "p",
-          { class: "muted" },
-          t(
-            "app.retrieved",
-            bundledMetals.metadata.retrieved,
-            marketFreshness(bundledMetals.metadata.last),
-          ),
-        )
-      : null,
-    ordinary
-      ? el(
-          "p",
-          { class: "muted" },
-          t(
-            "app.ecb_exchange_rates_latest_available_retrieved",
-            (activeFx() ?? bundled).metadata.last,
-            (activeFx() ?? bundled).metadata.retrieved,
-            marketFreshness(
-              (activeFx() ?? bundled).metadata.last,
-              activeFx() ?? bundled,
-            ),
-          ),
-        )
-      : null,
-    model.metalDataset !== bundledMetals.version
-      ? button(t("app.use_bundled_daily_prices"), () => {
-          update({ ...model, metalDataset: bundledMetals.version });
-          feedback(t("app.bundled_daily_metal_prices_are_active"));
-          render(false);
-        })
-      : null,
-    el(
-      "details",
-      {},
-      el("summary", {}, t("app.other_price_sources")),
-      el(
-        "div",
-        { class: "actions" },
-        link(t("app.download_world_bank_monthly_prices"), PINK_FILE),
-        button(t("app.load_metal_data"), () => input.click()),
-        input,
-        fxPicker(),
-        model.metalDataset
-          ? button(
-              t("app.use_manual_quotes_only"),
-              () => {
-                update({ ...model, metalDataset: undefined });
-                feedback(t("app.manual_price_records_are_active"));
-                render(false);
-              },
-              "text-button",
-            )
-          : null,
-      ),
-      link(
-        t("app.public_dataset_refresh_history"),
-        "https://github.com/waelbenazzeddine/taharri/actions/workflows/market-data.yml",
-      ),
-      el("p", {}, t("app.monthly_prices_are_estimates_for_the_month")),
-      el(
-        "p",
-        {},
-        link(
-          t("app.national_bank_of_ukraine_open_data_and"),
-          bundledMetals.metadata.catalog,
-        ),
-        " · ",
-        link(t("app.world_bank_pink_sheet"), PINK_PAGE),
-        " · ",
-        link(t("app.central_bank_of_azerbaijan"), CBAR_PAGE),
-      ),
-    ),
-    ordinary ? records("prices", true) : null,
-  );
-}
-
-function marketFreshness(latest: string, fx?: FxDataset) {
-  const today = localDate();
-  const age = ordinal(today) - ordinal(latest);
-  if (age <= 0) return t("app.the_latest_reference_date_is_available");
-  if (age > 10)
-    return t("app.recent_coverage_is_stale_historical_observations_remain");
-  const weekday = new Date(today + "T00:00:00Z").getUTCDay();
-  if (fx && (weekday === 0 || weekday === 6 || fx.closures.includes(today)))
-    return t("app.today_is_market_closure_for_this_series");
-  return age <= (fx ? 4 : 1)
-    ? t("app.the_latest_release_may_still_be_pending")
-    : t("app.recent_reference_dates_are_missing_from_this");
-}
-
-function fxPicker(currency: "USD" | "GBP" | "CAD" | "CHF" = "USD") {
-  const input = el("input", {
-    type: "file",
-    accept: ".json",
-    "aria-label": t("app.load_original_ecb_snapshot"),
-    class: "visually-hidden",
-    tabindex: "-1",
-    "aria-hidden": "true",
-  });
-  input.addEventListener("change", async () => {
-    const file = input.files?.[0];
-    if (!file || importing) return;
-    importing = true;
-    const revision = epoch;
-    try {
-      const restored = await readFxFile(file, currency);
-      if (revision !== epoch)
-        throw new Error(
-          t("app.the_session_changed_while_loading_the_snapshot"),
-        );
-      if (
-        restored.metadata.version !==
-        (currency === "USD" ? model.dataset : model.annual?.currencyDataset)
-      )
-        throw new Error(t("app.choose_the_exact_ecb_version_recorded_in"));
-      if (currency === "USD") archivedFx = restored;
-      else archivedAnnualFx = restored;
-      update(model);
-      feedback(t("app.original_ecb_snapshot_restored"));
-    } catch (issue) {
-      feedback(validationMessage(issue), true);
-    } finally {
-      importing = false;
-      render(false);
-    }
-  });
-  return el(
-    "span",
-    { class: "file-control" },
-    button(t("app.load_original_ecb_snapshot"), () => input.click()),
-    input,
-  );
+function loadExample() {
+  update(exampleSave(), false);
+  dirty = false;
+  advanced = false;
+  annualStep = 3;
+  annualEdit = undefined;
+  edit = undefined;
+  feedback(t("app.example_loaded"));
+  render(true);
 }
 
 function start(title: string, description: string) {
@@ -1297,7 +1072,11 @@ function records(key: RowKey, collapsed = false) {
   const body = el("div", { class: "records-body" });
   if (!items.length)
     body.append(
-      el("p", { class: "empty" }, "No " + title.toLowerCase() + " entered."),
+      el(
+        "p",
+        { class: "empty" },
+        t("app.no_records_entered", title.toLowerCase()),
+      ),
     );
   else {
     const pageSize = 25;
@@ -1375,12 +1154,12 @@ function records(key: RowKey, collapsed = false) {
           el(
             "span",
             { class: "muted" },
-            page * pageSize +
-              1 +
-              "–" +
-              Math.min((page + 1) * pageSize, items.length) +
-              " of " +
+            t(
+              "app.paging_range",
+              page * pageSize + 1,
+              Math.min((page + 1) * pageSize, items.length),
               items.length,
+            ),
           ),
           next,
         ),
@@ -1675,7 +1454,13 @@ function results() {
       "div",
       {},
       el("dt", {}, t("app.period")),
-      el("dd", {}, model.period.from + " to " + model.period.to),
+      el(
+        "dd",
+        {},
+        localDateLabel(model.period.from) +
+          tr(" to ", " au ", " إلى ") +
+          localDateLabel(model.period.to),
+      ),
     ),
     el(
       "div",
@@ -1712,10 +1497,11 @@ function results() {
       el(
         "dd",
         {},
-        model.payments.length +
-          " payments · " +
-          model.prices.length +
-          " prices",
+        t(
+          "app.payments_and_prices_count",
+          model.payments.length,
+          model.prices.length,
+        ),
       ),
     ),
   );

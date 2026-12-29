@@ -59,13 +59,25 @@ function show(range: Band, unit: string, scale: bigint = COST_SCALE): string {
   );
 }
 
+const unitLabel = (unit: string) =>
+  unit === "EUR"
+    ? "EUR"
+    : unit === "gold"
+      ? tr("g fine gold", "g d’or fin", "غرام ذهب خالص")
+      : unit === "silver"
+        ? tr("g fine silver", "g d’argent fin", "غرام فضة خالصة")
+        : unit;
+
+const paymentKindLabel = (kind: string) =>
+  ({
+    charity: t("annual-ui.voluntary_charity"),
+    advance: t("editors.advance_zakat_linked_to_due_date"),
+    zakat: t("editors.zakat_linked_to_due_date"),
+    unallocated: t("editors.zakat_allocation_unknown"),
+  })[kind] ?? kind;
+
 export function printResults(result: Result, model: Save) {
-  const unitName = (unit: string) =>
-    unit === "EUR"
-      ? "EUR"
-      : unit === "gold"
-        ? tr("g fine gold", "g d’or fin", "غرام ذهب خالص")
-        : tr("g fine silver", "g d’argent fin", "غرام فضة خالصة");
+  const unitName = unitLabel;
   const section = el(
     "section",
     { class: "report", "aria-labelledby": "report-heading" },
@@ -101,8 +113,14 @@ export function printResults(result: Result, model: Save) {
       t(
         "results.continuous_hawl_tabular_civil_hijri_monetary_nisab",
         model.policy.nisab === "lower"
-          ? "lower of gold and silver"
-          : model.policy.nisab,
+          ? tr(
+              "lower of gold and silver",
+              "le plus bas de l’or et de l’argent",
+              "الأدنى من الذهب والفضة",
+            )
+          : model.policy.nisab === "gold"
+            ? t("app.gold")
+            : t("app.silver"),
       ),
     ),
   );
@@ -228,12 +246,16 @@ export function printResults(result: Result, model: Save) {
               [
                 entry.from
                   ? entry.from === entry.to
-                    ? entry.from
-                    : entry.from + " to " + entry.to
+                    ? localDateLabel(entry.from)
+                    : localDateLabel(entry.from) +
+                      tr(" to ", " au ", " إلى ") +
+                      localDateLabel(entry.to!)
                   : t("editors.date_unknown"),
                 show(band(entry.value), unitName(entry.unit), SCALE),
-                entry.kind,
-                entry.due ? t("results.linked_to", entry.due) : "",
+                paymentKindLabel(entry.kind),
+                entry.due
+                  ? t("results.linked_to", localDateLabel(entry.due))
+                  : "",
                 entry.note,
               ]
                 .filter(Boolean)
@@ -254,8 +276,7 @@ function metric(title: string, value: string) {
 }
 
 function audits(result: PoolResult) {
-  const unit =
-    result.pool.unit === "EUR" ? "EUR" : "g fine " + result.pool.unit;
+  const unit = unitLabel(result.pool.unit);
   const content = el("div", { class: "table-wrap" });
   const title = el("h3", {}, t("results.anniversary_audit", result.pool.name));
   let page = 0;
@@ -316,7 +337,8 @@ function audits(result: PoolResult) {
             el(
               "small",
               {},
-              row.evidence.method.join(" · ") || "No wealth observation",
+              row.evidence.method.join(" · ") ||
+                t("results.no_wealth_observation"),
             ),
             ...row.evidence.assets.map((asset) => el("small", {}, asset)),
             el("small", {}, t("results.eligible_unpaid_debt_deduction_zero")),
@@ -394,12 +416,12 @@ function audits(result: PoolResult) {
           el(
             "span",
             {},
-            page * pageSize +
-              1 +
-              "–" +
-              Math.min((page + 1) * pageSize, result.audit.length) +
-              " of " +
+            t(
+              "app.paging_range",
+              page * pageSize + 1,
+              Math.min((page + 1) * pageSize, result.audit.length),
               result.audit.length,
+            ),
           ),
           next,
         ),

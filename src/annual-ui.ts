@@ -1,4 +1,4 @@
-import { isolate, localDateLabel, money, t, tr } from "./i18n";
+import { isolate, localDateLabel, localDecimal, money, t, tr } from "./i18n";
 import {
   annualDates,
   currencyLocked,
@@ -51,6 +51,7 @@ type View = {
   comparing?: boolean;
   comparisonFailed?: boolean;
   retryComparison: () => void;
+  onLoadExample?: () => void;
 };
 
 const MISSED_YEARS =
@@ -194,6 +195,14 @@ function period(view: View) {
     },
   );
   editor.classList.add("period-form");
+  if (view.onLoadExample && !plan.started) {
+    const sample = button(
+      t("app.load_example"),
+      view.onLoadExample,
+      "secondary example-button",
+    );
+    editor.querySelector('button[type="submit"]')?.after(sample);
+  }
   return editor;
 }
 
@@ -341,13 +350,14 @@ function balances(view: View, section: HTMLElement) {
           el(
             "p",
             {},
-            row.date +
+            localDateLabel(row.date) +
               (row.wealth
-                ? " · EUR " +
-                  row.wealth.value.min +
-                  (row.wealth.kind === "range"
-                    ? " to " + row.wealth.value.max
-                    : "")
+                ? " · " +
+                  amountRange(
+                    row.wealth.value.min,
+                    row.wealth.kind === "range" ? row.wealth.value.max : null,
+                    denomination,
+                  )
                 : ""),
             button(
               t("annual-ui.remove_saved_balance"),
@@ -509,7 +519,7 @@ function interruptions({ model, save }: View) {
         {},
         (row.drop ? dateWindowText(row.drop) : row.from) +
           (row.resumed
-            ? " to " +
+            ? tr(" to ", " au ", " إلى ") +
               (row.recovery ? dateWindowText(row.recovery) : row.resumed)
             : row.belowThrough
               ? t("annual-ui.below_nisab_through", row.belowThrough)
@@ -885,9 +895,9 @@ function results(view: View, section: HTMLElement) {
           { class: "muted" },
           t(
             "annual-ui.to_payments_through_nisab",
-            view.model.period.from,
-            view.model.period.to,
-            plan.paymentsThrough ?? view.model.period.to,
+            localDateLabel(view.model.period.from),
+            localDateLabel(view.model.period.to),
+            localDateLabel(plan.paymentsThrough ?? view.model.period.to),
             view.model.policy.nisab === "lower"
               ? tr(
                   "lower of gold and silver",
@@ -958,9 +968,12 @@ function results(view: View, section: HTMLElement) {
                 {},
                 t(
                   "annual-ui.younger_independent_savings_excluded_eur",
-                  entry.recent,
+                  localDecimal(entry.recent, true),
                 ).replace("EUR", isolate(denomination)),
               )
+            : null,
+          row.caution
+            ? el("small", { class: "row-caution" }, row.caution)
             : null,
           entry?.note ? el("small", {}, entry.note) : null,
           price &&

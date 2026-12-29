@@ -675,7 +675,7 @@ th small {
   .stage > h2,
   .stage > .intro,
   .stage > .metrics,
-  .workspace > :not(.workgrid),
+  .workspace > :not(.workgrid):not(.scholarly-notice),
   .review-context,
   .timeline,
   .table-wrap {

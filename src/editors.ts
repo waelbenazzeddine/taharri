@@ -272,7 +272,7 @@ export function editor(
       fieldInput(
         key === "prices"
           ? t("editors.period_end_leave_blank_for_one_date")
-          : "To (inclusive)",
+          : t("editors.to_inclusive"),
         "to",
         optionalDate("to") || (key === "prices" ? "" : model.period.to),
         "date",
