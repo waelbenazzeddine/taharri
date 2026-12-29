@@ -1,0 +1,44 @@
+name: Reusable validation suite
+on:
+  workflow_call:
+    inputs:
+      upload_pages:
+        type: boolean
+        required: false
+        default: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: npm ci
+      - run: npm audit
+      - run: npm run format:check
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run data:validate
+      - run: npm run test:data
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:web
+      - run: npx playwright install --with-deps chromium firefox
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        with:
+          name: offline-calculator
+          path: dist/index.html
+      - if: ${{ inputs.upload_pages }}
+        uses: actions/configure-pages@v5
+      - if: ${{ inputs.upload_pages }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist-web

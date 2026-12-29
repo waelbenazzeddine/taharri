@@ -4,6 +4,8 @@ import { isCivil, ordinal } from "./calendar";
 import { reviewStart, validDateWindow, workingDate } from "./approximate-date";
 import { ticks } from "./quantity";
 
+z.config({ jitless: true });
+
 export const date = z.string().refine(isCivil, {
   error: () => diagnostic("schema.enter_valid_gregorian_date_from_to"),
 });
@@ -61,10 +63,10 @@ const quote = z.strictObject({
   kind: priceKind,
   from: date,
   to: date,
-  value: range.refine(
-    (value) => ticks(value.min) > 0n && value.max !== null,
-    diagnostic("schema.enter_finite_positive_lower_and_upper_prices"),
-  ),
+  value: range.refine((value) => ticks(value.min) > 0n && value.max !== null, {
+    error: () =>
+      diagnostic("schema.enter_finite_positive_lower_and_upper_prices"),
+  }),
   source: z.string().trim().min(1).max(150),
   retrieved: date.optional(),
   basis: z.enum(["dated", "period", "monthly-average"]),

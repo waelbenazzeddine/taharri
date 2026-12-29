@@ -18,12 +18,23 @@ const policy = [
   "worker-src 'self' blob:",
 ].join("; ");
 
+const favicon =
+  "data:image/svg+xml;base64," +
+  Buffer.from(
+    await readFile(
+      new URL("../src/assets/identity/blossom.svg", import.meta.url),
+      "utf8",
+    ),
+  ).toString("base64");
+
 await writeFile(
   file,
   html.replace(
     '<meta charset="utf-8" />',
     '<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="' +
       policy +
+      '" />\n    <link rel="icon" type="image/svg+xml" href="' +
+      favicon +
       '" />',
   ),
 );

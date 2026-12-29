@@ -46,9 +46,6 @@ type CalcState =
   | { status: "error"; epoch: number };
 
 const root = document.querySelector<HTMLElement>("#app")!;
-document.head.append(
-  el("link", { rel: "icon", type: "image/svg+xml", href: blossom }),
-);
 
 const initialModel = () => saveSchema.parse(newSave());
 let model = initialModel();

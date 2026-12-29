@@ -14,7 +14,7 @@ export function getCatalog(lang: LocaleCode): Record<MessageKey, string> {
 }
 
 export function applyZodLocale(lang: LocaleCode) {
-  z.config(zodLocales[lang]());
+  z.config({ ...zodLocales[lang](), jitless: true });
 }
 
 export async function ensureLocale(lang: LocaleCode): Promise<void> {
